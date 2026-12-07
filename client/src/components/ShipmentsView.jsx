@@ -1,0 +1,377 @@
+import React, { useState } from 'react';
+import {
+  Truck,
+  Plus,
+  PackageCheck,
+  MapPin,
+  ArrowRight,
+  MessageCircle,
+  ExternalLink,
+  X
+} from 'lucide-react';
+import { api, formatRelativeTime } from '../lib/api.js';
+
+const SHIPMENT_STATUSES = [
+  { key: 'guia_registrada', label: 'Guía Registrada', badge: 'bg-zinc-800 text-zinc-200 border-zinc-600' },
+  { key: 'en_camino_taller', label: 'En Camino a Taller Juriquilla', badge: 'bg-sky-950/80 text-sky-300 border-sky-700/60' },
+  { key: 'recibido_juriquilla', label: 'Recibido en Taller Juriquilla', badge: 'bg-[#A8844F]/25 text-[#E3C492] border-[#A8844F]/60' },
+  { key: 'enviado_retorno', label: 'Enviado de Retorno al Cliente', badge: 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' },
+  { key: 'entregado_cliente', label: 'Entregado al Cliente', badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' }
+];
+
+const CARRIERS = ['DHL', 'Estafeta', 'FedEx', 'UPS', '99minutos'];
+
+function getNextShipmentStatus(current) {
+  const idx = SHIPMENT_STATUSES.findIndex((s) => s.key === current);
+  if (idx === -1 || idx >= SHIPMENT_STATUSES.length - 1) return null;
+  return SHIPMENT_STATUSES[idx + 1];
+}
+
+export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUpdated, onNotifyToast }) {
+  const [showForm, setShowForm] = useState(false);
+  const [filterDir, setFilterDir] = useState('todos');
+  const [busyId, setBusyId] = useState(null);
+  const [waLinks, setWaLinks] = useState({});
+  const [form, setForm] = useState({
+    order_folio: '',
+    customer_name: '',
+    customer_phone: '',
+    customer_instagram: '',
+    direction: 'entrante',
+    carrier: 'DHL',
+    tracking_number: '',
+    origin_city: '',
+    destination_city: 'Querétaro — Sucursal Juriquilla (Taller Central)',
+    notes: ''
+  });
+
+  const filtered = shipments.filter((s) => (filterDir === 'todos' ? true : s.direction === filterDir));
+
+  function handleDirectionChange(direction) {
+    setForm((prev) => ({
+      ...prev,
+      direction,
+      origin_city: direction === 'retorno' ? 'Querétaro — Sucursal Juriquilla (Taller Central)' : '',
+      destination_city: direction === 'entrante' ? 'Querétaro — Sucursal Juriquilla (Taller Central)' : ''
+    }));
+  }
+
+  async function handleCreate(e) {
+    e.preventDefault();
+    if (!form.customer_name.trim() || !form.tracking_number.trim()) return;
+    try {
+      const linked = form.order_folio ? orders.find((o) => o.folio === form.order_folio) : null;
+      const created = await api.createShipment({
+        ...form,
+        order_id: linked?.id || null
+      });
+      onShipmentAdded(created);
+      setShowForm(false);
+      setForm({
+        order_folio: '',
+        customer_name: '',
+        customer_phone: '',
+        customer_instagram: '',
+        direction: 'entrante',
+        carrier: 'DHL',
+        tracking_number: '',
+        origin_city: '',
+        destination_city: 'Querétaro — Sucursal Juriquilla (Taller Central)',
+        notes: ''
+      });
+      onNotifyToast(`Guía ${created.carrier} (${created.tracking_number}) registrada.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handleStatusUpdate(ship, nextStatus) {
+    setBusyId(ship.id);
+    try {
+      const updated = await api.updateShipment(ship.id, { status: nextStatus });
+      onShipmentUpdated(updated);
+      onNotifyToast(`Envío ${ship.tracking_number} actualizado.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleNotifyTracking(ship) {
+    if (!ship.customer_phone) {
+      onNotifyToast('Este envío no tiene teléfono WhatsApp registrado.', 'error');
+      return;
+    }
+    try {
+      const res = await api.sendNotification({
+        orderId: ship.order_id,
+        orderFolio: ship.order_folio,
+        recipientType: 'cliente',
+        recipientName: ship.customer_name,
+        channel: 'whatsapp',
+        destination: ship.customer_phone,
+        templateKey: 'guia_envio',
+        carrier: ship.carrier,
+        trackingNumber: ship.tracking_number
+      });
+      if (res.whatsappUrl) {
+        setWaLinks((prev) => ({ ...prev, [ship.id]: res.whatsappUrl }));
+      }
+      onNotifyToast(`Guía ${ship.tracking_number} enviada/registrada por WhatsApp a ${ship.customer_name}.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+            Envíos Nacionales por Paquetería
+          </h1>
+          <p className="text-sm text-zinc-400 mt-1">
+            Servicio a toda la República Mexicana con recepción centralizada en{' '}
+            <strong className="text-[#E3C492]">Sucursal Juriquilla (Taller Central)</strong>.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <select
+            value={filterDir}
+            onChange={(e) => setFilterDir(e.target.value)}
+            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+          >
+            <option value="todos">Todos los envíos ({shipments.length})</option>
+            <option value="entrante">Entrantes a Juriquilla</option>
+            <option value="retorno">Retornos al Cliente</option>
+          </select>
+          <button
+            onClick={() => setShowForm((v) => !v)}
+            className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+          >
+            {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {showForm ? 'Cerrar' : 'Registrar Guía'}
+          </button>
+        </div>
+      </div>
+
+      {/* New Shipment Form */}
+      {showForm && (
+        <form onSubmit={handleCreate} className="gildux-card rounded-2xl p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+            Nueva Guía de Paquetería Nacional
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Tipo de Envío</label>
+              <select
+                value={form.direction}
+                onChange={(e) => handleDirectionChange(e.target.value)}
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              >
+                <option value="entrante">Entrante (Cliente → Taller Juriquilla)</option>
+                <option value="retorno">Retorno (Taller Juriquilla → Cliente)</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Paquetería</label>
+              <select
+                value={form.carrier}
+                onChange={(e) => setForm({ ...form, carrier: e.target.value })}
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              >
+                {CARRIERS.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Número de Guía *</label>
+              <input
+                required
+                value={form.tracking_number}
+                onChange={(e) => setForm({ ...form, tracking_number: e.target.value })}
+                placeholder="Ej. DHL-99887766MX"
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Cliente *</label>
+              <input
+                required
+                value={form.customer_name}
+                onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+                placeholder="Nombre completo"
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">WhatsApp</label>
+              <input
+                value={form.customer_phone}
+                onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
+                placeholder="5255..."
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Instagram / Folio Vinculado</label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  value={form.customer_instagram}
+                  onChange={(e) => setForm({ ...form, customer_instagram: e.target.value })}
+                  placeholder="@usuario"
+                  className="bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                />
+                <select
+                  value={form.order_folio}
+                  onChange={(e) => setForm({ ...form, order_folio: e.target.value })}
+                  className="bg-[#101010] border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white"
+                >
+                  <option value="">Sin folio</option>
+                  {orders.map((o) => (
+                    <option key={o.id} value={o.folio}>#{o.folio}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] text-zinc-400 block mb-1">Ciudad de Origen</label>
+              <input
+                value={form.origin_city}
+                onChange={(e) => setForm({ ...form, origin_city: e.target.value })}
+                placeholder="Ej. CDMX, Guadalajara, Monterrey"
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="text-[11px] text-zinc-400 block mb-1">Destino</label>
+              <input
+                value={form.destination_city}
+                onChange={(e) => setForm({ ...form, destination_city: e.target.value })}
+                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-3">
+            <input
+              value={form.notes}
+              onChange={(e) => setForm({ ...form, notes: e.target.value })}
+              placeholder="Notas del paquete (piezas incluidas, nota interior verificada, etc.)"
+              className="flex-1 bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+            />
+            <button
+              type="submit"
+              className="gildux-gradient gildux-gradient-hover px-5 py-2 rounded-lg text-xs font-medium text-white cursor-pointer"
+            >
+              Guardar Guía
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Shipments List */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {filtered.map((ship) => {
+          const stMeta = SHIPMENT_STATUSES.find((s) => s.key === ship.status) || SHIPMENT_STATUSES[0];
+          const next = getNextShipmentStatus(ship.status);
+          const stepIdx = SHIPMENT_STATUSES.findIndex((s) => s.key === ship.status);
+          return (
+            <div key={ship.id} className="gildux-card rounded-2xl p-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#A8844F]/20 text-[#E3C492] font-semibold">
+                      {ship.carrier}
+                    </span>
+                    <span className="font-mono text-sm font-semibold text-white">{ship.tracking_number}</span>
+                    {ship.order_folio && (
+                      <span className="text-xs text-[#C6A36C]">#{ship.order_folio}</span>
+                    )}
+                  </div>
+                  <div className="text-xs text-zinc-400 mt-1">
+                    {ship.customer_name} {ship.customer_instagram ? `· ${ship.customer_instagram}` : ''}{' '}
+                    {ship.customer_phone ? `· ${ship.customer_phone}` : ''}
+                  </div>
+                </div>
+                <span className={`text-[11px] px-2.5 py-1 rounded-full border shrink-0 ${stMeta.badge}`}>
+                  {stMeta.label}
+                </span>
+              </div>
+
+              <div className="text-xs text-zinc-300 bg-[#151515] border border-zinc-800 rounded-xl p-3 space-y-1">
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
+                  <span className="text-zinc-400">Origen:</span> {ship.origin_city || 'Por confirmar'}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
+                  <span className="text-zinc-400">Destino:</span> {ship.destination_city}
+                </div>
+              </div>
+
+              {ship.notes && <p className="text-xs text-zinc-400 leading-relaxed">{ship.notes}</p>}
+
+              {/* 5-step progress */}
+              <div className="grid grid-cols-5 gap-1">
+                {SHIPMENT_STATUSES.map((s, idx) => (
+                  <div
+                    key={s.key}
+                    title={s.label}
+                    className={`h-1.5 rounded-full ${idx <= stepIdx ? 'bg-[#A8844F]' : 'bg-zinc-800'}`}
+                  />
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-[11px] text-zinc-500">
+                  Actualizado {formatRelativeTime(ship.updated_at)}
+                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    onClick={() => handleNotifyTracking(ship)}
+                    className="text-xs px-3 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> Enviar Guía WA
+                  </button>
+                  {waLinks[ship.id] && (
+                    <a
+                      href={waLinks[ship.id]}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-emerald-400 underline flex items-center gap-1"
+                    >
+                      Abrir <ExternalLink className="w-3 h-3" />
+                    </a>
+                  )}
+                  {next && (
+                    <button
+                      disabled={busyId === ship.id}
+                      onClick={() => handleStatusUpdate(ship, next.key)}
+                      className="gildux-gradient gildux-gradient-hover text-xs px-3 py-1.5 rounded-lg text-white font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      {next.key === 'entregado_cliente' ? (
+                        <>
+                          <PackageCheck className="w-3.5 h-3.5" /> Marcar Entregado
+                        </>
+                      ) : (
+                        <>
+                          Avanzar <ArrowRight className="w-3.5 h-3.5" />
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

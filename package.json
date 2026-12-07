@@ -1,0 +1,16 @@
+{
+  "name": "gildux-mini-erp",
+  "version": "1.0.0",
+  "description": "Mini ERP en tiempo real para GILDUX Restoration Gallery (3 sucursales en Querétaro, 1 Taller Central)",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c yellow,cyan \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test": "node --test server/test/api.test.js",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

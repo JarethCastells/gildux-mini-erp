@@ -1,0 +1,66 @@
+# Roadmap de Avances — Mini ERP GILDUX Restoration Gallery
+
+## Fase 1 (Completada)
+- Análisis visual y funcional de `https://gildux.mx/` (identidad Dark Luxury: `#1E1E1E`, `#A8844F`, tipografía Cinzel/Roboto, servicios y sucursales de Querétaro).
+- Backend Node.js + Express + `node:sqlite` + WebSockets (`/ws`) en tiempo real.
+- Gestión de 3 sucursales en Querétaro (Juriquilla como Taller Central único, Plaza El Puente y Antea).
+- Pedidos multi-prenda con entregas parciales (ej. `#0047`: el ticket queda en `entrega_parcial` abierto hasta entregar la última pieza).
+- Tablero de Logística y Taller Central Juriquilla.
+- Motor de alertas inteligentes (vencidos, sin atender >24h, por vencer, listos) con acciones rápidas ("Pedir +2 días", "Pedido listo", "Gracias por tu preferencia").
+- Capa de integración OpenWA (WhatsApp) + enlace `wa.me` + registro de correos.
+- Chat interno en tiempo real entre sucursales con menciones clicables a folios.
+- Portal Público del Cliente (rastreo por folio y alta de pedidos en línea).
+
+## Fase 2 (Completada)
+- Generador de ticket imprimible / comprobante con código QR offline (`?track=<folio>`) para rastreo rápido en el Portal del Cliente.
+- Carga de fotografías "Antes y Después" por artículo en el Taller Central Juriquilla con compresión automática, vista ampliada (lightbox) y visibilidad en el Portal del Cliente.
+- Registro de pagos parciales / abonos y botón de liquidación de saldo directamente desde el detalle del ticket con historial sincronizado en tiempo real.
+
+## Fase 3 (Completada)
+- Monitor automático en segundo plano (worker cada 5 minutos + escaneo manual bajo demanda) para alertas periódicas sincronizadas vía WebSocket.
+- Diagnóstico y prueba de conexión en vivo contra servidor OpenWA (`/api/openwa/test`) mostrando latencia, estado de sesión y respaldo automático a WhatsApp Web.
+- Módulo de Envíos Nacionales por Paquetería (`DHL`, `Estafeta`, `FedEx`, `UPS`, `99minutos`) con recepción centralizada en Sucursal Juriquilla (Taller Central), flujo visual de 5 etapas y envío rápido de guía por WhatsApp.
+
+## Fase 4 (Completada)
+- Catálogo e inventario en tiempo real de productos de cuidado **Ledernov** (12 productos clave de `gildux.mx/tienda/`) con ajuste rápido de stock, alertas de inventario bajo y Punto de Venta en mostrador vinculado opcionalmente a folios de pedidos.
+- Módulo de **Reportes Ejecutivos por Sucursal**: ingresos combinados (servicios + tienda Ledernov), saldos por cobrar, cumplimiento de entregas, desglose por las 3 sucursales de Querétaro, distribución por categoría de restauración, métodos de pago y exportación a CSV.
+
+## Fase 5 (Completada)
+- **Directorio CRM de Clientes** (`Clientes CRM`): agregación automática de historial de tickets, piezas restauradas, gasto acumulado (servicios + Ledernov), clasificación VIP automática, saldo pendiente, folios clicables y contacto rápido por WhatsApp/Correo.
+- **Roles por Sucursal y Bitácora de Auditoría en Tiempo Real** (`Auditoría`): selector de rol activo (*Administrador General*, *Maestro de Taller Juriquilla*, *Recepción Sucursal*), trazabilidad automática de movimientos en SQLite (`audit_logs`) y transmisión en vivo vía WebSocket con filtros por rol y sucursal.
+
+## Fase 6 (Completada)
+- **Calendario de Entregas y Citas en Sucursales** (`Calendario & Citas`): agenda mensual interactiva con fechas promesa de entrega de pedidos y tabla `appointments` en SQLite para citas de valoración/recepción en las 3 sucursales sincronizada en tiempo real.
+- **Suite de pruebas automatizadas de API** (`npm test` con `node --test` en `server/test/api.test.js`, 4/4 pasando) + **Guía completa de instalación y conexión OpenWA** en `README.md`.
+
+## Fase 7 (Completada)
+- **Corte de Caja Diario por Sucursal** (`Corte de Caja`): consolidado diario de cobros en efectivo, tarjeta y transferencia SPEI sumando abonos de servicios, tienda Ledernov y boutique PreLoved, con cierre de turno, cálculo automático de diferencias e historial auditado en SQLite (`cash_closings`).
+- **Boutique de Artículos PreLoved** (`Boutique PreLoved`): vitrina de piezas de lujo verificadas y restauradas por GILDUX (`preloved_items`), ubicación por sucursal en Querétaro, certificado de autenticidad y registro de venta sincronizado en tiempo real.
+
+## Fase 8 (Completada)
+- **Manifiesto de Valijas de Traslado (Sucursales ↔ Taller Central Juriquilla)**: nueva tabla `transfer_bags` en SQLite, armado de lotes de piezas con mensajero asignado desde **Taller & Logística**, actualización automática de estatus en tránsito y botón **"Confirmar Recepción"** que mueve todas las piezas de la valija al taller o a sucursal de entrega en un clic.
+- **Respaldo Descargable de Base de Datos**: nuevos endpoints `/api/system/backup/json` (snapshot completo de las 13 tablas) y `/api/system/backup/sqlite` (descarga directa del archivo `.sqlite`), accesibles desde el módulo **Auditoría**.
+
+## Fase 9 (Completada)
+- **Cotizador Interactivo en el Portal Público del Cliente** (`Cotizador`): calculadora con precios estimados reales por categoría (calzado/sneakers, bolsos, chamarras, prendas, piel y tapicería), opción de tratamiento de piel exótica/alta gama (+20%), resumen multi-pieza con tiempo estimado en taller, envío directo por WhatsApp y botón **"Convertir en Pedido Web"** que prellena el formulario de registro.
+- **Exportación CSV de Pedidos y Filtro por Prioridad**: selector rápido de prioridad (`VIP`, `Urgente`, `Normal`), etiquetas visuales de prioridad por folio y exportación CSV de los tickets filtrados desde **Pedidos & Tickets**.
+
+## Fase 10 (Completada)
+- **Editor de Plantillas de Mensajes WhatsApp / Correo**: personalización en vivo desde **Alertas & OpenWA** para las 5 plantillas (*Pedido Listo*, *Entrega Parcial*, *Pedir +Tiempo*, *Gracias por tu preferencia* y *Guía de Envío*) con variables dinámicas (`{{cliente}}`, `{{folio}}`, `{{sucursal}}`, `{{piezas}}`, `{{dias}}`, `{{paqueteria}}`, `{{guia}}`) y botón de restauración a valores predeterminados.
+- **Control de Garantías y Retrabajos en Taller Central**: nuevas columnas `warranty_count` / `warranty_reason` en `order_items`, endpoint `POST /api/items/:id/warranty` y botón **"Garantía / Retrabajo"** en piezas entregadas para reingresarlas sin costo al **Taller Central Juriquilla**, reabriendo el ticket con trazabilidad en auditoría y etiqueta `Garantía #N`.
+
+## Fase 11 (Completada)
+- **Alertas Sonoras Discretas y Contador de Mensajes No Leídos en Chat**: tono sintetizado con Web Audio API (sin archivos externos) con interruptor de sonido en la barra superior para nuevos pedidos y mensajes entrantes, más insignia de mensajes no leídos en **Chat Sucursales** que se limpia automáticamente al abrir el chat.
+- **Línea de Tiempo Detallada por Ticket**: nuevo endpoint `GET /api/orders/:id/timeline` y panel cronológico dentro del detalle del pedido que consolida creación, abonos, notificaciones enviadas, auditoría de entregas parciales/garantías y cierre.
+
+## Fase 12 (Completada)
+- **Checklist de Control de Calidad (QC) en Taller Central Juriquilla**: columna `qc_checks_json` en SQLite (`order_items`) y barra interactiva de 4 puntos en cada prenda (*Limpieza*, *Hidratación*, *Color / Acabado*, *Cubrepolvo GILDUX*) sincronizada en tiempo real con sello **`✓ QC Aprobado 4/4`**.
+- **Atajos de Teclado Rápidos para Mostrador**: `/` enfoca al instante la búsqueda global de folios y clientes, `Alt+N` abre el modal de Nuevo Pedido y `Esc` cierra modales activos.
+
+## Fase 13 (Completada)
+- **Etiquetas Individuales por Prenda (Tags de Taller)**: dentro del modal imprimible (`Ticket / QR`) ahora puedes alternar entre **Comprobante Cliente** y **Etiquetas Taller**, generando 1 etiqueta recortable con código QR por cada artículo del pedido (`PIEZA 1 DE 3`, folio, cliente, sucursal de entrega, fecha promesa y servicio) para evitar extravíos en el Taller Central Juriquilla.
+- **Filtros Avanzados en Historial de Notificaciones**: filtro por canal (`Todos`, `WhatsApp`, `Correo`) y búsqueda instantánea por folio, cliente o texto dentro de **Alertas & OpenWA**.
+
+## Fase 14 (Siguiente ciclo 3h)
+- **Resumen Ejecutivo Diario listo para WhatsApp / Correo**: botón en **Reportes** para generar y copiar/enviar el corte diario gerencial de las 3 sucursales en un solo mensaje formateado.
+- **Filtros por Sucursal y Categoría en el Tablero de Taller Central Juriquilla** para priorizar rápidamente piezas de Plaza El Puente, Antea o Juriquilla.

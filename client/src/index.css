@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --atelier-bg: #0B0A09;
+    --atelier-surface: #13110F;
+    --atelier-elevated: #191613;
+    --atelier-brass: #C9A46A;
+    --atelier-champagne: #E8CFA3;
+    --atelier-bronze: #8C6A36;
+    --atelier-ink: #F4EFE6;
+    --atelier-muted: #9D9384;
+    --atelier-border: rgba(201, 164, 106, 0.16);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #0B0A09;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 85% -10%, rgba(201, 164, 106, 0.09), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 0% 100%, rgba(140, 106, 54, 0.06), transparent 55%);
+    background-attachment: fixed;
+    color: #F4EFE6;
+  }
+}
+
+.font-serif-gildux {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-mono-gildux {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature brushed-brass button */
+.gildux-gradient {
+  background: linear-gradient(135deg, #C9A46A 0%, #9A753E 100%);
+  color: #0E0C0A;
+  font-weight: 600;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.35), 0 8px 24px -10px rgba(201, 164, 106, 0.45);
+}
+
+.gildux-gradient-hover:hover {
+  background: linear-gradient(135deg, #DBBA84 0%, #AE864A 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.5), 0 10px 28px -10px rgba(201, 164, 106, 0.6);
+}
+
+/* Architectural Atelier Card */
+.gildux-card {
+  background: linear-gradient(180deg, rgba(22, 19, 16, 0.92) 0%, rgba(15, 13, 11, 0.96) 100%);
+  border: 1px solid rgba(201, 164, 106, 0.16);
+  box-shadow: inset 0 1px 0 rgba(232, 207, 163, 0.06), 0 12px 32px -20px rgba(0, 0, 0, 0.85);
+}
+
+.gildux-card-hover {
+  transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+}
+
+.gildux-card-hover:hover {
+  border-color: rgba(201, 164, 106, 0.48);
+  box-shadow: inset 0 1px 0 rgba(232, 207, 163, 0.14), 0 16px 36px -18px rgba(0, 0, 0, 0.95);
+}
+
+/* Subtle atelier architectural grid pattern for editorial hero & login */
+.atelier-pattern {
+  background-image:
+    linear-gradient(to right, rgba(201, 164, 106, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(201, 164, 106, 0.045) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Editorial gold hairline divider */
+.brass-divider {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(201, 164, 106, 0.45) 0%, rgba(201, 164, 106, 0.12) 60%, transparent 100%);
+}
+
+/* Custom refined scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0D0B0A;
+}
+::-webkit-scrollbar-thumb {
+  background: #332B21;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C9A46A;
+}
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #printable-ticket-root,
+  #printable-ticket-root * {
+    visibility: visible !important;
+  }
+  #printable-ticket-root {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 24px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

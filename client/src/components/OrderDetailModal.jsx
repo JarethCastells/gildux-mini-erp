@@ -1,0 +1,883 @@
+import React, { useState, useEffect } from 'react';
+import {
+  X,
+  MapPin,
+  Calendar,
+  CheckCircle2,
+  ArrowRight,
+  Plus,
+  MessageCircle,
+  Mail,
+  Clock,
+  Sparkles,
+  Package,
+  ExternalLink,
+  Printer,
+  Camera,
+  Trash2,
+  CreditCard,
+  Wallet,
+  History
+} from 'lucide-react';
+import {
+  api,
+  CATEGORIES,
+  ITEM_STATUSES,
+  ORDER_STATUS_META,
+  SERVICE_SUGGESTIONS,
+  formatCurrency,
+  formatRelativeTime,
+  getItemStatusMeta,
+  getNextItemStatus
+} from '../lib/api.js';
+import { PrintableTicketModal } from './PrintableTicketModal.jsx';
+
+const QC_STEPS = [
+  { key: 'limpieza', label: 'Limpieza' },
+  { key: 'hidratacion', label: 'Hidratación' },
+  { key: 'color_acabado', label: 'Color / Acabado' },
+  { key: 'empaque_cubrepolvo', label: 'Cubrepolvo GILDUX' }
+];
+
+function compressImageToDataUrl(file, maxSize = 900) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Archivo de imagen inválido.'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+export function OrderDetailModal({ order, branches, activeBranchId, permissions = {}, onClose, onOrderUpdated, onNotifyToast }) {
+  const canDeliver = permissions.canDeliverItem !== false;
+  const canPay = permissions.canRecordPayment !== false;
+  const canWarranty = permissions.canTriggerWarranty !== false;
+  const [busyItemId, setBusyItemId] = useState(null);
+  const [warrantyItemId, setWarrantyItemId] = useState(null);
+  const [warrantyReason, setWarrantyReason] = useState('');
+  const [uploadingKey, setUploadingKey] = useState(null);
+  const [previewPhoto, setPreviewPhoto] = useState(null);
+  const [showPrintTicket, setShowPrintTicket] = useState(false);
+  const [sendingNotif, setSendingNotif] = useState(false);
+  const [lastWaLink, setLastWaLink] = useState(null);
+  const [showAddItem, setShowAddItem] = useState(false);
+  const [showPaymentForm, setShowPaymentForm] = useState(false);
+  const [paymentForm, setPaymentForm] = useState({
+    amount: '',
+    method: 'tarjeta',
+    reference: '',
+    note: ''
+  });
+  const [savingPayment, setSavingPayment] = useState(false);
+  const [timeline, setTimeline] = useState([]);
+  const [showTimeline, setShowTimeline] = useState(false);
+
+  useEffect(() => {
+    if (!order?.id) return;
+    api.getOrderTimeline(order.id).then(setTimeline).catch(() => {});
+  }, [order?.id, order?.last_activity_at]);
+
+  const [newItem, setNewItem] = useState({
+    category: 'calzado',
+    item_name: '',
+    brand: '',
+    service_type: SERVICE_SUGGESTIONS[0],
+    price: 550
+  });
+
+  if (!order) return null;
+
+  const statusMeta = ORDER_STATUS_META[order.status] || ORDER_STATUS_META.abierto;
+  const balance = Math.max(0, (order.total_amount || 0) - (order.paid_amount || 0));
+
+  async function handleUpdateItemStatus(item, nextStatus) {
+    if (nextStatus === 'entregado' && !canDeliver) {
+      onNotifyToast('Tu rol actual no tiene permiso para registrar entregas al cliente en mostrador.', 'error');
+      return;
+    }
+    setBusyItemId(item.id);
+    try {
+      const updated = await api.updateItem(item.id, { status: nextStatus });
+      onOrderUpdated(updated);
+      if (nextStatus === 'entregado') {
+        const remaining = updated.metrics.pending_items;
+        onNotifyToast(
+          remaining > 0
+            ? `Entrega parcial registrada en #${updated.folio}. El ticket sigue ABIERTO (${remaining} pendiente${remaining > 1 ? 's' : ''}).`
+            : `¡Todas las prendas de #${updated.folio} fueron entregadas! Ticket CERRADO.`
+        );
+      } else {
+        onNotifyToast(`"${item.item_name}" actualizado a ${getItemStatusMeta(nextStatus).short}.`);
+      }
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function handleToggleQc(item, qcKey) {
+    setBusyItemId(item.id);
+    try {
+      const current = item.qc_checks || {};
+      const nextQc = { ...current, [qcKey]: !current[qcKey] };
+      const updated = await api.updateItem(item.id, { qc_checks: nextQc });
+      onOrderUpdated(updated);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function handleOpenWarranty(item) {
+    setBusyItemId(item.id);
+    try {
+      const updated = await api.triggerWarranty(
+        item.id,
+        warrantyReason.trim() || 'Revisión de garantía sin costo en Taller Central'
+      );
+      onOrderUpdated(updated);
+      setWarrantyItemId(null);
+      setWarrantyReason('');
+      onNotifyToast(`"${item.item_name}" reingresó por Garantía al Taller Central Juriquilla.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setBusyItemId(null);
+    }
+  }
+
+  async function handleAddItem(e) {
+    e.preventDefault();
+    if (!newItem.item_name.trim()) return;
+    try {
+      const updated = await api.addOrderItem(order.id, newItem);
+      onOrderUpdated(updated);
+      setShowAddItem(false);
+      setNewItem({ category: 'calzado', item_name: '', brand: '', service_type: SERVICE_SUGGESTIONS[0], price: 550 });
+      onNotifyToast(`Artículo agregado al pedido #${order.folio}.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handlePhotoUpload(itemId, stage, file) {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) {
+      onNotifyToast('La imagen supera el límite de 8 MB. Elige un archivo más ligero.', 'error');
+      return;
+    }
+    const key = `${itemId}-${stage}`;
+    setUploadingKey(key);
+    try {
+      const dataUrl = await compressImageToDataUrl(file);
+      const updated = await api.uploadItemPhoto(itemId, {
+        stage,
+        data_url: dataUrl,
+        caption: stage === 'antes' ? 'Estado al recibir en taller' : 'Resultado final restaurado',
+        uploaded_by_branch: activeBranchId || 'juriquilla'
+      });
+      onOrderUpdated(updated);
+      onNotifyToast(`Foto "${stage === 'antes' ? 'Antes' : 'Después'}" guardada y visible en el portal del cliente.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setUploadingKey(null);
+    }
+  }
+
+  async function handleDeletePhoto(photoId) {
+    try {
+      const updated = await api.deletePhoto(photoId);
+      onOrderUpdated(updated);
+      if (previewPhoto?.id === photoId) setPreviewPhoto(null);
+      onNotifyToast('Fotografía eliminada.');
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handleRecordPayment(e, overrideAmount) {
+    if (e) e.preventDefault();
+    if (!canPay) {
+      onNotifyToast('Tu rol actual no tiene permiso para registrar cobros o abonos.', 'error');
+      return;
+    }
+    const amt = Number(overrideAmount ?? paymentForm.amount);
+    if (!amt || amt <= 0) {
+      onNotifyToast('Ingresa un monto válido mayor a $0.', 'error');
+      return;
+    }
+    if (amt > balance) {
+      onNotifyToast(`El monto (${formatCurrency(amt)}) excede el saldo pendiente (${formatCurrency(balance)}).`, 'error');
+      return;
+    }
+    setSavingPayment(true);
+    try {
+      const updated = await api.addPayment(order.id, {
+        amount: amt,
+        method: paymentForm.method,
+        reference: paymentForm.reference || (overrideAmount ? 'LIQUIDACION' : ''),
+        received_branch_id: activeBranchId || order.pickup_branch_id,
+        note: paymentForm.note || (overrideAmount ? 'Liquidación total de saldo' : 'Abono parcial')
+      });
+      onOrderUpdated(updated);
+      setPaymentForm({ amount: '', method: 'tarjeta', reference: '', note: '' });
+      setShowPaymentForm(false);
+      onNotifyToast(`Pago de ${formatCurrency(amt)} registrado en pedido #${order.folio}.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setSavingPayment(false);
+    }
+  }
+
+  async function handleQuickNotify(channel, templateKey, extraDays) {
+    const destination = channel === 'whatsapp' ? order.customer_phone : order.customer_email;
+    if (!destination) {
+      onNotifyToast(`Este cliente no tiene ${channel === 'whatsapp' ? 'teléfono' : 'correo'} registrado.`, 'error');
+      return;
+    }
+    setSendingNotif(true);
+    try {
+      const res = await api.sendNotification({
+        orderId: order.id,
+        orderFolio: order.folio,
+        recipientType: 'cliente',
+        recipientName: order.customer_name,
+        channel,
+        destination,
+        templateKey,
+        extraDays
+      });
+      if (res.whatsappUrl) setLastWaLink(res.whatsappUrl);
+      onNotifyToast(
+        channel === 'whatsapp'
+          ? `Notificación WhatsApp (${res.provider}) registrada para ${order.customer_name}.`
+          : `Correo enviado/registrado a ${order.customer_email}.`
+      );
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setSendingNotif(false);
+    }
+  }
+
+  return (
+    <>
+      <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+        <div className="gildux-card w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+          {/* Header */}
+          <div className="px-6 py-5 border-b border-[#A8844F]/25 flex items-start justify-between gap-4 bg-[#111111]">
+            <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <span className="font-serif-gildux text-2xl text-[#E3C492] tracking-wider">
+                  Pedido #{order.folio}
+                </span>
+                <span className={`text-xs px-2.5 py-1 rounded-full border font-medium ${statusMeta.badge}`}>
+                  {statusMeta.label}
+                </span>
+                {order.source === 'web' && (
+                  <span className="text-xs px-2 py-0.5 rounded-full bg-sky-950/70 text-sky-300 border border-sky-700/50">
+                    Portal Web
+                  </span>
+                )}
+              </div>
+              <p className="text-sm text-zinc-400 mt-1">
+                Cliente: <span className="text-white font-medium">{order.customer_name}</span> · {order.customer_phone}
+                {order.customer_email ? ` · ${order.customer_email}` : ''}
+                {order.customer_instagram ? ` · ${order.customer_instagram}` : ''}
+              </p>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => setShowPrintTicket(true)}
+                className="text-xs px-3 py-2 rounded-lg border border-[#A8844F]/45 bg-[#A8844F]/15 hover:bg-[#A8844F]/25 text-[#E3C492] flex items-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" /> Ticket / QR
+              </button>
+              <button
+                onClick={onClose}
+                className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Body */}
+          <div className="p-6 overflow-y-auto space-y-6">
+            {/* Summary strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#A8844F]" /> Recepción / Entrega
+                </div>
+                <div className="text-sm font-medium mt-1 text-white">{order.origin_branch_name}</div>
+                <div className="text-xs text-zinc-400">Recoge en: {order.pickup_branch_name}</div>
+              </div>
+              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#A8844F]" /> Fecha Promesa
+                </div>
+                <div className="text-sm font-medium mt-1 text-white">{order.due_date}</div>
+                <div className="text-xs text-zinc-400 capitalize">Prioridad: {order.priority}</div>
+              </div>
+              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5 text-[#A8844F]" /> Entregas Parciales
+                </div>
+                <div className="text-sm font-medium mt-1 text-white">
+                  {order.metrics.delivered_items} de {order.metrics.total_items} entregados
+                </div>
+                <div className="text-xs text-[#C6A36C]">
+                  {order.metrics.pending_items > 0
+                    ? `${order.metrics.pending_items} pendiente(s) — Ticket abierto`
+                    : 'Ticket cerrado al 100%'}
+                </div>
+              </div>
+              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+                  <Wallet className="w-3.5 h-3.5 text-[#A8844F]" /> Saldo
+                </div>
+                <div className="text-sm font-medium mt-1 text-white">{formatCurrency(order.total_amount)}</div>
+                <div className="text-xs text-zinc-400">
+                  Pagado: {formatCurrency(order.paid_amount)} · Resta:{' '}
+                  <span className={balance > 0 ? 'text-amber-300 font-medium' : 'text-emerald-400 font-medium'}>
+                    {formatCurrency(balance)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {order.notes && (
+              <div className="text-xs text-zinc-300 bg-[#A8844F]/10 border border-[#A8844F]/25 rounded-xl px-4 py-3">
+                <span className="text-[#E3C492] font-medium">Notas del pedido:</span> {order.notes}
+              </div>
+            )}
+
+            {/* Multi-item list with Before & After photos */}
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="text-sm uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+                  Artículos en este Ticket ({order.items.length})
+                </h3>
+                {order.status !== 'cerrado' && (
+                  <button
+                    onClick={() => setShowAddItem((v) => !v)}
+                    className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Agregar artículo
+                  </button>
+                )}
+              </div>
+
+              {showAddItem && (
+                <form
+                  onSubmit={handleAddItem}
+                  className="mb-4 p-4 rounded-xl bg-[#161616] border border-[#A8844F]/35 grid grid-cols-1 sm:grid-cols-5 gap-3"
+                >
+                  <select
+                    value={newItem.category}
+                    onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
+                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  >
+                    {CATEGORIES.map((c) => (
+                      <option key={c.key} value={c.key}>{c.label}</option>
+                    ))}
+                  </select>
+                  <input
+                    required
+                    placeholder="Artículo (ej. Camisa blanca)"
+                    value={newItem.item_name}
+                    onChange={(e) => setNewItem({ ...newItem, item_name: e.target.value })}
+                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-2"
+                  />
+                  <input
+                    placeholder="Marca (ej. Gucci)"
+                    value={newItem.brand}
+                    onChange={(e) => setNewItem({ ...newItem, brand: e.target.value })}
+                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Precio $"
+                    value={newItem.price}
+                    onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
+                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  />
+                  <input
+                    placeholder="Servicio a realizar"
+                    value={newItem.service_type}
+                    onChange={(e) => setNewItem({ ...newItem, service_type: e.target.value })}
+                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-4"
+                  />
+                  <button
+                    type="submit"
+                    className="gildux-gradient gildux-gradient-hover text-xs font-medium text-white rounded-lg px-3 py-2 cursor-pointer"
+                  >
+                    Guardar
+                  </button>
+                </form>
+              )}
+
+              <div className="space-y-3">
+                {order.items.map((item) => {
+                  const st = getItemStatusMeta(item.status);
+                  const next = getNextItemStatus(item.status);
+                  const isDelivered = item.status === 'entregado';
+                  const stepIdx = ITEM_STATUSES.findIndex((s) => s.key === item.status);
+                  const photos = item.photos || [];
+
+                  return (
+                    <div
+                      key={item.id}
+                      className={`rounded-xl p-4 border transition space-y-3 ${
+                        isDelivered
+                          ? 'bg-[#131313] border-zinc-800/80 opacity-85'
+                          : 'bg-[#181818] border-zinc-800 hover:border-[#A8844F]/40'
+                      }`}
+                    >
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-medium text-white">{item.item_name}</span>
+                            {item.brand && (
+                              <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
+                                {item.brand}
+                              </span>
+                            )}
+                            <span className={`text-[11px] px-2.5 py-0.5 rounded-full border ${st.color}`}>
+                              {st.label}
+                            </span>
+                            {Number(item.warranty_count) > 0 && (
+                              <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-950/80 border border-rose-700/60 text-rose-200 font-medium">
+                                Garantía #{item.warranty_count}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-zinc-400 mt-1">
+                            {item.service_type} · <span className="text-zinc-300">{formatCurrency(item.price)}</span>
+                          </p>
+                          <div className="flex items-center gap-3 mt-1.5 text-[11px] text-zinc-400">
+                            <span className="flex items-center gap-1 text-[#C6A36C]">
+                              <MapPin className="w-3 h-3" /> Ubicación actual: {item.current_branch_name}
+                            </span>
+                            {item.delivered_at && (
+                              <span className="text-emerald-400">
+                                ✓ Entregado el {new Date(item.delivered_at).toLocaleDateString('es-MX')}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <select
+                            disabled={busyItemId === item.id}
+                            value={item.status}
+                            onChange={(e) => handleUpdateItemStatus(item, e.target.value)}
+                            className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 cursor-pointer"
+                          >
+                            {ITEM_STATUSES.map((s) => (
+                              <option key={s.key} value={s.key}>{s.short}</option>
+                            ))}
+                          </select>
+
+                            {!isDelivered && next && (
+                              <button
+                                disabled={busyItemId === item.id}
+                                onClick={() => handleUpdateItemStatus(item, next.key)}
+                                className={`text-xs px-3 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                                  next.key === 'entregado'
+                                    ? 'bg-emerald-700 hover:bg-emerald-600 text-white'
+                                    : 'gildux-gradient gildux-gradient-hover text-white'
+                                }`}
+                              >
+                                {next.key === 'entregado' ? (
+                                  <>
+                                    <CheckCircle2 className="w-3.5 h-3.5" /> Entregar pieza
+                                  </>
+                                ) : (
+                                  <>
+                                    Avanzar a {next.short} <ArrowRight className="w-3.5 h-3.5" />
+                                  </>
+                                )}
+                              </button>
+                            )}
+
+                            {isDelivered && (
+                              <button
+                                disabled={busyItemId === item.id}
+                                onClick={() => setWarrantyItemId(warrantyItemId === item.id ? null : item.id)}
+                                className="text-xs px-2.5 py-1.5 rounded-lg border border-rose-700/60 bg-rose-950/40 hover:bg-rose-950/80 text-rose-200 cursor-pointer"
+                              >
+                                Garantía / Retrabajo
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {warrantyItemId === item.id && (
+                          <div className="flex flex-col sm:flex-row gap-2 p-3 rounded-xl bg-rose-950/25 border border-rose-700/50">
+                            <input
+                              value={warrantyReason}
+                              onChange={(e) => setWarrantyReason(e.target.value)}
+                              placeholder="Motivo de garantía/revisión (sin costo adicional)..."
+                              className="flex-1 bg-[#101010] border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                            />
+                            <button
+                              disabled={busyItemId === item.id}
+                              onClick={() => handleOpenWarranty(item)}
+                              className="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs font-medium text-white cursor-pointer"
+                            >
+                              Enviar a Taller Juriquilla
+                            </button>
+                          </div>
+                        )}
+
+                      {/* Visual progress bar */}
+                      <div className="grid grid-cols-6 gap-1">
+                        {ITEM_STATUSES.map((s, idx) => (
+                          <div
+                            key={s.key}
+                            title={s.label}
+                            className={`h-1.5 rounded-full ${
+                              idx <= stepIdx
+                                ? isDelivered
+                                  ? 'bg-emerald-500/70'
+                                  : 'bg-[#A8844F]'
+                                : 'bg-zinc-800'
+                            }`}
+                          />
+                        ))}
+                      </div>
+
+                      {/* Workshop QC Checklist (4 points) */}
+                      {(() => {
+                        const qc = item.qc_checks || {};
+                        const passedCount = QC_STEPS.filter((q) => qc[q.key]).length;
+                        return (
+                          <div className="pt-2 border-t border-zinc-800/70 flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[11px] text-zinc-500 mr-1">Control Calidad (QC):</span>
+                              {QC_STEPS.map((q) => {
+                                const done = Boolean(qc[q.key]);
+                                return (
+                                  <button
+                                    key={q.key}
+                                    type="button"
+                                    disabled={busyItemId === item.id}
+                                    onClick={() => handleToggleQc(item, q.key)}
+                                    className={`text-[11px] px-2 py-0.5 rounded-full border transition cursor-pointer ${
+                                      done
+                                        ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
+                                        : 'bg-[#121212] border-zinc-800 text-zinc-400 hover:border-[#A8844F]/50 hover:text-zinc-200'
+                                    }`}
+                                  >
+                                    {done ? '✓ ' : ''}{q.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            <span
+                              className={`text-[11px] font-medium ${
+                                passedCount === QC_STEPS.length ? 'text-emerald-400' : 'text-zinc-500'
+                              }`}
+                            >
+                              {passedCount === QC_STEPS.length ? '✓ QC Aprobado 4/4' : `${passedCount}/4`}
+                            </span>
+                          </div>
+                        );
+                      })()}
+
+                      {/* Before & After Photos Bar */}
+                      <div className="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11px] text-zinc-500 flex items-center gap-1">
+                            <Camera className="w-3.5 h-3.5 text-[#A8844F]" /> Evidencia Taller:
+                          </span>
+                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#121212] hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer">
+                            {uploadingKey === `${item.id}-antes` ? 'Subiendo...' : '+ Foto Antes'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handlePhotoUpload(item.id, 'antes', e.target.files?.[0])}
+                            />
+                          </label>
+                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#A8844F]/15 hover:bg-[#A8844F]/25 border border-[#A8844F]/40 text-[#E3C492] cursor-pointer">
+                            {uploadingKey === `${item.id}-despues` ? 'Subiendo...' : '+ Foto Después'}
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) => handlePhotoUpload(item.id, 'despues', e.target.files?.[0])}
+                            />
+                          </label>
+                        </div>
+
+                        {photos.length > 0 && (
+                          <div className="flex items-center gap-2 flex-wrap">
+                            {photos.map((ph) => (
+                              <div key={ph.id} className="relative group">
+                                <img
+                                  src={ph.data_url}
+                                  alt={ph.stage}
+                                  onClick={() => setPreviewPhoto(ph)}
+                                  className="w-12 h-12 object-cover rounded-lg border border-zinc-700 hover:border-[#A8844F] cursor-pointer"
+                                />
+                                <span
+                                  className={`absolute bottom-0.5 left-0.5 text-[9px] uppercase px-1 rounded font-semibold ${
+                                    ph.stage === 'despues'
+                                      ? 'bg-emerald-900/90 text-emerald-200'
+                                      : 'bg-black/80 text-zinc-200'
+                                  }`}
+                                >
+                                  {ph.stage === 'despues' ? 'Desp' : 'Antes'}
+                                </span>
+                                <button
+                                  onClick={() => handleDeletePhoto(ph.id)}
+                                  title="Eliminar foto"
+                                  className="absolute -top-1.5 -right-1.5 bg-rose-700 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                                >
+                                  <Trash2 className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Payments & Balance Section */}
+            <div className="rounded-xl bg-[#131313] border border-zinc-800 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium flex items-center gap-2">
+                  <CreditCard className="w-3.5 h-3.5" /> Pagos, Anticipos y Liquidación
+                </div>
+                {!canPay ? (
+                  <span className="text-[11px] text-zinc-500">Solo Recepción / Admin puede registrar pagos</span>
+                ) : balance > 0 ? (
+                  <div className="flex items-center gap-2">
+                    <button
+                      disabled={savingPayment}
+                      onClick={() => handleRecordPayment(null, balance)}
+                      className="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-medium cursor-pointer"
+                    >
+                      Liquidar Saldo ({formatCurrency(balance)})
+                    </button>
+                    <button
+                      onClick={() => setShowPaymentForm((v) => !v)}
+                      className="text-xs px-3 py-1.5 rounded-lg border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 cursor-pointer"
+                    >
+                      + Registrar Abono
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-xs text-emerald-400 font-medium">✓ Pagado al 100%</span>
+                )}
+              </div>
+
+              {showPaymentForm && balance > 0 && (
+                <form
+                  onSubmit={handleRecordPayment}
+                  className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[#191919] border border-[#A8844F]/30"
+                >
+                  <input
+                    required
+                    type="number"
+                    min="1"
+                    step="1"
+                    placeholder={`Monto (máx ${balance})`}
+                    value={paymentForm.amount}
+                    onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
+                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  />
+                  <select
+                    value={paymentForm.method}
+                    onChange={(e) => setPaymentForm({ ...paymentForm, method: e.target.value })}
+                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  >
+                    <option value="tarjeta">Tarjeta</option>
+                    <option value="efectivo">Efectivo</option>
+                    <option value="transferencia">Transferencia SPEI</option>
+                  </select>
+                  <input
+                    placeholder="Referencia / Nota"
+                    value={paymentForm.reference}
+                    onChange={(e) => setPaymentForm({ ...paymentForm, reference: e.target.value })}
+                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingPayment}
+                    className="gildux-gradient gildux-gradient-hover rounded-lg text-xs font-medium text-white py-2 cursor-pointer"
+                  >
+                    {savingPayment ? 'Guardando...' : 'Aplicar Abono'}
+                  </button>
+                </form>
+              )}
+
+              {(order.payments || []).length > 0 && (
+                <div className="space-y-1.5">
+                  {order.payments.map((p) => (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-[#181818] border border-zinc-800/80"
+                    >
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-semibold text-emerald-400">{formatCurrency(p.amount)}</span>
+                        <span className="capitalize text-zinc-300">{p.method}</span>
+                        <span className="text-zinc-500">· {p.branch_name}</span>
+                        {p.note && <span className="text-zinc-400">({p.note})</span>}
+                      </div>
+                      <span className="text-[11px] text-zinc-500">
+                        {new Date(p.created_at).toLocaleDateString('es-MX')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Quick customer notification bar */}
+            <div className="rounded-xl bg-[#131313] border border-[#A8844F]/25 p-4 space-y-3">
+              <div className="flex items-center justify-between flex-wrap gap-2">
+                <div className="text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium flex items-center gap-2">
+                  <Sparkles className="w-3.5 h-3.5" /> Notificar al Cliente (WhatsApp / OpenWA y Correo)
+                </div>
+                {lastWaLink && (
+                  <a
+                    href={lastWaLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 underline"
+                  >
+                    Abrir WhatsApp Web <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  disabled={sendingNotif}
+                  onClick={() => handleQuickNotify('whatsapp', 'pedido_listo')}
+                  className="text-xs px-3 py-2 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/60 text-emerald-200 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> WhatsApp: "Tu pedido está listo"
+                </button>
+                <button
+                  disabled={sendingNotif}
+                  onClick={() => handleQuickNotify('whatsapp', 'solicitar_tiempo', 2)}
+                  className="text-xs px-3 py-2 rounded-lg bg-amber-950/70 hover:bg-amber-900/70 border border-amber-700/60 text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Clock className="w-3.5 h-3.5" /> Pedir +2 días por WhatsApp
+                </button>
+                <button
+                  disabled={sendingNotif}
+                  onClick={() => handleQuickNotify('email', 'pedido_listo')}
+                  className="text-xs px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5" /> Correo: "Pedido listo"
+                </button>
+                <button
+                  disabled={sendingNotif}
+                  onClick={() => handleQuickNotify('whatsapp', 'gracias_preferencia')}
+                  className="text-xs px-3 py-2 rounded-lg bg-[#A8844F]/20 hover:bg-[#A8844F]/30 border border-[#A8844F]/40 text-[#E3C492] flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> "Gracias por tu preferencia"
+                </button>
+              </div>
+            </div>
+
+            {/* Ticket Timeline */}
+            <div className="rounded-xl bg-[#131313] border border-zinc-800 p-4 space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowTimeline((v) => !v)}
+                className="w-full flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <History className="w-3.5 h-3.5" /> Línea de Tiempo del Ticket ({timeline.length} evento{timeline.length === 1 ? '' : 's'})
+                </span>
+                <span className="text-[11px] text-zinc-400 normal-case tracking-normal">
+                  {showTimeline ? 'Ocultar' : 'Ver historial completo'}
+                </span>
+              </button>
+
+              {showTimeline && (
+                <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 max-h-60 overflow-y-auto pr-1">
+                  {timeline.map((ev) => (
+                    <div key={ev.id} className="flex items-start gap-3 text-xs">
+                      <span className="w-2 h-2 rounded-full bg-[#A8844F] mt-1.5 shrink-0" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-white">{ev.title}</span>
+                          <span className="text-[11px] text-zinc-500 whitespace-nowrap">
+                            {formatRelativeTime(ev.timestamp)}
+                          </span>
+                        </div>
+                        <p className="text-zinc-400 leading-snug mt-0.5">{ev.detail}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Printable QR Ticket Modal */}
+      {showPrintTicket && (
+        <PrintableTicketModal
+          order={order}
+          branches={branches}
+          onClose={() => setShowPrintTicket(false)}
+        />
+      )}
+
+      {/* Photo Lightbox */}
+      {previewPhoto && (
+        <div
+          onClick={() => setPreviewPhoto(null)}
+          className="fixed inset-0 z-[70] bg-black/90 flex items-center justify-center p-6 cursor-pointer"
+        >
+          <div className="max-w-3xl max-h-[85vh] space-y-2" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={previewPhoto.data_url}
+              alt={previewPhoto.stage}
+              className="max-h-[76vh] rounded-xl border border-[#A8844F]/50 mx-auto"
+            />
+            <div className="flex items-center justify-between text-xs text-zinc-300 px-1">
+              <span className="uppercase tracking-wider text-[#E3C492] font-semibold">
+                {previewPhoto.stage === 'despues' ? 'Después de Restauración' : 'Antes de Restauración'}
+              </span>
+              <button onClick={() => setPreviewPhoto(null)} className="text-zinc-400 hover:text-white cursor-pointer">
+                Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

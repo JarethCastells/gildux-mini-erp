@@ -1,0 +1,288 @@
+import React, { useState, useEffect } from 'react';
+import {
+  Volume2,
+  VolumeX,
+  Bell,
+  UserCheck,
+  LogOut,
+  Users,
+  Plus,
+  ShieldCheck,
+  Database,
+  Download
+} from 'lucide-react';
+import { api, playChime } from '../lib/api.js';
+import { getRoleMeta, ROLES } from '../lib/permissions.js';
+
+export function SettingsView({
+  currentUser,
+  branches,
+  permissions,
+  soundEnabled,
+  onToggleSound,
+  toastsEnabled,
+  onToggleToasts,
+  onLogout,
+  onNotifyToast
+}) {
+  const [users, setUsers] = useState([]);
+  const [showAddUser, setShowAddUser] = useState(false);
+  const [newUser, setNewUser] = useState({
+    name: '',
+    email: '',
+    password: '',
+    role: 'recepcion',
+    branch_id: 'plaza-el-puente'
+  });
+
+  const roleMeta = getRoleMeta(currentUser?.role);
+
+  useEffect(() => {
+    if (permissions.canManageUsers) {
+      api.getUsers().then(setUsers).catch(() => {});
+    }
+  }, [permissions.canManageUsers]);
+
+  async function handleCreateUser(e) {
+    e.preventDefault();
+    try {
+      const created = await api.createUser(newUser);
+      setUsers((prev) => [...prev, created]);
+      setShowAddUser(false);
+      setNewUser({ name: '', email: '', password: '', role: 'recepcion', branch_id: 'plaza-el-puente' });
+      onNotifyToast(`Usuario ${created.name} (${created.email}) creado correctamente.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-serif-gildux text-xl sm:text-2xl text-white tracking-wide">
+          Configuración y Preferencias
+        </h1>
+        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+          Administra sonido, notificaciones en vivo, tu sesión actual y cuentas de personal.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Audio & Notification Preferences */}
+        <div className="lg:col-span-6 gildux-card rounded-2xl p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+            <Bell className="w-4 h-4" /> Sonido y Notificaciones en Vivo
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                {soundEnabled ? (
+                  <Volume2 className="w-5 h-5 text-[#E3C492] shrink-0 mt-0.5" />
+                ) : (
+                  <VolumeX className="w-5 h-5 text-zinc-500 shrink-0 mt-0.5" />
+                )}
+                <div>
+                  <div className="text-sm font-medium text-white">Alertas sonoras en tiempo real</div>
+                  <div className="text-xs text-zinc-400 mt-0.5">
+                    Reproduce un tono discreto al recibir un nuevo pedido web o un mensaje de otra sucursal.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const next = !soundEnabled;
+                  onToggleSound(next);
+                  if (next) playChime('chat');
+                }}
+                className={`w-12 h-6 rounded-full transition relative shrink-0 cursor-pointer ${
+                  soundEnabled ? 'bg-[#A8844F]' : 'bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-1 ${
+                    soundEnabled ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <Bell className="w-5 h-5 text-[#E3C492] shrink-0 mt-0.5" />
+                <div>
+                  <div className="text-sm font-medium text-white">Avisos flotantes (Toasts)</div>
+                  <div className="text-xs text-zinc-400 mt-0.5">
+                    Muestra confirmaciones breves en la esquina inferior al actualizar tickets o cobros.
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onToggleToasts(!toastsEnabled)}
+                className={`w-12 h-6 rounded-full transition relative shrink-0 cursor-pointer ${
+                  toastsEnabled ? 'bg-[#A8844F]' : 'bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-white transition-transform absolute top-1 ${
+                    toastsEnabled ? 'translate-x-7' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => playChime('order')}
+              className="text-xs px-3.5 py-2 rounded-xl border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 cursor-pointer"
+            >
+              Probar tono de notificación
+            </button>
+          </div>
+        </div>
+
+        {/* Active Account Card */}
+        <div className="lg:col-span-6 gildux-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+          <div className="space-y-3">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+              <UserCheck className="w-4 h-4" /> Tu Cuenta y Sesión Activa
+            </div>
+
+            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 space-y-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="text-base font-semibold text-white">{currentUser?.name}</div>
+                <span className={`text-[11px] px-2.5 py-0.5 rounded-full border ${roleMeta.badge}`}>
+                  {roleMeta.label}
+                </span>
+              </div>
+              <div className="text-xs text-zinc-400">{currentUser?.email}</div>
+              <div className="text-xs text-[#C6A36C]">
+                Sucursal asignada: {currentUser?.branch_name}
+              </div>
+              <p className="text-[11px] text-zinc-500 pt-1">{roleMeta.description}</p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+            {permissions.canDownloadBackups ? (
+              <div className="flex items-center gap-2">
+                <a
+                  href="/api/system/backup/json"
+                  className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5" /> Backup JSON
+                </a>
+                <a
+                  href="/api/system/backup/sqlite"
+                  className="text-xs px-3 py-2 rounded-xl border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
+                >
+                  <Database className="w-3.5 h-3.5" /> SQLite
+                </a>
+              </div>
+            ) : (
+              <span className="text-[11px] text-zinc-500">Sesión protegida con token</span>
+            )}
+            <button
+              onClick={onLogout}
+              className="text-xs px-4 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-200 flex items-center gap-1.5 cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Cerrar Sesión
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Staff Accounts Management (Admin Only) */}
+      {permissions.canManageUsers && (
+        <div className="gildux-card rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+              <Users className="w-4 h-4" /> Cuentas del Personal ({users.length})
+            </div>
+            <button
+              onClick={() => setShowAddUser((v) => !v)}
+              className="gildux-gradient gildux-gradient-hover text-xs px-3.5 py-2 rounded-xl text-white font-medium flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Nuevo Usuario
+            </button>
+          </div>
+
+          {showAddUser && (
+            <form onSubmit={handleCreateUser} className="p-4 rounded-xl bg-[#151515] border border-[#A8844F]/35 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input
+                required
+                placeholder="Nombre completo *"
+                value={newUser.name}
+                onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
+                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+              <input
+                required
+                type="email"
+                placeholder="correo@gildux.mx *"
+                value={newUser.email}
+                onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
+                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+              <input
+                required
+                type="password"
+                minLength={6}
+                placeholder="Contraseña (mín. 6) *"
+                value={newUser.password}
+                onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
+                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              />
+              <select
+                value={newUser.role}
+                onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
+                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              >
+                {ROLES.map((r) => (
+                  <option key={r.id} value={r.id}>{r.shortLabel}</option>
+                ))}
+              </select>
+              <div className="flex gap-2">
+                <select
+                  disabled={newUser.role === 'taller'}
+                  value={newUser.role === 'taller' ? 'juriquilla' : newUser.branch_id}
+                  onChange={(e) => setNewUser({ ...newUser, branch_id: e.target.value })}
+                  className="flex-1 bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white"
+                >
+                  {branches.map((b) => (
+                    <option key={b.id} value={b.id}>{b.short_name}</option>
+                  ))}
+                </select>
+                <button type="submit" className="gildux-gradient px-3 py-2 rounded-lg text-xs text-white font-medium cursor-pointer">
+                  Crear
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {users.map((u) => {
+              const rm = getRoleMeta(u.role);
+              return (
+                <div key={u.id} className="p-3.5 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-white truncate flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
+                      {u.name}
+                    </div>
+                    <div className="text-xs text-zinc-400 truncate">{u.email} · {u.branch_name}</div>
+                  </div>
+                  <span className={`text-[10px] px-2.5 py-0.5 rounded-full border shrink-0 ${rm.badge}`}>
+                    {rm.shortLabel}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
