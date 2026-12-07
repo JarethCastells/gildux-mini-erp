@@ -252,7 +252,8 @@ app.get('/api/health', (_req, res) => {
 // Authentication & Staff Accounts
 function getSessionUser(req) {
   const auth = req.headers.authorization || '';
-  const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const bearer = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
+  const token = bearer || String(req.query?.token || '').trim();
   if (!token) return null;
   const session = db.prepare('SELECT * FROM sessions WHERE token = ?').get(token);
   if (!session) return null;
@@ -267,6 +268,25 @@ function getSessionUser(req) {
     ...user,
     branch_name: branch?.short_name || user.branch_id,
     has_workshop: Boolean(branch?.has_workshop)
+  };
+}
+
+function requireAuth(req, res, next) {
+  const user = getSessionUser(req);
+  if (!user) return res.status(401).json({ error: 'Autenticación requerida. Inicia sesión para continuar.' });
+  req.user = user;
+  next();
+}
+
+function requireRole(allowedRoles) {
+  return (req, res, next) => {
+    const user = getSessionUser(req);
+    if (!user) return res.status(401).json({ error: 'Autenticación requerida.' });
+    if (!allowedRoles.includes(user.role)) {
+      return res.status(403).json({ error: `Acceso denegado: tu rol (${user.role}) no tiene permiso para esta acción.` });
+    }
+    req.user = user;
+    next();
   };
 }
 
@@ -325,13 +345,34 @@ app.post('/api/auth/logout', (req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/api/users', (_req, res) => {
+app.post('/api/auth/change-password', requireAuth, (req, res) => {
+  const { current_password = '', new_password = '' } = req.body || {};
+  if (String(new_password).length < 6) {
+    return res.status(400).json({ error: 'La nueva contraseña debe tener al menos 6 caracteres.' });
+  }
+  const row = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  if (!row || !verifyPassword(String(current_password), row.password_hash)) {
+    return res.status(400).json({ error: 'Tu contraseña actual es incorrecta.' });
+  }
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(String(new_password)), req.user.id);
+  recordAudit({
+    req,
+    action: 'cambio_contrasena',
+    entityType: 'usuario',
+    entityRef: req.user.email,
+    summary: `Actualizó su contraseña de acceso.`,
+    branchId: req.user.branch_id
+  });
+  res.json({ ok: true });
+});
+
+app.get('/api/users', requireRole(['administrador']), (_req, res) => {
   const branches = Object.fromEntries(db.prepare('SELECT id, short_name FROM branches').all().map((b) => [b.id, b.short_name]));
   const rows = db.prepare('SELECT id, email, name, role, branch_id, is_active, created_at FROM users ORDER BY id ASC').all();
   res.json(rows.map((u) => ({ ...u, is_active: Boolean(u.is_active), branch_name: branches[u.branch_id] || u.branch_id })));
 });
 
-app.post('/api/users', (req, res) => {
+app.post('/api/users', requireRole(['administrador']), (req, res) => {
   const { email, name, password, role = 'recepcion', branch_id = 'plaza-el-puente' } = req.body || {};
   if (!email || !name || !password || String(password).length < 6) {
     return res.status(400).json({ error: 'Correo, nombre y contraseña (mín. 6 caracteres) son requeridos.' });
@@ -362,6 +403,53 @@ app.post('/api/users', (req, res) => {
   }
 });
 
+app.patch('/api/users/:id', requireRole(['administrador']), (req, res) => {
+  const id = Number(req.params.id);
+  const existing = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  if (!existing) return res.status(404).json({ error: 'Usuario no encontrado.' });
+  if (id === req.user.id && req.body?.is_active === false) {
+    return res.status(400).json({ error: 'No puedes desactivar tu propia cuenta de administrador.' });
+  }
+
+  const nextRole = req.body?.role ?? existing.role;
+  const nextBranch = nextRole === 'taller' ? 'juriquilla' : (req.body?.branch_id ?? existing.branch_id);
+  const nextActive = req.body?.is_active !== undefined ? (req.body.is_active ? 1 : 0) : existing.is_active;
+  const nextHash =
+    req.body?.new_password && String(req.body.new_password).length >= 6
+      ? hashPassword(String(req.body.new_password))
+      : existing.password_hash;
+
+  db.prepare('UPDATE users SET role = ?, branch_id = ?, is_active = ?, password_hash = ? WHERE id = ?').run(
+    nextRole,
+    nextBranch,
+    nextActive,
+    nextHash,
+    id
+  );
+  if (!nextActive) {
+    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+  }
+  const branch = db.prepare('SELECT short_name FROM branches WHERE id = ?').get(nextBranch);
+  recordAudit({
+    req,
+    action: 'usuario_actualizado',
+    entityType: 'usuario',
+    entityRef: existing.email,
+    summary: `Actualizó cuenta ${existing.email} (rol=${nextRole}, activo=${Boolean(nextActive)}).`,
+    branchId: req.user.branch_id
+  });
+  res.json({
+    id,
+    email: existing.email,
+    name: existing.name,
+    role: nextRole,
+    branch_id: nextBranch,
+    branch_name: branch?.short_name || nextBranch,
+    is_active: Boolean(nextActive),
+    created_at: existing.created_at
+  });
+});
+
 // Branches
 app.get('/api/branches', (_req, res) => {
   const branches = db.prepare('SELECT * FROM branches ORDER BY has_workshop DESC, name ASC').all();
@@ -378,7 +466,7 @@ app.get('/api/branches', (_req, res) => {
   res.json(enriched);
 });
 
-app.patch('/api/branches/:id', (req, res) => {
+app.patch('/api/branches/:id', requireRole(['administrador']), (req, res) => {
   const { id } = req.params;
   const existing = db.prepare('SELECT * FROM branches WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Sucursal no encontrada' });
@@ -966,7 +1054,7 @@ app.get('/api/products', (_req, res) => {
   res.json(rows);
 });
 
-app.patch('/api/products/:id', (req, res) => {
+app.patch('/api/products/:id', requireRole(['administrador']), (req, res) => {
   const id = Number(req.params.id);
   const existing = db.prepare('SELECT * FROM products WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Producto no encontrado' });
@@ -1584,8 +1672,8 @@ app.post('/api/transfers/:id/receive', (req, res) => {
   res.json(received);
 });
 
-// Database Backup & Snapshot Exports
-app.get('/api/system/backup/json', (_req, res) => {
+// Database Backup & Snapshot Exports (Admin only; supports Bearer header or ?token=)
+app.get('/api/system/backup/json', requireRole(['administrador']), (_req, res) => {
   const snapshot = {
     exported_at: new Date().toISOString(),
     system: 'GILDUX Restoration Gallery Mini ERP',
@@ -1609,7 +1697,7 @@ app.get('/api/system/backup/json', (_req, res) => {
   res.json(snapshot);
 });
 
-app.get('/api/system/backup/sqlite', (_req, res) => {
+app.get('/api/system/backup/sqlite', requireRole(['administrador']), (_req, res) => {
   res.download(dbPath, `gildux_erp_${new Date().toISOString().slice(0, 10)}.sqlite`);
 });
 
@@ -1753,7 +1841,7 @@ app.get('/api/settings', (_req, res) => {
   res.json(getSettingsMap());
 });
 
-app.patch('/api/settings', (req, res) => {
+app.patch('/api/settings', requireRole(['administrador']), (req, res) => {
   const upsert = db.prepare(`
     INSERT INTO settings (key, value) VALUES (?, ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value

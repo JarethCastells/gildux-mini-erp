@@ -9,9 +9,11 @@ import {
   Plus,
   ShieldCheck,
   Database,
-  Download
+  Download,
+  KeyRound,
+  Power
 } from 'lucide-react';
-import { api, playChime } from '../lib/api.js';
+import { api, playChime, getAuthToken } from '../lib/api.js';
 import { getRoleMeta, ROLES } from '../lib/permissions.js';
 
 export function SettingsView({
@@ -27,6 +29,8 @@ export function SettingsView({
 }) {
   const [users, setUsers] = useState([]);
   const [showAddUser, setShowAddUser] = useState(false);
+  const [showChangePass, setShowChangePass] = useState(false);
+  const [passForm, setPassForm] = useState({ current_password: '', new_password: '' });
   const [newUser, setNewUser] = useState({
     name: '',
     email: '',
@@ -36,6 +40,7 @@ export function SettingsView({
   });
 
   const roleMeta = getRoleMeta(currentUser?.role);
+  const tokenQs = encodeURIComponent(getAuthToken());
 
   useEffect(() => {
     if (permissions.canManageUsers) {
@@ -51,6 +56,28 @@ export function SettingsView({
       setShowAddUser(false);
       setNewUser({ name: '', email: '', password: '', role: 'recepcion', branch_id: 'plaza-el-puente' });
       onNotifyToast(`Usuario ${created.name} (${created.email}) creado correctamente.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handleChangeOwnPassword(e) {
+    e.preventDefault();
+    try {
+      await api.changePassword(passForm);
+      setPassForm({ current_password: '', new_password: '' });
+      setShowChangePass(false);
+      onNotifyToast('Contraseña actualizada correctamente.');
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handleToggleUserActive(u) {
+    try {
+      const updated = await api.updateUser(u.id, { is_active: !u.is_active });
+      setUsers((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+      onNotifyToast(`Cuenta ${updated.email} ${updated.is_active ? 'activada' : 'desactivada'}.`);
     } catch (err) {
       onNotifyToast(err.message, 'error');
     }
@@ -163,27 +190,59 @@ export function SettingsView({
               </div>
               <p className="text-[11px] text-zinc-500 pt-1">{roleMeta.description}</p>
             </div>
+
+            {showChangePass && (
+              <form onSubmit={handleChangeOwnPassword} className="p-3.5 rounded-xl bg-[#151515] border border-[#C9A46A]/35 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input
+                  required
+                  type="password"
+                  placeholder="Contraseña actual *"
+                  value={passForm.current_password}
+                  onChange={(e) => setPassForm({ ...passForm, current_password: e.target.value })}
+                  className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                />
+                <input
+                  required
+                  type="password"
+                  minLength={6}
+                  placeholder="Nueva contraseña (mín. 6) *"
+                  value={passForm.new_password}
+                  onChange={(e) => setPassForm({ ...passForm, new_password: e.target.value })}
+                  className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                />
+                <button type="submit" className="gildux-gradient rounded-lg text-xs py-2 cursor-pointer">
+                  Guardar Clave
+                </button>
+              </form>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
-            {permissions.canDownloadBackups ? (
-              <div className="flex items-center gap-2">
-                <a
-                  href="/api/system/backup/json"
-                  className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5" /> Backup JSON
-                </a>
-                <a
-                  href="/api/system/backup/sqlite"
-                  className="text-xs px-3 py-2 rounded-xl border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
-                >
-                  <Database className="w-3.5 h-3.5" /> SQLite
-                </a>
-              </div>
-            ) : (
-              <span className="text-[11px] text-zinc-500">Sesión protegida con token</span>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                onClick={() => setShowChangePass((v) => !v)}
+                className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5 cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5" /> Cambiar clave
+              </button>
+              {permissions.canDownloadBackups && (
+                <>
+                  <a
+                    href={`/api/system/backup/json?token=${tokenQs}`}
+                    className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" /> JSON
+                  </a>
+                  <a
+                    href={`/api/system/backup/sqlite?token=${tokenQs}`}
+                    className="text-xs px-3 py-2 rounded-xl border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
+                  >
+                    <Database className="w-3.5 h-3.5" /> SQLite
+                  </a>
+                </>
+              )}
+            </div>
             <button
               onClick={onLogout}
               className="text-xs px-4 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-700/60 text-rose-200 flex items-center gap-1.5 cursor-pointer"
@@ -265,18 +324,41 @@ export function SettingsView({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {users.map((u) => {
               const rm = getRoleMeta(u.role);
+              const isSelf = u.id === currentUser?.id;
               return (
-                <div key={u.id} className="p-3.5 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-3">
+                <div
+                  key={u.id}
+                  className={`p-3.5 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-3 ${
+                    !u.is_active ? 'opacity-55' : ''
+                  }`}
+                >
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-white truncate flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
                       {u.name}
+                      {!u.is_active && <span className="text-[10px] text-rose-400">(Inactiva)</span>}
                     </div>
                     <div className="text-xs text-zinc-400 truncate">{u.email} · {u.branch_name}</div>
                   </div>
-                  <span className={`text-[10px] px-2.5 py-0.5 rounded-full border shrink-0 ${rm.badge}`}>
-                    {rm.shortLabel}
-                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className={`text-[10px] px-2.5 py-0.5 rounded-full border ${rm.badge}`}>
+                      {rm.shortLabel}
+                    </span>
+                    {!isSelf && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleUserActive(u)}
+                        title={u.is_active ? 'Desactivar cuenta' : 'Reactivar cuenta'}
+                        className={`p-1.5 rounded-lg border transition cursor-pointer ${
+                          u.is_active
+                            ? 'border-zinc-700 text-zinc-400 hover:text-rose-300 hover:border-rose-700'
+                            : 'border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/60'
+                        }`}
+                      >
+                        <Power className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Radio, MapPin, Download, Database } from 'lucide-react';
-import { formatRelativeTime } from '../lib/api.js';
+import { formatRelativeTime, getAuthToken } from '../lib/api.js';
 
 const ROLE_LABELS = {
   administrador: { label: 'Administrador', badge: 'bg-[#A8844F]/25 text-[#F0D5A8] border-[#A8844F]/50' },
@@ -55,13 +55,13 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
           {canDownloadBackups && (
             <>
               <a
-                href="/api/system/backup/json"
+                href={`/api/system/backup/json?token=${encodeURIComponent(getAuthToken())}`}
                 className="px-3 py-2 rounded-xl border border-[#A8844F]/45 text-xs text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" /> Respaldo JSON
               </a>
               <a
-                href="/api/system/backup/sqlite"
+                href={`/api/system/backup/sqlite?token=${encodeURIComponent(getAuthToken())}`}
                 className="gildux-gradient gildux-gradient-hover px-3 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5"
               >
                 <Database className="w-3.5 h-3.5" /> Respaldo SQLite

@@ -55,7 +55,6 @@ test('4. Smart alerts, OpenWA health test, shipments, Ledernov POS, reports, CRM
     '/api/cash-register/summary',
     '/api/preloved',
     '/api/transfers',
-    '/api/system/backup/json',
     '/api/templates'
   ];
   for (const ep of checks) {
@@ -65,4 +64,34 @@ test('4. Smart alerts, OpenWA health test, shipments, Ledernov POS, reports, CRM
   const owa = await apiJson('/api/openwa/test', { method: 'POST', body: '{}' });
   assert.equal(owa.status, 200);
   assert.equal(typeof owa.data.reachable, 'boolean');
+});
+
+test('5. Backend RBAC enforces 401 without token, 403 for non-admin, and 200 for administrador', async () => {
+  const unauth = await apiJson('/api/users');
+  assert.equal(unauth.status, 401);
+
+  const tallerLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'taller@gildux.mx', password: 'taller2026' })
+  });
+  assert.equal(tallerLogin.status, 200);
+  const tallerUsers = await apiJson('/api/users', {
+    headers: { Authorization: `Bearer ${tallerLogin.data.token}` }
+  });
+  assert.equal(tallerUsers.status, 403);
+
+  const adminLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@gildux.mx', password: 'gildux2026' })
+  });
+  assert.equal(adminLogin.status, 200);
+  const adminUsers = await apiJson('/api/users', {
+    headers: { Authorization: `Bearer ${adminLogin.data.token}` }
+  });
+  assert.equal(adminUsers.status, 200);
+  assert.ok(adminUsers.data.length >= 4);
+
+  const backupJson = await apiJson(`/api/system/backup/json?token=${encodeURIComponent(adminLogin.data.token)}`);
+  assert.equal(backupJson.status, 200);
+  assert.ok(backupJson.data.tables);
 });

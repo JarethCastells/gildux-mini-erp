@@ -66,6 +66,11 @@
 - **Filtros por Sucursal de Origen y Categoría en el Tablero del Taller Central** (`WorkshopBoard.jsx`) para priorizar piezas de Plaza El Puente, Antea o Juriquilla y por tipo de artículo.
 - **Optimización de Rendimiento (`React.lazy` + `Suspense`)**: code-splitting de 14 módulos secundarios en `App.jsx`, reduciendo el bundle principal de 504 KB a 376 KB (0 advertencias de Vite).
 
-## Fase 15 (Siguiente ciclo 3h)
-- **Middleware de Autorización Backend (`requireAuth` / `requireRole`)** para reforzar a nivel API las restricciones de roles (`administrador`, `taller`, `recepcion`).
-- **Gestión completa de usuarios** en `SettingsView.jsx` (activar/desactivar cuentas y restablecer contraseñas).
+## Fase 15 (Completada)
+- **Middleware de Autorización Backend (`requireAuth` / `requireRole`)**: protección real a nivel API en rutas administrativas (`/api/users`, `/api/settings`, `PATCH /api/branches/:id`, `PATCH /api/products/:id`, `/api/system/backup/*`), respondiendo `401` sin sesión y `403` para roles sin privilegios; enlaces de respaldo autenticados con `?token=`.
+- **Gestión Completa de Usuarios y Cambio de Contraseña**: nuevos endpoints `PATCH /api/users/:id` (activar/desactivar cuentas con revocación de sesión) y `POST /api/auth/change-password`, integrados en `SettingsView.jsx`.
+- **Pruebas Automatizadas RBAC** (`npm test`: **5/5 pruebas pasando**).
+
+## Fase 16 (Siguiente ciclo 3h)
+- **Almacenamiento de Fotos Antes/Después en Disco (`server/uploads/`)** con endpoint estático `/uploads/*` para evitar crecimiento excesivo del archivo SQLite.
+- **Pruebas E2E de Mutación** (alta de ticket multi-prenda, entrega parcial → cierre automático, cobro y limpieza) en `server/test/api.test.js`.

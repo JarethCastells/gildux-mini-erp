@@ -96,6 +96,10 @@ export function setActorContext(role, branchId, name = '', token = '') {
   };
 }
 
+export function getAuthToken() {
+  return actorContext.token || localStorage.getItem('gildux_token') || '';
+}
+
 async function request(url, options = {}) {
   const headers = {
     'Content-Type': 'application/json',
@@ -123,8 +127,10 @@ export const api = {
       headers: token ? { Authorization: `Bearer ${token}` } : {}
     }),
   logout: () => request('/api/auth/logout', { method: 'POST' }),
+  changePassword: (body) => request('/api/auth/change-password', { method: 'POST', body: JSON.stringify(body) }),
   getUsers: () => request('/api/users'),
   createUser: (body) => request('/api/users', { method: 'POST', body: JSON.stringify(body) }),
+  updateUser: (id, body) => request(`/api/users/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   getBranches: () => request('/api/branches'),
   updateBranch: (id, body) => request(`/api/branches/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   getOrders: (params = {}) => {
