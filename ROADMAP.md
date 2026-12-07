@@ -61,6 +61,11 @@
 - **Etiquetas Individuales por Prenda (Tags de Taller)**: dentro del modal imprimible (`Ticket / QR`) ahora puedes alternar entre **Comprobante Cliente** y **Etiquetas Taller**, generando 1 etiqueta recortable con código QR por cada artículo del pedido (`PIEZA 1 DE 3`, folio, cliente, sucursal de entrega, fecha promesa y servicio) para evitar extravíos en el Taller Central Juriquilla.
 - **Filtros Avanzados en Historial de Notificaciones**: filtro por canal (`Todos`, `WhatsApp`, `Correo`) y búsqueda instantánea por folio, cliente o texto dentro de **Alertas & OpenWA**.
 
-## Fase 14 (Siguiente ciclo 3h)
-- **Resumen Ejecutivo Diario listo para WhatsApp / Correo**: botón en **Reportes** para generar y copiar/enviar el corte diario gerencial de las 3 sucursales en un solo mensaje formateado.
-- **Filtros por Sucursal y Categoría en el Tablero de Taller Central Juriquilla** para priorizar rápidamente piezas de Plaza El Puente, Antea o Juriquilla.
+## Fase 14 (Completada)
+- **Resumen Ejecutivo Diario listo para WhatsApp / Correo**: nuevos botones **Copiar Resumen** y **Enviar WhatsApp** en `ReportsView.jsx` generando un corte gerencial formateado de las 3 sucursales, saldos por cobrar, carga del Taller Juriquilla y alertas de stock Ledernov.
+- **Filtros por Sucursal de Origen y Categoría en el Tablero del Taller Central** (`WorkshopBoard.jsx`) para priorizar piezas de Plaza El Puente, Antea o Juriquilla y por tipo de artículo.
+- **Optimización de Rendimiento (`React.lazy` + `Suspense`)**: code-splitting de 14 módulos secundarios en `App.jsx`, reduciendo el bundle principal de 504 KB a 376 KB (0 advertencias de Vite).
+
+## Fase 15 (Siguiente ciclo 3h)
+- **Middleware de Autorización Backend (`requireAuth` / `requireRole`)** para reforzar a nivel API las restricciones de roles (`administrador`, `taller`, `recepcion`).
+- **Gestión completa de usuarios** en `SettingsView.jsx` (activar/desactivar cuentas y restablecer contraseñas).

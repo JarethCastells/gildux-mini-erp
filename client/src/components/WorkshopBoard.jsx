@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowRight, MapPin, Wrench, Truck, CheckCircle2, Briefcase, Plus, X } from 'lucide-react';
-import { api, getNextItemStatus, formatRelativeTime } from '../lib/api.js';
+import { api, CATEGORIES, getNextItemStatus, formatRelativeTime } from '../lib/api.js';
 
 const COLUMNS = [
   { key: 'recibido_sucursal', title: 'En Recepción', subtitle: 'Esperando traslado a Taller', icon: MapPin },
@@ -28,12 +28,16 @@ export function WorkshopBoard({
   const [selectedItemIds, setSelectedItemIds] = useState([]);
   const [bagNotes, setBagNotes] = useState('');
   const [busyBagId, setBusyBagId] = useState(null);
+  const [originFilter, setOriginFilter] = useState('todas');
+  const [catFilter, setCatFilter] = useState('todas');
 
   const activeItems = orders
     .filter((o) => o.status !== 'cerrado' && o.status !== 'cancelado')
+    .filter((o) => (originFilter === 'todas' ? true : o.origin_branch_id === originFilter))
     .flatMap((order) =>
       order.items
         .filter((item) => item.status !== 'entregado')
+        .filter((item) => (catFilter === 'todas' ? true : item.category === catFilter))
         .map((item) => ({ ...item, order }))
     );
 
@@ -113,9 +117,29 @@ export function WorkshopBoard({
             Control de traslados desde Plaza El Puente y Antea hacia el único taller en Querétaro.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            value={originFilter}
+            onChange={(e) => setOriginFilter(e.target.value)}
+            className="bg-[#141414] border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-zinc-200"
+          >
+            <option value="todas">Origen: Todas</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.short_name}</option>
+            ))}
+          </select>
+          <select
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value)}
+            className="bg-[#141414] border border-zinc-700 rounded-xl px-2.5 py-2 text-xs text-zinc-200"
+          >
+            <option value="todas">Categoría: Todas</option>
+            {CATEGORIES.map((c) => (
+              <option key={c.key} value={c.key}>{c.label}</option>
+            ))}
+          </select>
           <span className="text-xs px-3 py-1.5 rounded-full bg-[#A8844F]/15 border border-[#A8844F]/40 text-[#E3C492]">
-            {activeItems.length} piezas activas
+            {activeItems.length} piezas
           </span>
           <button
             onClick={() => setShowBagForm((v) => !v)}

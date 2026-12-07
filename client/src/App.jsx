@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -30,22 +30,23 @@ import {
 import { GilduxLogo } from './components/GilduxLogo.jsx';
 import { LoginView } from './components/LoginView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
-import { SettingsView } from './components/SettingsView.jsx';
 import { OrderDetailModal } from './components/OrderDetailModal.jsx';
 import { NewOrderModal } from './components/NewOrderModal.jsx';
-import { WorkshopBoard } from './components/WorkshopBoard.jsx';
-import { AlertsNotificationsView } from './components/AlertsNotificationsView.jsx';
-import { BranchChatView } from './components/BranchChatView.jsx';
-import { BranchesView } from './components/BranchesView.jsx';
-import { ShipmentsView } from './components/ShipmentsView.jsx';
-import { LedernovPosView } from './components/LedernovPosView.jsx';
-import { ReportsView } from './components/ReportsView.jsx';
-import { CustomersCrmView } from './components/CustomersCrmView.jsx';
-import { AuditLogView } from './components/AuditLogView.jsx';
-import { CalendarView } from './components/CalendarView.jsx';
-import { CashRegisterView } from './components/CashRegisterView.jsx';
-import { PreLovedView } from './components/PreLovedView.jsx';
-import { CustomerPortalView } from './components/CustomerPortalView.jsx';
+
+const SettingsView = lazy(() => import('./components/SettingsView.jsx').then((m) => ({ default: m.SettingsView })));
+const WorkshopBoard = lazy(() => import('./components/WorkshopBoard.jsx').then((m) => ({ default: m.WorkshopBoard })));
+const AlertsNotificationsView = lazy(() => import('./components/AlertsNotificationsView.jsx').then((m) => ({ default: m.AlertsNotificationsView })));
+const BranchChatView = lazy(() => import('./components/BranchChatView.jsx').then((m) => ({ default: m.BranchChatView })));
+const BranchesView = lazy(() => import('./components/BranchesView.jsx').then((m) => ({ default: m.BranchesView })));
+const ShipmentsView = lazy(() => import('./components/ShipmentsView.jsx').then((m) => ({ default: m.ShipmentsView })));
+const LedernovPosView = lazy(() => import('./components/LedernovPosView.jsx').then((m) => ({ default: m.LedernovPosView })));
+const ReportsView = lazy(() => import('./components/ReportsView.jsx').then((m) => ({ default: m.ReportsView })));
+const CustomersCrmView = lazy(() => import('./components/CustomersCrmView.jsx').then((m) => ({ default: m.CustomersCrmView })));
+const AuditLogView = lazy(() => import('./components/AuditLogView.jsx').then((m) => ({ default: m.AuditLogView })));
+const CalendarView = lazy(() => import('./components/CalendarView.jsx').then((m) => ({ default: m.CalendarView })));
+const CashRegisterView = lazy(() => import('./components/CashRegisterView.jsx').then((m) => ({ default: m.CashRegisterView })));
+const PreLovedView = lazy(() => import('./components/PreLovedView.jsx').then((m) => ({ default: m.PreLovedView })));
+const CustomerPortalView = lazy(() => import('./components/CustomerPortalView.jsx').then((m) => ({ default: m.CustomerPortalView })));
 import { api, setActorContext, playChime, ORDER_STATUS_META, formatCurrency, formatRelativeTime } from './lib/api.js';
 import { getPermissions, getRoleMeta } from './lib/permissions.js';
 
@@ -387,17 +388,19 @@ export default function App() {
   // Public Customer Portal (accessible with or without login)
   if (mode === 'portal') {
     return (
-      <CustomerPortalView
-        branches={branches}
-        initialFolio={initialTrackFolio}
-        onBackToErp={() => {
-          if (window.location.search) {
-            window.history.replaceState({}, '', window.location.pathname);
-          }
-          setMode('erp');
-        }}
-        onNotifyToast={pushToast}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-[#0B0A09] flex items-center justify-center text-xs text-[#9D9384]">Cargando Portal del Cliente...</div>}>
+        <CustomerPortalView
+          branches={branches}
+          initialFolio={initialTrackFolio}
+          onBackToErp={() => {
+            if (window.location.search) {
+              window.history.replaceState({}, '', window.location.pathname);
+            }
+            setMode('erp');
+          }}
+          onNotifyToast={pushToast}
+        />
+      </Suspense>
     );
   }
 
@@ -782,6 +785,7 @@ export default function App() {
         </header>
 
         <main className="p-4 sm:p-6 pb-24 md:pb-8 max-w-[1440px] w-full mx-auto flex-1">
+          <Suspense fallback={<div className="py-16 text-center text-xs text-[#9D9384]">Cargando módulo...</div>}>
           {activeTab === 'dashboard' && (
             <DashboardView
               currentUser={currentUser}
@@ -1126,6 +1130,7 @@ export default function App() {
               onNotifyToast={pushToast}
             />
           )}
+          </Suspense>
         </main>
       </div>
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BarChart3, Download, TrendingUp, CheckCircle2, AlertTriangle, Wrench, RefreshCw } from 'lucide-react';
+import { BarChart3, Download, TrendingUp, CheckCircle2, AlertTriangle, Wrench, RefreshCw, MessageCircle, Copy } from 'lucide-react';
 import { api, CATEGORIES, formatCurrency } from '../lib/api.js';
 
 export function ReportsView({ onNotifyToast }) {
@@ -47,6 +47,35 @@ export function ReportsView({ onNotifyToast }) {
     onNotifyToast('Reporte ejecutivo exportado a CSV.');
   }
 
+  function buildExecutiveDigestText() {
+    if (!report) return '';
+    const dateLabel = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+    const branchLines = report.byBranch
+      .map((b) => `• ${b.name}: ${formatCurrency(b.totalCollected)} (${b.ordersReceived} tickets · ${b.activeItems} pzas activas)`)
+      .join('\n');
+    const stockNote =
+      report.lowStockProducts.length > 0
+        ? `\nStock bajo Ledernov: ${report.lowStockProducts.map((p) => `${p.name} (${p.stock})`).join(', ')}`
+        : '\nInventario Ledernov: niveles óptimos.';
+    return [
+      `*RESUMEN EJECUTIVO GILDUX QUERÉTARO* (${dateLabel})`,
+      `• Ingresos cobrados totales: ${formatCurrency(report.totals.grandRevenue)}`,
+      `  - Servicios: ${formatCurrency(report.totals.serviceCollected)} | Ledernov: ${formatCurrency(report.totals.retailRevenue)}`,
+      `• Saldo por cobrar en tickets: ${formatCurrency(report.totals.servicePending)}`,
+      `• Cumplimiento entregas: ${report.totals.onTimeRate}% (${report.totals.deliveredItems}/${report.totals.totalItems} prendas · ${report.totals.inWorkshopItems} en Taller Juriquilla)`,
+      '',
+      '*Desglose por Sucursal:*',
+      branchLines,
+      stockNote
+    ].join('\n');
+  }
+
+  function copyExecutiveDigest() {
+    const text = buildExecutiveDigestText();
+    navigator.clipboard?.writeText(text);
+    onNotifyToast('Resumen ejecutivo diario copiado al portapapeles.');
+  }
+
   if (loading || !report) {
     return <div className="text-sm text-zinc-400 py-12 text-center">Calculando métricas ejecutivas...</div>;
   }
@@ -67,7 +96,7 @@ export function ReportsView({ onNotifyToast }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={loadReport}
             className="px-3 py-2 rounded-xl border border-zinc-700 text-xs text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5 cursor-pointer"
@@ -75,10 +104,24 @@ export function ReportsView({ onNotifyToast }) {
             <RefreshCw className="w-3.5 h-3.5" /> Actualizar
           </button>
           <button
+            onClick={copyExecutiveDigest}
+            className="px-3 py-2 rounded-xl border border-[#A8844F]/45 text-xs text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5 cursor-pointer"
+          >
+            <Copy className="w-3.5 h-3.5" /> Copiar Resumen
+          </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(buildExecutiveDigestText())}`}
+            target="_blank"
+            rel="noreferrer"
+            className="px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-xs text-emerald-200 flex items-center gap-1.5"
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> Enviar WhatsApp
+          </a>
+          <button
             onClick={exportCsv}
             className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Exportar CSV
+            <Download className="w-3.5 h-3.5" /> CSV
           </button>
         </div>
       </div>
