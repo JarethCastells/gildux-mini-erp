@@ -94,6 +94,21 @@ test('5. Backend RBAC enforces 401 without token, 403 for non-admin, and 200 for
   const backupJson = await apiJson(`/api/system/backup/json?token=${encodeURIComponent(adminLogin.data.token)}`);
   assert.equal(backupJson.status, 200);
   assert.ok(backupJson.data.tables);
+
+  const tallerSmtp = await apiJson('/api/smtp/test', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${tallerLogin.data.token}` },
+    body: '{}'
+  });
+  assert.equal(tallerSmtp.status, 403);
+
+  const adminSmtp = await apiJson('/api/smtp/test', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${adminLogin.data.token}` },
+    body: '{}'
+  });
+  assert.equal(adminSmtp.status, 200);
+  assert.equal(typeof adminSmtp.data.reachable, 'boolean');
 });
 
 test('6. E2E mutation lifecycle: multi-item order -> disk photo upload -> partial delivery -> auto-close -> cleanup', async () => {

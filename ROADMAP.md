@@ -75,6 +75,12 @@
 - **Almacenamiento de Fotos Antes/Después en Disco (`server/uploads/`)**: las imágenes subidas en `POST /api/items/:id/photos` ahora se guardan como archivos físicos en disco servidos vía `/uploads/*` (manteniendo SQLite ligero), con limpieza automática del archivo físico al eliminar fotos o pedidos.
 - **Pruebas E2E de Mutación** (`npm test`: **6/6 pruebas pasando**): valida creación de pedido multi-prenda, carga y descarga HTTP 200 de foto en disco, entrega parcial manteniendo el ticket abierto (`entrega_parcial`), entrega final con cierre automático (`cerrado`) y limpieza.
 
-## Fase 17 (Siguiente ciclo 3h)
-- **Módulo de Envío de Correo SMTP Configurable** (preparado para conectar credenciales SMTP desde `settings` / variables de entorno sin depender de terceros).
-- **Refrescar respaldos en `backups/`** y actualizar el PDF de entrega con los avances de seguridad RBAC y almacenamiento en disco.
+## Fase 17 (Completada)
+- **Módulo de Envío de Correo SMTP Real (`nodemailer`)**: integrado en `server/src/notifications.js` con plantilla HTML de marca GILDUX (estética oscura/latón), lectura de configuración desde `settings` o variables `SMTP_*`, diagnóstico administrativo `POST /api/smtp/test` (protegido por RBAC) y respaldo automático en bitácora si el servidor SMTP está sin conexión.
+- **Panel SMTP en Frontend (`AlertsNotificationsView.jsx`)**: controles para activar SMTP, host, puerto, usuario, contraseña/App Password y botón **Probar SMTP** con diagnóstico en tiempo real.
+- **Respaldos y PDF Maestro Actualizados**: refrescados `backups/gildux_erp_backup.sqlite` y `backups/gildux_erp_backup.json` vía endpoints autenticados, y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` (1.52 MB) reflejando RBAC, fotos en disco, SMTP real y 6/6 pruebas E2E.
+
+## Fase 18 (Siguiente ciclo 3h)
+- **Escáner QR de Mostrador (Cámara / Búsqueda Rápida)**: botón en el encabezado/Dashboard para escanear códigos QR de etiquetas de taller o tickets con la cámara (`BarcodeDetector` + fallback manual) y abrir el folio al instante.
+- **Protección contra Fuerza Bruta en Login y Cabeceras de Seguridad HTTP**: rate-limiting ligero en `POST /api/auth/login` + cabeceras `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` en Express.
+- **Script de Respaldo Automático Diario (`scripts/backup.mjs`)** listo para programar en Windows Task Scheduler o cron Linux con rotación de los últimos 7 respaldos.

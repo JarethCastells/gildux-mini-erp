@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer';
 import { db } from './db.js';
 
 export const DEFAULT_TEMPLATE_STRINGS = {
@@ -101,6 +102,98 @@ export async function checkOpenWaHealth(customUrl, customApiKey) {
   }
 }
 
+export function getSmtpConfig(overrides = {}) {
+  const settings = getSettingsMap();
+  const host = (overrides.smtp_host ?? settings.smtp_host ?? process.env.SMTP_HOST ?? '').trim();
+  const port = Number(overrides.smtp_port ?? settings.smtp_port ?? process.env.SMTP_PORT ?? 587) || 587;
+  const user = (overrides.smtp_user ?? settings.smtp_user ?? process.env.SMTP_USER ?? '').trim();
+  const pass = overrides.smtp_pass ?? settings.smtp_pass ?? process.env.SMTP_PASS ?? '';
+  const from = (overrides.email_from ?? settings.email_from ?? process.env.SMTP_FROM ?? 'notificaciones@gildux.mx').trim();
+  const enabledRaw = overrides.smtp_enabled ?? settings.smtp_enabled ?? process.env.SMTP_ENABLED ?? 'false';
+  const enabled = String(enabledRaw) === 'true';
+  const secure = port === 465 || String(overrides.smtp_secure ?? settings.smtp_secure ?? 'false') === 'true';
+  return { enabled, host, port, user, pass, from, secure };
+}
+
+function escapeHtml(str = '') {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function buildGilduxEmailHtml({ recipientName, orderFolio, message }) {
+  const folioTag = orderFolio ? `<div style="font-size:12px;letter-spacing:2px;color:#C9A46A;text-transform:uppercase;margin-bottom:8px;">Pedido #${escapeHtml(orderFolio)}</div>` : '';
+  return `
+  <div style="background:#0B0A09;padding:28px 16px;font-family:'Helvetica Neue',Arial,sans-serif;color:#F5F0E6;">
+    <div style="max-width:560px;margin:0 auto;background:#13110F;border:1px solid #2A241E;border-radius:14px;overflow:hidden;">
+      <div style="padding:20px 24px;border-bottom:1px solid #2A241E;background:linear-gradient(135deg,#191512,#110F0D);">
+        <div style="font-size:18px;letter-spacing:4px;color:#E3C492;font-weight:600;">GILDUX</div>
+        <div style="font-size:10px;letter-spacing:2px;color:#9A8F82;text-transform:uppercase;margin-top:2px;">Restoration Gallery · Querétaro</div>
+      </div>
+      <div style="padding:24px;">
+        ${folioTag}
+        <p style="margin:0 0 12px 0;font-size:14px;color:#C9C0B5;">Estimado(a) <strong style="color:#F5F0E6;">${escapeHtml(recipientName || 'Cliente')}</strong>,</p>
+        <p style="margin:0 0 18px 0;font-size:14px;line-height:1.65;color:#EAE3D7;white-space:pre-line;">${escapeHtml(message)}</p>
+        <div style="border-top:1px solid #2A241E;padding-top:14px;font-size:11px;color:#8E8377;">
+          Sucursales Querétaro: Juriquilla (Taller Central) · Plaza El Puente · Antea<br/>
+          Este mensaje fue generado por el Mini ERP de GILDUX Restoration Gallery.
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+export async function testSmtpHealth(overrides = {}) {
+  const cfg = getSmtpConfig(overrides);
+  if (!cfg.host || !cfg.user || !cfg.pass) {
+    return {
+      reachable: false,
+      enabled: cfg.enabled,
+      host: cfg.host,
+      port: cfg.port,
+      from: cfg.from,
+      latencyMs: 0,
+      detail: 'Faltan credenciales SMTP (host, usuario o contraseña). Los correos se registrarán en bitácora local hasta configurar SMTP.'
+    };
+  }
+
+  const start = Date.now();
+  try {
+    const transporter = nodemailer.createTransport({
+      host: cfg.host,
+      port: cfg.port,
+      secure: cfg.secure,
+      auth: { user: cfg.user, pass: cfg.pass },
+      connectionTimeout: 4000,
+      greetingTimeout: 4000,
+      socketTimeout: 5000
+    });
+    await transporter.verify();
+    const latencyMs = Date.now() - start;
+    return {
+      reachable: true,
+      enabled: cfg.enabled,
+      host: cfg.host,
+      port: cfg.port,
+      from: cfg.from,
+      latencyMs,
+      detail: `Conexión SMTP verificada con ${cfg.host}:${cfg.port} (${latencyMs} ms). Listo para envío real.`
+    };
+  } catch (err) {
+    return {
+      reachable: false,
+      enabled: cfg.enabled,
+      host: cfg.host,
+      port: cfg.port,
+      from: cfg.from,
+      latencyMs: Date.now() - start,
+      detail: `No se pudo autenticar con ${cfg.host}:${cfg.port}: ${err.message}`
+    };
+  }
+}
+
 export async function dispatchNotification({
   orderId = null,
   orderFolio = '',
@@ -115,6 +208,41 @@ export async function dispatchNotification({
   let status = 'enviado';
   let provider = channel === 'whatsapp' ? 'whatsapp_web_link' : 'email_gateway_log';
   let externalResponse = null;
+
+  // Attempt real SMTP email dispatch if enabled and configured
+  if (channel === 'email') {
+    const smtp = getSmtpConfig();
+    if (smtp.enabled && smtp.host && smtp.user && smtp.pass) {
+      try {
+        const transporter = nodemailer.createTransport({
+          host: smtp.host,
+          port: smtp.port,
+          secure: smtp.secure,
+          auth: { user: smtp.user, pass: smtp.pass },
+          connectionTimeout: 4500,
+          greetingTimeout: 4500,
+          socketTimeout: 6000
+        });
+        const subject = orderFolio
+          ? `GILDUX Restoration Gallery · Actualización de Pedido #${orderFolio}`
+          : 'GILDUX Restoration Gallery · Notificación de Servicio';
+        const info = await transporter.sendMail({
+          from: `"GILDUX Restoration Gallery" <${smtp.from}>`,
+          to: destination,
+          subject,
+          text: message,
+          html: buildGilduxEmailHtml({ recipientName, orderFolio, message })
+        });
+        provider = 'smtp';
+        status = 'enviado_smtp';
+        externalResponse = info.messageId || 'accepted';
+      } catch (err) {
+        provider = 'smtp_offline_fallback';
+        status = 'error_smtp_registrado';
+        externalResponse = err.message;
+      }
+    }
+  }
 
   // Attempt OpenWA dispatch if enabled and channel is whatsapp
   if (channel === 'whatsapp' && settings.openwa_enabled === 'true' && settings.openwa_url) {

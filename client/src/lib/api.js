@@ -153,6 +153,7 @@ export const api = {
   getWorkerStatus: () => request('/api/system/worker-status'),
   scanAlerts: () => request('/api/alerts/scan', { method: 'POST' }),
   testOpenWa: (body) => request('/api/openwa/test', { method: 'POST', body: JSON.stringify(body || {}) }),
+  testSmtp: (body) => request('/api/smtp/test', { method: 'POST', body: JSON.stringify(body || {}) }),
   getShipments: () => request('/api/shipments'),
   createShipment: (body) => request('/api/shipments', { method: 'POST', body: JSON.stringify(body) }),
   updateShipment: (id, body) => request(`/api/shipments/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),

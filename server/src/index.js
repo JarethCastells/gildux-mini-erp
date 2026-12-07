@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { db, dbPath, initDatabase, recalcOrderStatus, getNextFolio, hashPassword, verifyPassword } from './db.js';
-import { dispatchNotification, getSettingsMap, checkOpenWaHealth, MESSAGE_TEMPLATES, DEFAULT_TEMPLATE_STRINGS } from './notifications.js';
+import { dispatchNotification, getSettingsMap, checkOpenWaHealth, testSmtpHealth, MESSAGE_TEMPLATES, DEFAULT_TEMPLATE_STRINGS } from './notifications.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1007,6 +1007,11 @@ app.post('/api/alerts/scan', (_req, res) => {
 app.post('/api/openwa/test', async (req, res) => {
   const { openwa_url, openwa_api_key } = req.body || {};
   const health = await checkOpenWaHealth(openwa_url, openwa_api_key);
+  res.json(health);
+});
+
+app.post('/api/smtp/test', requireRole(['administrador']), async (req, res) => {
+  const health = await testSmtpHealth(req.body || {});
   res.json(health);
 });
 

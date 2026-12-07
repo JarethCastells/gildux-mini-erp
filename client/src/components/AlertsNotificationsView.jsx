@@ -33,6 +33,8 @@ export function AlertsNotificationsView({
   const [scanning, setScanning] = useState(false);
   const [testingOpenWa, setTestingOpenWa] = useState(false);
   const [openWaResult, setOpenWaResult] = useState(null);
+  const [testingSmtp, setTestingSmtp] = useState(false);
+  const [smtpResult, setSmtpResult] = useState(null);
   const [templates, setTemplates] = useState({});
   const [selectedTpl, setSelectedTpl] = useState('pedido_listo');
   const [savingTpl, setSavingTpl] = useState(false);
@@ -146,6 +148,26 @@ export function AlertsNotificationsView({
       onNotifyToast(err.message, 'error');
     } finally {
       setTestingOpenWa(false);
+    }
+  }
+
+  async function handleTestSmtp() {
+    setTestingSmtp(true);
+    try {
+      const res = await api.testSmtp({
+        smtp_enabled: formSettings.smtp_enabled,
+        smtp_host: formSettings.smtp_host,
+        smtp_port: formSettings.smtp_port,
+        smtp_user: formSettings.smtp_user,
+        smtp_pass: formSettings.smtp_pass,
+        email_from: formSettings.email_from
+      });
+      setSmtpResult(res);
+      onNotifyToast(res.reachable ? 'Conexión SMTP verificada.' : 'SMTP sin conexión; respaldo en bitácora activo.', res.reachable ? 'info' : 'error');
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setTestingSmtp(false);
     }
   }
 
@@ -353,22 +375,92 @@ export function AlertsNotificationsView({
                 />
               </div>
             </div>
+
+            {/* SMTP Real Email Gateway */}
+            <div className="pt-3 border-t border-zinc-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-[#E3C492]">
+                  <Mail className="w-3.5 h-3.5" /> Correo Saliente Real (SMTP)
+                </div>
+                <label className="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formSettings.smtp_enabled === 'true'}
+                    onChange={(e) => setFormSettings({ ...formSettings, smtp_enabled: e.target.checked ? 'true' : 'false' })}
+                    className="accent-[#A8844F] w-3.5 h-3.5"
+                  />
+                  Activar SMTP
+                </label>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="col-span-2">
+                  <label className="text-[10px] text-zinc-400 block mb-1">Host SMTP</label>
+                  <input
+                    value={formSettings.smtp_host || ''}
+                    onChange={(e) => setFormSettings({ ...formSettings, smtp_host: e.target.value })}
+                    placeholder="smtp.gmail.com"
+                    className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Puerto</label>
+                  <input
+                    type="number"
+                    value={formSettings.smtp_port || '587'}
+                    onChange={(e) => setFormSettings({ ...formSettings, smtp_port: e.target.value })}
+                    placeholder="587"
+                    className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Usuario SMTP</label>
+                  <input
+                    value={formSettings.smtp_user || ''}
+                    onChange={(e) => setFormSettings({ ...formSettings, smtp_user: e.target.value })}
+                    placeholder="alertas@gildux.mx"
+                    className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] text-zinc-400 block mb-1">Contraseña / App Password</label>
+                  <input
+                    type="password"
+                    value={formSettings.smtp_pass || ''}
+                    onChange={(e) => setFormSettings({ ...formSettings, smtp_pass: e.target.value })}
+                    placeholder="••••••••••••"
+                    className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={handleTestOpenWa}
               disabled={testingOpenWa}
-              className="flex-1 py-2.5 rounded-lg text-xs font-medium border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center justify-center gap-1.5 cursor-pointer"
+              className="flex-1 min-w-[115px] py-2.5 rounded-lg text-xs font-medium border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Wifi className="w-3.5 h-3.5" /> {testingOpenWa ? 'Probando...' : 'Probar OpenWA'}
             </button>
+            {canEditConfig && (
+              <button
+                type="button"
+                onClick={handleTestSmtp}
+                disabled={testingSmtp}
+                className="flex-1 min-w-[110px] py-2.5 rounded-lg text-xs font-medium border border-zinc-700 text-zinc-200 hover:bg-zinc-800 flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" /> {testingSmtp ? 'Probando...' : 'Probar SMTP'}
+              </button>
+            )}
             {canEditConfig ? (
               <button
                 type="submit"
                 disabled={saving}
-                className="gildux-gradient gildux-gradient-hover flex-1 py-2.5 rounded-lg text-xs font-medium text-white flex items-center justify-center gap-1.5 cursor-pointer"
+                className="gildux-gradient gildux-gradient-hover flex-1 min-w-[110px] py-2.5 rounded-lg text-xs font-medium text-white flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-3.5 h-3.5" /> {saving ? 'Guardando...' : 'Guardar'}
               </button>
@@ -391,6 +483,21 @@ export function AlertsNotificationsView({
                 {openWaResult.reachable ? '✓ Servidor OpenWA en línea' : '⚠ OpenWA no responde (Respaldo WA Web activo)'}
               </div>
               <div className="text-[11px] opacity-90 mt-0.5">{openWaResult.detail}</div>
+            </div>
+          )}
+
+          {smtpResult && (
+            <div
+              className={`p-3 rounded-xl border text-xs leading-relaxed ${
+                smtpResult.reachable
+                  ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                  : 'bg-amber-950/35 border-amber-700/50 text-amber-200'
+              }`}
+            >
+              <div className="font-semibold">
+                {smtpResult.reachable ? '✓ Servidor SMTP verificado' : '⚠ SMTP no configurado / sin conexión'}
+              </div>
+              <div className="text-[11px] opacity-90 mt-0.5">{smtpResult.detail}</div>
             </div>
           )}
         </form>
