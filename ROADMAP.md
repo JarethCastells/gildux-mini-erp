@@ -71,6 +71,10 @@
 - **Gestión Completa de Usuarios y Cambio de Contraseña**: nuevos endpoints `PATCH /api/users/:id` (activar/desactivar cuentas con revocación de sesión) y `POST /api/auth/change-password`, integrados en `SettingsView.jsx`.
 - **Pruebas Automatizadas RBAC** (`npm test`: **5/5 pruebas pasando**).
 
-## Fase 16 (Siguiente ciclo 3h)
-- **Almacenamiento de Fotos Antes/Después en Disco (`server/uploads/`)** con endpoint estático `/uploads/*` para evitar crecimiento excesivo del archivo SQLite.
-- **Pruebas E2E de Mutación** (alta de ticket multi-prenda, entrega parcial → cierre automático, cobro y limpieza) en `server/test/api.test.js`.
+## Fase 16 (Completada)
+- **Almacenamiento de Fotos Antes/Después en Disco (`server/uploads/`)**: las imágenes subidas en `POST /api/items/:id/photos` ahora se guardan como archivos físicos en disco servidos vía `/uploads/*` (manteniendo SQLite ligero), con limpieza automática del archivo físico al eliminar fotos o pedidos.
+- **Pruebas E2E de Mutación** (`npm test`: **6/6 pruebas pasando**): valida creación de pedido multi-prenda, carga y descarga HTTP 200 de foto en disco, entrega parcial manteniendo el ticket abierto (`entrega_parcial`), entrega final con cierre automático (`cerrado`) y limpieza.
+
+## Fase 17 (Siguiente ciclo 3h)
+- **Módulo de Envío de Correo SMTP Configurable** (preparado para conectar credenciales SMTP desde `settings` / variables de entorno sin depender de terceros).
+- **Refrescar respaldos en `backups/`** y actualizar el PDF de entrega con los avances de seguridad RBAC y almacenamiento en disco.

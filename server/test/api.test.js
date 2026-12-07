@@ -5,8 +5,8 @@ const BASE = process.env.ERP_URL || 'http://localhost:4000';
 
 async function apiJson(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
-    ...options
+    ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
   });
   const data = await res.json();
   return { status: res.status, data };
@@ -94,4 +94,69 @@ test('5. Backend RBAC enforces 401 without token, 403 for non-admin, and 200 for
   const backupJson = await apiJson(`/api/system/backup/json?token=${encodeURIComponent(adminLogin.data.token)}`);
   assert.equal(backupJson.status, 200);
   assert.ok(backupJson.data.tables);
+});
+
+test('6. E2E mutation lifecycle: multi-item order -> disk photo upload -> partial delivery -> auto-close -> cleanup', async () => {
+  const adminLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@gildux.mx', password: 'gildux2026' })
+  });
+  const authHeader = { Authorization: `Bearer ${adminLogin.data.token}` };
+
+  // Create 2-item order at Plaza El Puente
+  const created = await apiJson('/api/orders', {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({
+      customer_name: 'Cliente E2E Test',
+      customer_phone: '524421112233',
+      origin_branch_id: 'plaza-el-puente',
+      pickup_branch_id: 'plaza-el-puente',
+      paid_amount: 300,
+      items: [
+        { category: 'calzado', item_name: 'Tenis E2E', brand: 'Nike', service_type: 'Lavado', price: 500 },
+        { category: 'chamarra', item_name: 'Chamarra E2E', brand: 'Zara', service_type: 'Hidratación', price: 800 }
+      ]
+    })
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.status, 'abierto');
+  const orderId = created.data.id;
+  const [item1, item2] = created.data.items;
+
+  // Upload photo and verify disk storage URL (/uploads/...)
+  const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const withPhoto = await apiJson(`/api/items/${item1.id}/photos`, {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({ stage: 'antes', data_url: tinyPng, caption: 'E2E' })
+  });
+  assert.equal(withPhoto.status, 201);
+  const savedUrl = withPhoto.data.items[0].photos[0].data_url;
+  assert.ok(savedUrl.startsWith('/uploads/'), `Expected /uploads/ path, got ${savedUrl}`);
+  const imgRes = await fetch(`${BASE}${savedUrl}`);
+  assert.equal(imgRes.status, 200);
+
+  // Deliver item 1 -> ticket MUST remain open as 'entrega_parcial'
+  const afterPartial = await apiJson(`/api/items/${item1.id}`, {
+    method: 'PATCH',
+    headers: authHeader,
+    body: JSON.stringify({ status: 'entregado' })
+  });
+  assert.equal(afterPartial.status, 200);
+  assert.equal(afterPartial.data.status, 'entrega_parcial');
+
+  // Deliver item 2 -> ticket MUST auto-close as 'cerrado'
+  const afterFull = await apiJson(`/api/items/${item2.id}`, {
+    method: 'PATCH',
+    headers: authHeader,
+    body: JSON.stringify({ status: 'entregado' })
+  });
+  assert.equal(afterFull.status, 200);
+  assert.equal(afterFull.data.status, 'cerrado');
+
+  // Cleanup temporary test order + uploaded file
+  const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
+  assert.equal(del.status, 200);
+  assert.equal(del.data.ok, true);
 });

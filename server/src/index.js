@@ -18,6 +18,13 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '12mb' }));
 
+// Static disk storage for Before/After workshop photos
+const uploadsDir = path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 
@@ -852,23 +859,28 @@ app.get('/api/templates', (_req, res) => {
   res.json(resolved);
 });
 
-// Before & After photos per item
+// Before & After photos per item (stored on disk in server/uploads/)
 app.post('/api/items/:id/photos', (req, res) => {
   const itemId = Number(req.params.id);
   const item = db.prepare('SELECT * FROM order_items WHERE id = ?').get(itemId);
   if (!item) return res.status(404).json({ error: 'Artículo no encontrado' });
 
   const { stage = 'antes', data_url, caption = '', uploaded_by_branch = 'juriquilla' } = req.body;
-  if (!data_url || !String(data_url).startsWith('data:image/')) {
-    return res.status(400).json({ error: 'Se requiere una imagen válida en formato data URL.' });
+  const match = String(data_url || '').match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/);
+  if (!match) {
+    return res.status(400).json({ error: 'Se requiere una imagen válida (PNG, JPG o WebP).' });
   }
+  const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
   const normalizedStage = stage === 'despues' ? 'despues' : 'antes';
+  const fileName = `item_${itemId}_${normalizedStage}_${Date.now()}.${ext}`;
+  fs.writeFileSync(path.join(uploadsDir, fileName), Buffer.from(match[2], 'base64'));
+  const storedUrl = `/uploads/${fileName}`;
   const now = new Date().toISOString();
 
   db.prepare(`
     INSERT INTO item_photos (item_id, order_id, stage, data_url, caption, uploaded_by_branch, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?)
-  `).run(itemId, item.order_id, normalizedStage, data_url, caption.trim(), uploaded_by_branch, now);
+  `).run(itemId, item.order_id, normalizedStage, storedUrl, caption.trim(), uploaded_by_branch, now);
 
   db.prepare('UPDATE orders SET last_activity_at = ? WHERE id = ?').run(now, item.order_id);
   const updatedOrder = hydrateOrders('WHERE id = ?', [item.order_id])[0];
@@ -881,10 +893,42 @@ app.delete('/api/photos/:id', (req, res) => {
   const photo = db.prepare('SELECT * FROM item_photos WHERE id = ?').get(photoId);
   if (!photo) return res.status(404).json({ error: 'Foto no encontrada' });
 
+  if (String(photo.data_url || '').startsWith('/uploads/')) {
+    const filePath = path.join(uploadsDir, path.basename(photo.data_url));
+    if (fs.existsSync(filePath)) {
+      try {
+        fs.unlinkSync(filePath);
+      } catch {
+        // ignore fs cleanup errors
+      }
+    }
+  }
+
   db.prepare('DELETE FROM item_photos WHERE id = ?').run(photoId);
   const updatedOrder = hydrateOrders('WHERE id = ?', [photo.order_id])[0];
   broadcast('order:updated', updatedOrder);
   res.json(updatedOrder);
+});
+
+// Admin-only order deletion (useful for cleanup & E2E tests)
+app.delete('/api/orders/:id', requireRole(['administrador']), (req, res) => {
+  const orderId = Number(req.params.id);
+  const order = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  if (!order) return res.status(404).json({ error: 'Pedido no encontrado' });
+
+  const photos = db.prepare('SELECT data_url FROM item_photos WHERE order_id = ?').all(orderId);
+  for (const ph of photos) {
+    if (String(ph.data_url || '').startsWith('/uploads/')) {
+      const fp = path.join(uploadsDir, path.basename(ph.data_url));
+      if (fs.existsSync(fp)) {
+        try { fs.unlinkSync(fp); } catch {}
+      }
+    }
+  }
+
+  db.prepare('DELETE FROM orders WHERE id = ?').run(orderId);
+  broadcast('alerts:refresh', computeAlerts());
+  res.json({ ok: true, deletedFolio: order.folio });
 });
 
 // Partial payments & balance settlement
