@@ -111,7 +111,12 @@
 - **Búsqueda y Filtros Rápidos en `ShipmentsView.jsx` y `PreLovedView.jsx`**: filtrado instantáneo por guía/paquetería/cliente/estatus en Envíos Nacionales y por marca/modelo/código/estatus/sucursal en Boutique PreLoved.
 - **Guía Rápida de Atajos de Mostrador (`?`) en `CommandPaletteModal.jsx`**: presionar `?` fuera de campos de texto abre la paleta de comandos con la leyenda completa de atajos (`/`, `Alt+N`, `Alt+Q`, `Ctrl+K`, `?`, `Esc`).
 
-## Fase 24 (Siguiente ciclo 3h)
-- **Exportación CSV de Catálogo Ledernov & Clientes CRM** para campañas de reactivación VIP y conteo físico de inventario en las 3 boutiques.
-- **Etiqueta de Tiempo Promedio de Restauración (SLA real en días)** en `ReportsView.jsx` y `WorkshopBoard.jsx` para detectar cuellos de botella en el Taller Central Juriquilla.
-- **Prueba Automatizada #9 (Ciclo de Garantía/Retrabajo + QC 4/4)** en `server/test/api.test.js`.
+## Fase 24 (Completada)
+- **Exportación CSV de Catálogo Ledernov & Clientes CRM**: botones de descarga CSV en `CustomersCrmView.jsx` (nombre, nivel VIP, contacto, sucursal habitual, LTV y saldo) y `LedernovPosView.jsx` (SKU, precio, stock actual, stock mínimo y alerta de stock bajo) para campañas de reactivación VIP y conteo físico de inventario.
+- **Tiempo Promedio de Restauración (SLA Real en Días)**: cálculo backend `avgTurnaroundDays` dentro de `/api/reports/summary`, tarjeta **SLA Promedio Taller** en `ReportsView.jsx` e indicador en vivo **SLA Activo Promedio** en el encabezado de `WorkshopBoard.jsx`.
+- **Prueba Automatizada #9 (Ciclo de Garantía/Retrabajo + QC 4/4 + SLA)** en `server/test/api.test.js` (`9/9` pruebas pasando).
+
+## Fase 25 (Siguiente ciclo 3h)
+- **Exportación CSV de Envíos Nacionales (`ShipmentsView.jsx`) y Boutique PreLoved (`PreLovedView.jsx`)** para completar la exportación contable/operativa en todos los módulos.
+- **Filtro Rápido por Estado de Pago (`Con Saldo` / `Liquidado`) en Dashboard y Pedidos** para agilizar cobranza en mostrador.
+- **Refresco automático de respaldos (`npm run backup`) y documentación de API (`docs/API_REFERENCE.md`)** con los nuevos campos de calidad/SLA y rangos de fechas.

@@ -212,3 +212,61 @@ test('8. Date-range filtering works on Reports Summary and Cash Register Summary
   assert.equal(cash.status, 200);
   assert.ok(cash.data.totals && typeof cash.data.grandTotal === 'number');
 });
+
+test('9. Warranty rework cycle + QC 4/4 checklist + SLA turnaround metrics', async () => {
+  const adminLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@gildux.mx', password: 'gildux2026' })
+  });
+  const authHeader = { Authorization: `Bearer ${adminLogin.data.token}` };
+
+  const created = await apiJson('/api/orders', {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({
+      customer_name: 'Cliente QC Garantía',
+      customer_phone: '524429998877',
+      origin_branch_id: 'antea',
+      pickup_branch_id: 'antea',
+      items: [
+        { category: 'bolso', item_name: 'Bolso QC Test', brand: 'Prada', service_type: 'Restauración color', price: 1200 }
+      ]
+    })
+  });
+  assert.equal(created.status, 201);
+  const orderId = created.data.id;
+  const itemId = created.data.items[0].id;
+
+  // Complete 4/4 QC checklist and deliver
+  const qcDone = await apiJson(`/api/items/${itemId}`, {
+    method: 'PATCH',
+    headers: authHeader,
+    body: JSON.stringify({
+      status: 'entregado',
+      qc_checks: { limpieza: true, hidratacion: true, color_acabado: true, empaque_cubrepolvo: true }
+    })
+  });
+  assert.equal(qcDone.status, 200);
+  assert.equal(qcDone.data.status, 'cerrado');
+
+  // Open warranty rework -> item returns to Juriquilla workshop and order reopens
+  const rework = await apiJson(`/api/items/${itemId}/warranty`, {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({ reason: 'Retoque puntual de esquina' })
+  });
+  assert.equal(rework.status, 200);
+  assert.equal(rework.data.status, 'abierto');
+  assert.equal(rework.data.items[0].current_branch_id, 'juriquilla');
+  assert.equal(rework.data.items[0].warranty_count, 1);
+
+  // Reports should expose avgTurnaroundDays & activeReworks >= 1
+  const rep = await apiJson('/api/reports/summary');
+  assert.equal(rep.status, 200);
+  assert.equal(typeof rep.data.quality.avgTurnaroundDays, 'number');
+  assert.ok(rep.data.quality.activeReworks >= 1);
+
+  // Cleanup
+  const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
+  assert.equal(del.status, 200);
+});

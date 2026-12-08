@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Crown, MessageCircle, Mail, Search, MapPin, RefreshCw } from 'lucide-react';
+import { Users, Crown, MessageCircle, Mail, Search, MapPin, RefreshCw, Download } from 'lucide-react';
 import { api, ORDER_STATUS_META, formatCurrency, formatRelativeTime } from '../lib/api.js';
 
 export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
@@ -42,6 +42,33 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
   const totalLtv = customers.reduce((sum, c) => sum + (Number(c.lifetimeValue) || 0), 0);
   const totalBalance = customers.reduce((sum, c) => sum + (Number(c.balance) || 0), 0);
 
+  function exportCustomersCsv() {
+    const rows = [
+      ['Nombre', 'Nivel', 'Telefono', 'Correo', 'Instagram', 'Sucursal Habitual', 'Tickets', 'Piezas', 'Valor Acumulado MXN', 'Saldo Pendiente MXN'],
+      ...filtered.map((c) => [
+        c.name,
+        c.tier,
+        c.phone || '',
+        c.email || '',
+        c.instagram || '',
+        c.favoriteBranch || '',
+        c.ordersCount,
+        c.itemsCount,
+        c.lifetimeValue,
+        c.balance
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-clientes-crm-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Directorio CRM exportado (${filtered.length} clientes).`);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#C8A267]/18">
@@ -59,6 +86,13 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
           <span className="text-xs px-3 py-1.5 rounded-md bg-[#C8A267]/15 border border-[#C8A267]/45 text-[#EAD2A8] flex items-center gap-1.5 font-mono-folio">
             <Crown className="w-3.5 h-3.5 text-[#C8A267]" /> {vipCount} VIP
           </span>
+          <button
+            type="button"
+            onClick={exportCustomersCsv}
+            className="atelier-btn-ghost px-3 py-1.5 rounded-md text-xs text-[#F5EFE4] flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+          </button>
           <button
             onClick={loadCustomers}
             className="px-3 py-1.5 rounded-md border border-[#C8A267]/28 bg-[#120F0D] text-xs text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"

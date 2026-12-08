@@ -1323,6 +1323,22 @@ app.get('/api/reports/summary', (req, res) => {
   const qcPassRate = qcEligibleCount > 0 ? Math.round((qcApprovedCount / qcEligibleCount) * 100) : 100;
   const warrantyRate = items.length > 0 ? Number(((warrantyItems.length / items.length) * 100).toFixed(1)) : 0;
 
+  // Average restoration SLA turnaround (days from order creation to delivery/latest update)
+  const turnaroundSamples = [];
+  for (const it of items) {
+    const ord = orderById[it.order_id];
+    const startIso = ord?.created_at;
+    const endIso = it.delivered_at || (['listo_taller', 'listo_entrega'].includes(it.status) ? it.updated_at : null);
+    if (startIso && endIso) {
+      const days = Math.max(0.2, (new Date(endIso).getTime() - new Date(startIso).getTime()) / (24 * 3600 * 1000));
+      if (Number.isFinite(days)) turnaroundSamples.push(days);
+    }
+  }
+  const avgTurnaroundDays =
+    turnaroundSamples.length > 0
+      ? Number((turnaroundSamples.reduce((a, b) => a + b, 0) / turnaroundSamples.length).toFixed(1))
+      : 2.5;
+
   res.json({
     range: { from: fromStr || null, to: toStr || null },
     totals: {
@@ -1349,6 +1365,7 @@ app.get('/api/reports/summary', (req, res) => {
       totalWarranties,
       activeReworks,
       warrantyRate,
+      avgTurnaroundDays,
       recentWarranties: warrantyItems.slice(0, 6)
     },
     byBranch,

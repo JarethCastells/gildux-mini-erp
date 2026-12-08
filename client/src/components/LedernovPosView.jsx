@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Plus, Minus, AlertTriangle, CheckCircle2, Receipt, Printer } from 'lucide-react';
+import { ShoppingBag, Plus, Minus, AlertTriangle, CheckCircle2, Receipt, Printer, Download } from 'lucide-react';
 import { api, formatCurrency, formatRelativeTime } from '../lib/api.js';
 import { SalesReceiptModal } from './SalesReceiptModal.jsx';
 
@@ -69,6 +69,30 @@ export function LedernovPosView({
   const lowStockCount = products.filter((p) => p.stock <= p.min_stock).length;
   const totalSalesAmt = sales.reduce((sum, s) => sum + (Number(s.total_amount) || 0), 0);
 
+  function exportInventoryCsv() {
+    const rows = [
+      ['SKU', 'Producto', 'Categoria', 'Precio MXN', 'Stock Actual', 'Stock Minimo', 'Estado'],
+      ...filtered.map((p) => [
+        p.sku,
+        p.name,
+        p.category,
+        p.price,
+        p.stock,
+        p.min_stock,
+        p.stock <= p.min_stock ? 'STOCK BAJO' : 'OK'
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-inventario-ledernov-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Inventario Ledernov exportado (${filtered.length} productos).`);
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#C8A267]/18">
@@ -82,7 +106,7 @@ export function LedernovPosView({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 items-center">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -96,6 +120,13 @@ export function LedernovPosView({
               {cat === 'todas' ? 'Todos' : cat}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={exportInventoryCsv}
+            className="atelier-btn-ghost text-xs px-3 py-1.5 rounded-md flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+          </button>
         </div>
       </div>
 

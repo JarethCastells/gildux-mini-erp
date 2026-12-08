@@ -106,6 +106,17 @@ export function WorkshopBoard({
     }
   }
 
+  const activeWorkshopItems = allItems.filter((it) => it.status === 'en_taller' || it.status === 'en_transito_taller');
+  const avgActiveDays =
+    activeWorkshopItems.length > 0
+      ? (
+          activeWorkshopItems.reduce((sum, it) => {
+            const start = new Date(it.order?.created_at || Date.now()).getTime();
+            return sum + Math.max(0.2, (Date.now() - start) / (24 * 3600 * 1000));
+          }, 0) / activeWorkshopItems.length
+        ).toFixed(1)
+      : '0.0';
+
   return (
     <div className="space-y-6 animate-atelier-in">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -114,8 +125,11 @@ export function WorkshopBoard({
           <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
             Logística & Taller Central
           </h1>
-          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
-            Control de traslados desde Plaza El Puente y Antea hacia el banco de restauración en Querétaro.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1 flex items-center gap-2 flex-wrap">
+            <span>Control de traslados desde Plaza El Puente y Antea hacia el banco de restauración en Querétaro.</span>
+            <span className="font-mono-folio text-[11px] px-2 py-0.5 rounded bg-[#C8A267]/15 border border-[#C8A267]/35 text-[#EAD2A8]">
+              SLA Activo Promedio: {avgActiveDays} d
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">

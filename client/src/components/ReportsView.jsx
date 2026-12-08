@@ -443,11 +443,13 @@ export function ReportsView({ onNotifyToast }) {
               <div className="text-[10.5px] text-[#9B9080] mt-1">en taller sin costo</div>
             </div>
             <div className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
-              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Total Reingresos</div>
-              <div className="font-serif-gildux text-3xl text-[#F5EFE4] mt-1 tabular-nums">
-                {String(report.quality.totalWarranties).padStart(2, '0')}
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">SLA Promedio Taller</div>
+              <div className="font-serif-gildux text-3xl text-[#EAD2A8] mt-1 tabular-nums">
+                {report.quality.avgTurnaroundDays ?? 2.5} d
               </div>
-              <div className="text-[10.5px] text-[#9B9080] mt-1">garantías históricas</div>
+              <div className="text-[10.5px] text-[#9B9080] mt-1">
+                {report.quality.totalWarranties} reingreso(s) histórico(s)
+              </div>
             </div>
           </div>
 
