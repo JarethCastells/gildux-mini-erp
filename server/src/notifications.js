@@ -11,7 +11,9 @@ export const DEFAULT_TEMPLATE_STRINGS = {
   gracias_preferencia:
     'Hola {{cliente}}, tu pedido #{{folio}} ha sido entregado por completo y cerrado. ¡Muchas gracias por confiar tus piezas a GILDUX Restoration Gallery! Esperamos verte pronto.',
   guia_envio:
-    'Hola {{cliente}}, tu envío de GILDUX Restoration Gallery (Pedido #{{folio}}) ya cuenta con número de guía {{paqueteria}}: {{guia}}. Puedes rastrearlo directamente con la paquetería. ¡Gracias por tu preferencia!'
+    'Hola {{cliente}}, tu envío de GILDUX Restoration Gallery (Pedido #{{folio}}) ya cuenta con número de guía {{paqueteria}}: {{guia}}. Puedes rastrearlo directamente con la paquetería. ¡Gracias por tu preferencia!',
+  recordatorio_saldo:
+    'Hola {{cliente}}, te recordamos que tu pedido #{{folio}} en GILDUX Restoration Gallery cuenta con un saldo pendiente de {{saldo}} MXN al recoger en {{sucursal}}. Puedes liquidar con tarjeta, efectivo o transferencia SPEI. ¡Te esperamos!'
 };
 
 export function renderMessageTemplate(templateKey, vars = {}) {
@@ -19,6 +21,10 @@ export function renderMessageTemplate(templateKey, vars = {}) {
   const raw = settings[`tpl_${templateKey}`] || DEFAULT_TEMPLATE_STRINGS[templateKey];
   if (!raw) return null;
   const piecesPart = vars.readyItems ? ` (${vars.readyItems})` : '';
+  const formattedBalance =
+    vars.balance !== undefined && vars.balance !== null
+      ? `$${Number(vars.balance).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`
+      : '$0';
   return raw
     .replaceAll('{{cliente}}', vars.customerName || 'Cliente')
     .replaceAll('{{folio}}', vars.folio || '')
@@ -26,7 +32,8 @@ export function renderMessageTemplate(templateKey, vars = {}) {
     .replaceAll('{{piezas}}', piecesPart)
     .replaceAll('{{dias}}', String(vars.extraDays || 2))
     .replaceAll('{{paqueteria}}', vars.carrier || 'Paquetería')
-    .replaceAll('{{guia}}', vars.trackingNumber || '');
+    .replaceAll('{{guia}}', vars.trackingNumber || '')
+    .replaceAll('{{saldo}}', formattedBalance);
 }
 
 export const MESSAGE_TEMPLATES = {
@@ -35,6 +42,7 @@ export const MESSAGE_TEMPLATES = {
   solicitar_tiempo: (vars) => renderMessageTemplate('solicitar_tiempo', vars),
   gracias_preferencia: (vars) => renderMessageTemplate('gracias_preferencia', vars),
   guia_envio: (vars) => renderMessageTemplate('guia_envio', vars),
+  recordatorio_saldo: (vars) => renderMessageTemplate('recordatorio_saldo', vars),
   alerta_interna: ({ folio, customerName, reason }) =>
     `[ALERTA GILDUX] Pedido #${folio} (${customerName}): ${reason}. ¿Qué procede? Puedes solicitar más tiempo al cliente o priorizar su terminación en Taller Juriquilla.`
 };

@@ -320,3 +320,25 @@ test('10. Transfer bag manifest lifecycle: Plaza El Puente -> Taller Juriquilla 
   const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
   assert.equal(del.status, 200);
 });
+
+test('11. Balance reminder template (recordatorio_saldo) renders balance and creates WhatsApp notification', async () => {
+  const tpl = await apiJson('/api/templates');
+  assert.equal(tpl.status, 200);
+  assert.ok(tpl.data.recordatorio_saldo?.defaultText, 'Expected recordatorio_saldo default template');
+
+  const notif = await apiJson('/api/notifications/send', {
+    method: 'POST',
+    body: JSON.stringify({
+      orderFolio: '0047',
+      recipientType: 'cliente',
+      recipientName: 'Cliente Saldo Test',
+      channel: 'whatsapp',
+      destination: '524421112233',
+      templateKey: 'recordatorio_saldo',
+      balance: 1450
+    })
+  });
+  assert.equal(notif.status, 201);
+  assert.ok(String(notif.data.message || '').includes('$1,450'), 'Expected formatted balance in message');
+  assert.ok(notif.data.whatsappUrl?.startsWith('https://wa.me/'));
+});

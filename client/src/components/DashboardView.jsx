@@ -181,13 +181,21 @@ export function DashboardView({
           >
             <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
               <span>Taller Juriquilla</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A267] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
+              <span className="font-mono-gildux text-[10px] text-[#C8A267]">
+                {Math.min(100, Math.round((inWorkshopItems / 25) * 100))}% cap.
+              </span>
             </div>
             <div className="font-serif-gildux text-5xl text-[#EAD2A8] mt-2.5 leading-none tabular-nums">
               {String(inWorkshopItems).padStart(2, '0')}
             </div>
-            <div className="text-[11px] text-[#9B9080] mt-2.5">
-              de {totalActiveItems} piezas en circulación
+            <div className="h-[3px] bg-[#241F1A] overflow-hidden mt-2.5">
+              <div
+                className="h-full bg-gradient-to-r from-[#C8A267] to-[#EAD2A8]"
+                style={{ width: `${Math.max(8, Math.min(100, Math.round((inWorkshopItems / 25) * 100)))}%` }}
+              />
+            </div>
+            <div className="text-[11px] text-[#9B9080] mt-1.5">
+              {inWorkshopItems}/25 meta diaria · {totalActiveItems} en red
             </div>
           </button>
 

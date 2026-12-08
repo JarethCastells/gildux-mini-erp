@@ -821,6 +821,15 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                 >
                   <Sparkles className="w-3.5 h-3.5" /> "Gracias por tu preferencia"
                 </button>
+                {balance > 0 && (
+                  <button
+                    disabled={sendingNotif}
+                    onClick={() => handleQuickNotify('whatsapp', 'recordatorio_saldo')}
+                    className="text-xs px-3 py-2 rounded-lg bg-amber-950/75 hover:bg-amber-900/75 border border-amber-600/55 text-amber-200 flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Wallet className="w-3.5 h-3.5" /> Recordar Saldo ({formatCurrency(balance)})
+                  </button>
+                )}
               </div>
             </div>
 

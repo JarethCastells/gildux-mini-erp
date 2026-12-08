@@ -14,6 +14,8 @@ if (!fs.existsSync(dataDir)) {
 export const dbPath = path.join(dataDir, 'gildux_erp.sqlite');
 export const db = new DatabaseSync(dbPath);
 
+db.exec('PRAGMA busy_timeout = 5000;');
+db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');
 
 export function hashPassword(password) {

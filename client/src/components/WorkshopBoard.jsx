@@ -118,6 +118,8 @@ export function WorkshopBoard({
           }, 0) / activeWorkshopItems.length
         ).toFixed(1)
       : '0.0';
+  const DAILY_CAPACITY = 25;
+  const capacityPct = Math.min(100, Math.round((activeWorkshopItems.length / DAILY_CAPACITY) * 100));
 
   return (
     <div className="space-y-6 animate-atelier-in">
@@ -131,6 +133,15 @@ export function WorkshopBoard({
             <span>Control de traslados desde Plaza El Puente y Antea hacia el banco de restauración en Querétaro.</span>
             <span className="font-mono-folio text-[11px] px-2 py-0.5 rounded bg-[#C8A267]/15 border border-[#C8A267]/35 text-[#EAD2A8]">
               SLA Activo Promedio: {avgActiveDays} d
+            </span>
+            <span
+              className={`font-mono-folio text-[11px] px-2 py-0.5 rounded border ${
+                capacityPct >= 85
+                  ? 'bg-amber-950/70 border-amber-600/55 text-amber-200'
+                  : 'bg-emerald-950/60 border-emerald-700/50 text-emerald-200'
+              }`}
+            >
+              Capacidad Taller: {activeWorkshopItems.length}/{DAILY_CAPACITY} ({capacityPct}%)
             </span>
           </p>
         </div>

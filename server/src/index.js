@@ -1893,10 +1893,12 @@ app.post('/api/notifications/send', async (req, res) => {
   if (!finalMessage && MESSAGE_TEMPLATES[templateKey]) {
     let pickupBranchName = 'tu sucursal GILDUX';
     let readyItems = '';
+    let orderBalance = req.body.balance ?? 0;
     if (orderId) {
       const order = hydrateOrders('WHERE id = ?', [orderId])[0];
       if (order) {
         pickupBranchName = order.pickup_branch_name;
+        orderBalance = Math.max(0, (Number(order.total_amount) || 0) - (Number(order.paid_amount) || 0));
         readyItems = order.items
           .filter((i) => i.status === 'listo_entrega')
           .map((i) => i.item_name)
@@ -1908,6 +1910,7 @@ app.post('/api/notifications/send', async (req, res) => {
       folio: orderFolio,
       pickupBranchName,
       readyItems,
+      balance: orderBalance,
       extraDays: extraDays || 2,
       carrier: req.body.carrier,
       trackingNumber: req.body.trackingNumber

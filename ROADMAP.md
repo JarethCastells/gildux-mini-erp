@@ -126,7 +126,12 @@
 - **Impresión de Manifiesto de Valija de Traslado (`TransferManifestModal.jsx`)**: integrado en `WorkshopBoard.jsx` con código de valija, origen/destino, tabla de piezas con casillas de verificación (`[ ]`) y 3 líneas de firma física (*Entrega Sucursal*, *Mensajero* y *Recepción Taller/Sucursal*), más reglas `@media print` limpias en `index.css` para Manifiestos y Recibos.
 - **Accesibilidad por Teclado y Prueba Automatizada #10 (`10/10` pasando)**: anillo de foco `:focus-visible` en latón de alto contraste (`#EAD2A8`), etiquetas `aria-label` en acciones clave y nueva prueba E2E #10 en `server/test/api.test.js` cubriendo el flujo completo de Valija de Traslado (`plaza-el-puente` → `juriquilla` → recepción).
 
-## Fase 27 (Siguiente ciclo 3h)
-- **Plantilla de Recordatorio de Saldo Pendiente (WhatsApp / Correo)** en `server/src/notifications.js` y botón rápido desde `OrderDetailModal.jsx` cuando un pedido tiene piezas listas y saldo por liquidar.
-- **Indicador de Capacidad Diaria del Taller Central Juriquilla** en `WorkshopBoard.jsx` y `DashboardView.jsx` (carga actual vs. capacidad objetivo por día).
-- **Refresco automático de respaldos (`npm run backup`) y actualización final del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** con el estado `10/10` pruebas.
+## Fase 27 (Completada)
+- **Plantilla de Recordatorio de Saldo Pendiente (`recordatorio_saldo`)**: agregada en `server/src/notifications.js` con variable dinámica `{{saldo}}`, cálculo automático de saldo desde el ticket en `POST /api/notifications/send` y botón rápido **"Recordar Saldo ($X)"** en `OrderDetailModal.jsx` cuando el pedido tiene saldo por liquidar.
+- **Indicador de Capacidad Diaria del Taller Central Juriquilla**: medidor en vivo de ocupación (`piezas en taller / 25 meta diaria`) con porcentaje y barra de progreso en `DashboardView.jsx` y etiqueta de estado en `WorkshopBoard.jsx`.
+- **Prueba Automatizada #11 (`11/11` pruebas pasando)**: valida la plantilla `recordatorio_saldo` en `/api/templates` y el envío con formato de moneda MXN + enlace `wa.me`, más respaldo automático refrescado (`npm run backup`).
+
+## Fase 28 (Siguiente ciclo 3h)
+- **Editor de Plantilla `recordatorio_saldo` en `AlertsNotificationsView.jsx`**: exponer la nueva plantilla en el editor visual de plantillas con soporte de variable `{{saldo}}`.
+- **Filtro por Categoría de Restauración en **Pedidos & Tickets** (`App.jsx`)** para localizar rápidamente todos los bolsos, calzado, chamarras o tapicería en curso.
+- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** con el estado `11/11` pruebas y métricas de capacidad de taller.
