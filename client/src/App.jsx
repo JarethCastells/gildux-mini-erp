@@ -51,7 +51,7 @@ const CalendarView = lazy(() => import('./components/CalendarView.jsx').then((m)
 const CashRegisterView = lazy(() => import('./components/CashRegisterView.jsx').then((m) => ({ default: m.CashRegisterView })));
 const PreLovedView = lazy(() => import('./components/PreLovedView.jsx').then((m) => ({ default: m.PreLovedView })));
 const CustomerPortalView = lazy(() => import('./components/CustomerPortalView.jsx').then((m) => ({ default: m.CustomerPortalView })));
-import { api, setActorContext, playChime, ORDER_STATUS_META, formatCurrency, formatRelativeTime } from './lib/api.js';
+import { api, setActorContext, playChime, CATEGORIES, ORDER_STATUS_META, formatCurrency, formatRelativeTime } from './lib/api.js';
 import { getPermissions, getRoleMeta } from './lib/permissions.js';
 
 export default function App() {
@@ -91,6 +91,7 @@ export default function App() {
   const [branchFilter, setBranchFilter] = useState('todas');
   const [priorityFilter, setPriorityFilter] = useState('todas');
   const [paymentFilter, setPaymentFilter] = useState('todos');
+  const [categoryFilter, setCategoryFilter] = useState('todas');
 
   // Preferences managed from SettingsView (persisted in localStorage)
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('gildux_sound') !== 'false');
@@ -445,6 +446,7 @@ export default function App() {
     const balance = Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0));
     if (paymentFilter === 'con_saldo' && balance <= 0) return false;
     if (paymentFilter === 'liquidado' && balance > 0) return false;
+    if (categoryFilter !== 'todas' && !o.items.some((i) => i.category === categoryFilter)) return false;
     if (
       branchFilter !== 'todas' &&
       o.origin_branch_id !== branchFilter &&
@@ -923,6 +925,17 @@ export default function App() {
                     <option value="todos">Pago: Todos</option>
                     <option value="con_saldo">Con Saldo Pendiente</option>
                     <option value="liquidado">Liquidados</option>
+                  </select>
+                  <select
+                    value={categoryFilter}
+                    onChange={(e) => setCategoryFilter(e.target.value)}
+                    aria-label="Filtrar por categoría de pieza"
+                    className="atelier-input rounded-lg px-3 py-2 text-xs"
+                  >
+                    <option value="todas">Categoría: Todas</option>
+                    {CATEGORIES.map((c) => (
+                      <option key={c.key} value={c.key}>{c.label}</option>
+                    ))}
                   </select>
                   <button
                     onClick={() => {

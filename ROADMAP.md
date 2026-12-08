@@ -131,7 +131,12 @@
 - **Indicador de Capacidad Diaria del Taller Central Juriquilla**: medidor en vivo de ocupación (`piezas en taller / 25 meta diaria`) con porcentaje y barra de progreso en `DashboardView.jsx` y etiqueta de estado en `WorkshopBoard.jsx`.
 - **Prueba Automatizada #11 (`11/11` pruebas pasando)**: valida la plantilla `recordatorio_saldo` en `/api/templates` y el envío con formato de moneda MXN + enlace `wa.me`, más respaldo automático refrescado (`npm run backup`).
 
-## Fase 28 (Siguiente ciclo 3h)
-- **Editor de Plantilla `recordatorio_saldo` en `AlertsNotificationsView.jsx`**: exponer la nueva plantilla en el editor visual de plantillas con soporte de variable `{{saldo}}`.
-- **Filtro por Categoría de Restauración en **Pedidos & Tickets** (`App.jsx`)** para localizar rápidamente todos los bolsos, calzado, chamarras o tapicería en curso.
-- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** con el estado `11/11` pruebas y métricas de capacidad de taller.
+## Fase 28 (Completada)
+- **Editor de Plantilla `recordatorio_saldo` en `AlertsNotificationsView.jsx`**: nueva pestaña **Recordar Saldo** en el editor visual de mensajes con soporte documentado para la variable `{{saldo}}` (formato moneda MXN).
+- **Filtro por Categoría de Restauración en Pedidos & Tickets (`App.jsx`)**: selector `categoryFilter` (`Calzado`, `Bolso`, `Chamarra`, `Prenda`, `Piel`, `Tapicería`) combinado con estatus, sucursal, prioridad y estado de pago.
+- **Concurrencia SQLite WAL + Refresco del PDF Maestro de Entrega**: habilitados `PRAGMA busy_timeout = 5000` y `PRAGMA journal_mode = WAL` en `server/src/db.js`, ejecutado `npm run backup` (18 tablas) y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` reflejando el estado `11/11` pruebas y métricas completas de taller.
+
+## Fase 29 (Siguiente ciclo 3h)
+- **Botón "Limpiar Filtros" en Pedidos & Tickets (`App.jsx`)** cuando hay uno o más filtros activos (estatus, sucursal, prioridad, pago, categoría o búsqueda), mostrando conteo de folios visibles vs. totales.
+- **Indicador de Sucursal de Entrega vs. Sucursal de Recepción** destacado en la tarjeta de cada ticket cuando el cliente solicita recoger en una boutique distinta a donde dejó sus piezas.
+- **Verificación de salud del sistema (`/api/health`) ampliada** devolviendo estadísticas operativas básicas (uptime, modo WAL, conteo de tablas y versión) + prueba automatizada actualizada.

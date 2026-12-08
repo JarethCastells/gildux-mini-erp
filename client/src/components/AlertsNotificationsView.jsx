@@ -573,6 +573,7 @@ export function AlertsNotificationsView({
                 <code className="text-[#C8A267]">{'{{sucursal}}'}</code>,{' '}
                 <code className="text-[#C8A267]">{'{{piezas}}'}</code>,{' '}
                 <code className="text-[#C8A267]">{'{{dias}}'}</code>,{' '}
+                <code className="text-[#C8A267]">{'{{saldo}}'}</code>,{' '}
                 <code className="text-[#C8A267]">{'{{paqueteria}}'}</code>,{' '}
                 <code className="text-[#C8A267]">{'{{guia}}'}</code>
               </div>
@@ -582,6 +583,7 @@ export function AlertsNotificationsView({
                 { key: 'pedido_listo', label: 'Pedido Listo' },
                 { key: 'entrega_parcial', label: 'Entrega Parcial' },
                 { key: 'solicitar_tiempo', label: 'Pedir +Tiempo' },
+                { key: 'recordatorio_saldo', label: 'Recordar Saldo' },
                 { key: 'gracias_preferencia', label: 'Gracias' },
                 { key: 'guia_envio', label: 'Guía Envío' }
               ].map((t) => (
