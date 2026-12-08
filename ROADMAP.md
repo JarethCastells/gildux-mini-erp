@@ -80,7 +80,13 @@
 - **Panel SMTP en Frontend (`AlertsNotificationsView.jsx`)**: controles para activar SMTP, host, puerto, usuario, contraseña/App Password y botón **Probar SMTP** con diagnóstico en tiempo real.
 - **Respaldos y PDF Maestro Actualizados**: refrescados `backups/gildux_erp_backup.sqlite` y `backups/gildux_erp_backup.json` vía endpoints autenticados, y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` (1.52 MB) reflejando RBAC, fotos en disco, SMTP real y 6/6 pruebas E2E.
 
-## Fase 18 (Siguiente ciclo 3h)
-- **Escáner QR de Mostrador (Cámara / Búsqueda Rápida)**: botón en el encabezado/Dashboard para escanear códigos QR de etiquetas de taller o tickets con la cámara (`BarcodeDetector` + fallback manual) y abrir el folio al instante.
-- **Protección contra Fuerza Bruta en Login y Cabeceras de Seguridad HTTP**: rate-limiting ligero en `POST /api/auth/login` + cabeceras `X-Content-Type-Options`, `X-Frame-Options` y `Referrer-Policy` en Express.
-- **Script de Respaldo Automático Diario (`scripts/backup.mjs`)** listo para programar en Windows Task Scheduler o cron Linux con rotación de los últimos 7 respaldos.
+## Fase 18 (Completada)
+- **Rediseño Integral del Frontend ("Maison GILDUX Atelier OS")**: eliminación total de estilos genéricos SaaS/zinc en favor de una identidad artesanal a medida: textura sutil tipo piel/algodón, paleta cálida Obsidian/Espresso/Aged Brass (`#080706`, `#110F0D`, `#C8A267`, `#EAD2A8`), marcas de registro arquitectónicas (`.atelier-corners`), divisores de pespunte de talabartería (`.stitch-divider`), tarjetas tipo talón de tintorería de lujo (`.ticket-stub`), tipografía editorial `Cormorant Garamond` + `JetBrains Mono`, rediseño completo de `LoginView`, `DashboardView`, `App` (Atelier Folio Rail), `CustomerPortalView`, `WorkshopBoard` y unificación de los 14 módulos restantes.
+- **Escáner QR de Mostrador (`QrScannerModal.jsx`)**: botón en la barra superior (`Alt+Q`) y en el Dashboard para escanear códigos QR de etiquetas de taller o tickets con la cámara (`BarcodeDetector`) o lector USB/manual y abrir el folio al instante.
+- **Protección contra Fuerza Bruta en Login y Cabeceras de Seguridad HTTP**: rate-limiting en `POST /api/auth/login` (`429` tras 8 intentos fallidos en 10 min) + cabeceras `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy` en Express + suite ampliada (`7/7` pruebas pasando).
+- **Script de Respaldo Automático Diario (`scripts/backup.mjs` / `npm run backup`)**: genera respaldos SQLite + JSON con rotación automática de los últimos 7 respaldos diarios en `backups/daily/`.
+
+## Fase 19 (Siguiente ciclo 3h)
+- **Paleta de Comandos Rápida (`Ctrl+K` / `⌘K`)** para saltar entre módulos, folios, clientes y acciones rápidas desde teclado sin soltar el mostrador.
+- **Vista de Detalle de Ticket (`OrderDetailModal`) y `NewOrderModal` con pestañas editoriales** y resumen lateral tipo dossier de taller.
+- **Gráficas SVG Artesanales en `ReportsView`** (tendencia de ingresos y carga del taller en estética Maison GILDUX sin dependencias pesadas).

@@ -1,17 +1,17 @@
 export const ITEM_STATUSES = [
-  { key: 'recibido_sucursal', label: 'Recibido en Sucursal', short: 'Recepción', color: 'bg-zinc-700/80 text-zinc-200 border-zinc-600' },
-  { key: 'en_transito_taller', label: 'En Tránsito a Taller', short: 'Tránsito → Taller', color: 'bg-sky-950/80 text-sky-300 border-sky-700/60' },
-  { key: 'en_taller', label: 'En Taller Central (Juriquilla)', short: 'En Taller', color: 'bg-[#A8844F]/25 text-[#E3C492] border-[#A8844F]/60' },
-  { key: 'listo_taller', label: 'Terminado en Taller', short: 'Listo Taller', color: 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' },
-  { key: 'listo_entrega', label: 'Listo para Entrega en Sucursal', short: 'Listo Entrega', color: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' },
-  { key: 'entregado', label: 'Entregado al Cliente', short: 'Entregado', color: 'bg-neutral-800 text-neutral-400 border-neutral-700' }
+  { key: 'recibido_sucursal', label: 'Recibido en Sucursal', short: 'Recepción', color: 'bg-[#211C17] text-[#DFD3C3] border-[#C8A267]/25' },
+  { key: 'en_transito_taller', label: 'En Tránsito a Taller', short: 'Tránsito → Taller', color: 'bg-sky-950/75 text-sky-200 border-sky-700/50' },
+  { key: 'en_taller', label: 'En Taller Central (Juriquilla)', short: 'En Taller', color: 'bg-[#C8A267]/20 text-[#EAD2A8] border-[#C8A267]/55' },
+  { key: 'listo_taller', label: 'Terminado en Taller', short: 'Listo Taller', color: 'bg-indigo-950/75 text-indigo-200 border-indigo-700/50' },
+  { key: 'listo_entrega', label: 'Listo para Entrega en Sucursal', short: 'Listo Entrega', color: 'bg-emerald-950/75 text-emerald-200 border-emerald-700/55' },
+  { key: 'entregado', label: 'Entregado al Cliente', short: 'Entregado', color: 'bg-[#171411] text-[#8E8375] border-[#C8A267]/15' }
 ];
 
 export const ORDER_STATUS_META = {
-  abierto: { label: 'Abierto', badge: 'bg-[#A8844F]/20 text-[#E5C696] border-[#A8844F]/50' },
-  entrega_parcial: { label: 'Entrega Parcial (Abierto)', badge: 'bg-amber-950/80 text-amber-300 border-amber-600/60' },
-  cerrado: { label: 'Cerrado · Completo', badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' },
-  cancelado: { label: 'Cancelado', badge: 'bg-rose-950/80 text-rose-300 border-rose-700/60' }
+  abierto: { label: 'Abierto', badge: 'bg-[#C8A267]/18 text-[#EAD2A8] border-[#C8A267]/45' },
+  entrega_parcial: { label: 'Entrega Parcial', badge: 'bg-amber-950/75 text-amber-200 border-amber-600/55' },
+  cerrado: { label: 'Cerrado · Completo', badge: 'bg-emerald-950/75 text-emerald-200 border-emerald-700/55' },
+  cancelado: { label: 'Cancelado', badge: 'bg-rose-950/75 text-rose-200 border-rose-700/55' }
 };
 
 export const CATEGORIES = [

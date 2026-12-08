@@ -9,7 +9,9 @@ import {
   Wallet,
   Globe,
   Radio,
-  ArrowUpRight
+  ArrowUpRight,
+  QrCode,
+  Sparkles
 } from 'lucide-react';
 import { ORDER_STATUS_META, formatCurrency, formatRelativeTime } from '../lib/api.js';
 import { getRoleMeta } from '../lib/permissions.js';
@@ -24,7 +26,8 @@ export function DashboardView({
   onNavigate,
   onSelectOrder,
   onNewOrder,
-  onOpenPortal
+  onOpenPortal,
+  onOpenQrScanner
 }) {
   const now = new Date();
   const hour = now.getHours();
@@ -32,7 +35,8 @@ export function DashboardView({
   const formattedDate = new Intl.DateTimeFormat('es-MX', {
     weekday: 'long',
     day: 'numeric',
-    month: 'long'
+    month: 'long',
+    year: 'numeric'
   }).format(now);
   const roleMeta = getRoleMeta(currentUser?.role);
 
@@ -47,182 +51,229 @@ export function DashboardView({
     (sum, o) => sum + o.items.filter((i) => i.status !== 'entregado').length,
     0
   );
+  const readyForPickupItems = orders.reduce(
+    (sum, o) => sum + o.items.filter((i) => i.status === 'listo_entrega').length,
+    0
+  );
   const urgentAlertsCount = alerts.filter((a) => a.severity === 'critica' || a.severity === 'alta').length;
   const completionPct = orders.length > 0 ? Math.round((closedCount / orders.length) * 100) : 0;
 
   return (
-    <div className="space-y-7">
-      {/* Editorial Atelier Header (Non-generic, architectural layout) */}
+    <div className="space-y-8 animate-atelier-in">
+      {/* Editorial Atelier Hero */}
       <section className="space-y-5">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="flex items-center gap-2.5 flex-wrap text-[11px] uppercase tracking-[0.22em] text-[#C9A46A]">
-              <span>{formattedDate}</span>
-              <span className="text-[#C9A46A]/40">•</span>
-              <span className="flex items-center gap-1.5">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="atelier-eyebrow">{formattedDate}</span>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono-gildux uppercase tracking-[0.16em] px-2.5 py-0.5 rounded-full border border-[#C8A267]/20 bg-[#14110E] text-[#EAD2A8]">
                 <Radio className={`w-3 h-3 ${wsConnected ? 'text-emerald-400 animate-pulse' : 'text-amber-400'}`} />
-                {wsConnected ? 'Red Querétaro en vivo' : 'Reconectando'}
+                {wsConnected ? 'Querétaro Live' : 'Reconectando'}
               </span>
             </div>
-            <h1 className="font-serif-gildux text-3xl sm:text-4xl lg:text-[42px] font-medium text-[#F7F2E8] leading-[1.08]">
-              {greeting}, <span className="italic text-[#E8CFA3]">{currentUser?.name?.split(' ')[0] || 'Equipo'}</span>
+
+            <h1 className="font-serif-gildux text-4xl sm:text-5xl font-medium text-[#F7F2E8] leading-[1.04]">
+              {greeting},{' '}
+              <span className="italic text-[#EAD2A8] font-normal">
+                {currentUser?.name?.split(' ')[0] || 'Equipo'}
+              </span>
             </h1>
-            <p className="text-xs sm:text-sm text-[#9D9384]">
-              {roleMeta.label} · {currentUser?.branch_name || 'Querétaro'}
+
+            <p className="text-xs sm:text-sm text-[#9B9080] flex items-center gap-2 flex-wrap">
+              <span>{roleMeta.label}</span>
+              <span className="text-[#C8A267]/40">·</span>
+              <span className="text-[#DFD3C3]">{currentUser?.branch_name || 'Querétaro'}</span>
+              {readyForPickupItems > 0 && (
+                <>
+                  <span className="text-[#C8A267]/40">·</span>
+                  <span className="text-emerald-300 font-medium">
+                    {readyForPickupItems} pieza(s) listas para entrega
+                  </span>
+                </>
+              )}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {permissions.canCreateOrder && (
               <button
                 onClick={onNewOrder}
-                className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
+                className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" /> Nuevo Ticket
+              </button>
+            )}
+            {onOpenQrScanner && (
+              <button
+                onClick={onOpenQrScanner}
+                className="atelier-btn-ghost px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+              >
+                <QrCode className="w-3.5 h-3.5 text-[#C8A267]" /> Escanear QR
               </button>
             )}
             {permissions.allowedTabs.includes('workshop') && (
               <button
                 onClick={() => onNavigate('workshop')}
-                className="px-3.5 py-2.5 rounded-xl bg-[#141210] hover:bg-[#1C1814] border border-[#C9A46A]/22 text-xs text-[#E8CFA3] flex items-center gap-1.5 transition cursor-pointer"
+                className="atelier-btn-ghost px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Wrench className="w-3.5 h-3.5 text-[#C9A46A]" /> Taller Central
+                <Wrench className="w-3.5 h-3.5 text-[#C8A267]" /> Taller Central
               </button>
             )}
             {permissions.allowedTabs.includes('cash') && (
               <button
                 onClick={() => onNavigate('cash')}
-                className="px-3.5 py-2.5 rounded-xl bg-[#141210] hover:bg-[#1C1814] border border-[#C9A46A]/22 text-xs text-[#F4EFE6] flex items-center gap-1.5 transition cursor-pointer"
+                className="atelier-btn-ghost px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
               >
-                <Wallet className="w-3.5 h-3.5 text-[#C9A46A]" /> Corte de Caja
+                <Wallet className="w-3.5 h-3.5 text-[#C8A267]" /> Corte de Caja
               </button>
             )}
             <button
               onClick={onOpenPortal}
-              className="px-3.5 py-2.5 rounded-xl bg-transparent hover:bg-[#C9A46A]/10 border border-[#C9A46A]/30 text-xs text-[#E8CFA3] flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3.5 py-2.5 rounded-lg bg-transparent hover:bg-[#C8A267]/10 border border-[#C8A267]/25 text-xs text-[#EAD2A8] flex items-center gap-1.5 transition cursor-pointer"
             >
-              <Globe className="w-3.5 h-3.5" /> Portal Cliente
+              <Globe className="w-3.5 h-3.5 text-[#C8A267]" /> Portal Cliente
             </button>
           </div>
         </div>
 
         <div className="brass-divider" />
 
-        {/* Architectural Continuous KPI Strip (replaces generic identical boxes) */}
-        <div className="gildux-card rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C9A46A]/14">
+        {/* Architectural Continuous Ledger KPI Strip with Registration Marks */}
+        <div className="atelier-panel atelier-corners rounded-lg overflow-hidden grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C8A267]/16">
           <button
             onClick={() => onNavigate('orders')}
-            className="text-left p-4 sm:p-6 hover:bg-[#C9A46A]/[0.04] transition group cursor-pointer"
+            className="text-left p-5 sm:p-6 hover:bg-[#C8A267]/[0.045] transition group cursor-pointer"
           >
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#9D9384]">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
               <span>Tickets Activos</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C9A46A] opacity-60 group-hover:opacity-100 transition" />
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A267] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
-            <div className="font-serif-gildux text-4xl sm:text-5xl text-[#F7F2E8] mt-2 leading-none tabular-nums">
-              {openOrders.length}
+            <div className="font-serif-gildux text-5xl text-[#F7F2E8] mt-2.5 leading-none tabular-nums">
+              {String(openOrders.length).padStart(2, '0')}
             </div>
-            <div className="text-[11px] text-[#C9A46A] mt-2">
-              {partialCount} en entrega parcial
+            <div className="text-[11px] text-[#C8A267] mt-2.5 font-medium">
+              {partialCount} en entrega parcial abierta
             </div>
           </button>
 
           <button
             onClick={() => permissions.allowedTabs.includes('workshop') && onNavigate('workshop')}
-            className="text-left p-4 sm:p-6 hover:bg-[#C9A46A]/[0.04] transition group cursor-pointer border-l lg:border-l-0 border-[#C9A46A]/14"
+            className="text-left p-5 sm:p-6 hover:bg-[#C8A267]/[0.045] transition group cursor-pointer border-l lg:border-l-0 border-[#C8A267]/16"
           >
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#9D9384]">
-              <span>En Taller Juriquilla</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#C9A46A] opacity-60 group-hover:opacity-100 transition" />
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+              <span>Taller Juriquilla</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A267] opacity-55 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
-            <div className="font-serif-gildux text-4xl sm:text-5xl text-[#E8CFA3] mt-2 leading-none tabular-nums">
-              {inWorkshopItems}
+            <div className="font-serif-gildux text-5xl text-[#EAD2A8] mt-2.5 leading-none tabular-nums">
+              {String(inWorkshopItems).padStart(2, '0')}
             </div>
-            <div className="text-[11px] text-[#9D9384] mt-2">
+            <div className="text-[11px] text-[#9B9080] mt-2.5">
               de {totalActiveItems} piezas en circulación
             </div>
           </button>
 
           <button
             onClick={() => permissions.allowedTabs.includes('alerts') && onNavigate('alerts')}
-            className="text-left p-4 sm:p-6 hover:bg-[#C9A46A]/[0.04] transition group cursor-pointer"
+            className="text-left p-5 sm:p-6 hover:bg-[#C8A267]/[0.045] transition group cursor-pointer"
           >
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#9D9384]">
-              <span>Alertas de Seguimiento</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-amber-400 opacity-60 group-hover:opacity-100 transition" />
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+              <span>Radar de Alertas</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-amber-400 opacity-65 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition" />
             </div>
-            <div className="font-serif-gildux text-4xl sm:text-5xl text-[#F7F2E8] mt-2 leading-none tabular-nums">
-              {alerts.length}
+            <div className="font-serif-gildux text-5xl text-[#F7F2E8] mt-2.5 leading-none tabular-nums">
+              {String(alerts.length).padStart(2, '0')}
             </div>
-            <div className="text-[11px] text-amber-300 mt-2">
+            <div className="text-[11px] text-amber-300 mt-2.5">
               {urgentAlertsCount} vencidas o sin atender
             </div>
           </button>
 
-          <div className="p-4 sm:p-6 border-l lg:border-l-0 border-[#C9A46A]/14">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#9D9384]">
+          <div className="p-5 sm:p-6 border-l lg:border-l-0 border-[#C8A267]/16">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
               <span>Tasa de Cierre</span>
-              <span className="font-mono-gildux text-emerald-400">{completionPct}%</span>
+              <span className="font-mono-gildux text-emerald-400 text-xs">{completionPct}%</span>
             </div>
-            <div className="font-serif-gildux text-4xl sm:text-5xl text-[#F7F2E8] mt-2 leading-none tabular-nums">
-              {closedCount}
+            <div className="font-serif-gildux text-5xl text-[#F7F2E8] mt-2.5 leading-none tabular-nums">
+              {String(closedCount).padStart(2, '0')}
             </div>
-            <div className="h-1 rounded-full bg-[#24201B] overflow-hidden mt-3">
-              <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${Math.max(10, completionPct)}%` }} />
+            <div className="h-[3px] bg-[#241F1A] overflow-hidden mt-3.5">
+              <div
+                className="h-full bg-gradient-to-r from-[#C8A267] to-emerald-400 transition-all duration-500"
+                style={{ width: `${Math.max(10, completionPct)}%` }}
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Querétaro Boutique Network Strip */}
-      <section className="space-y-2.5">
-        <div className="text-[10px] uppercase tracking-[0.22em] text-[#8E8475]">
-          Pulso de la Red Querétaro (2 Recepciones ──▶ 1 Taller Central)
+      {/* Querétaro 3-Boutique Network Topology */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="atelier-eyebrow">Red Querétaro · 2 Recepciones → 1 Taller Central</div>
+          {permissions.allowedTabs.includes('branches') && (
+            <button
+              onClick={() => onNavigate('branches')}
+              className="text-[11px] text-[#C8A267] hover:text-[#EAD2A8] transition cursor-pointer"
+            >
+              Directorio de Boutiques →
+            </button>
+          )}
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {branches.map((b) => (
             <div
               key={b.id}
               onClick={() => permissions.allowedTabs.includes('branches') && onNavigate('branches')}
-              className={`rounded-xl px-4 py-3.5 border flex items-center justify-between gap-3 transition cursor-pointer ${
+              className={`rounded-lg px-4 py-4 border flex items-center justify-between gap-3 transition cursor-pointer relative overflow-hidden ${
                 b.has_workshop
-                  ? 'bg-gradient-to-r from-[#1D1710] to-[#13110F] border-[#C9A46A]/45'
-                  : 'bg-[#12100E] border-[#C9A46A]/14 hover:border-[#C9A46A]/35'
+                  ? 'bg-gradient-to-br from-[#201911] via-[#15120E] to-[#100D0B] border-[#C8A267]/45 shadow-[inset_0_1px_0_rgba(234,210,168,0.14)]'
+                  : 'bg-[#120F0D] border-[#C8A267]/16 hover:border-[#C8A267]/40'
               }`}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono-gildux text-[10px] text-[#C9A46A]">{b.code}</span>
-                  <span className="text-xs font-semibold text-[#F4EFE6] truncate">{b.short_name}</span>
+                  <span className="font-mono-gildux text-[10px] px-1.5 py-0.5 rounded bg-[#1E1913] border border-[#C8A267]/30 text-[#EAD2A8]">
+                    {b.code}
+                  </span>
+                  <span className="text-xs font-semibold text-[#F5EFE4] truncate">{b.short_name}</span>
+                  {b.has_workshop && (
+                    <span className="text-[9px] uppercase tracking-[0.18em] text-[#C8A267] inline-flex items-center gap-0.5">
+                      <Sparkles className="w-2.5 h-2.5" /> Taller
+                    </span>
+                  )}
                 </div>
-                <div className="text-[11px] text-[#8E8475] truncate mt-0.5">{b.manager_name}</div>
+                <div className="text-[11px] text-[#8E8375] truncate">{b.manager_name}</div>
               </div>
-              <div className="text-right shrink-0">
-                <div className="font-serif-gildux text-2xl text-[#E8CFA3] leading-none">{b.active_items_count}</div>
-                <div className="text-[10px] text-[#8E8475]">piezas</div>
+              <div className="text-right shrink-0 pl-3 border-l border-[#C8A267]/14">
+                <div className="font-serif-gildux text-3xl text-[#EAD2A8] leading-none tabular-nums">
+                  {b.active_items_count}
+                </div>
+                <div className="text-[9px] uppercase tracking-[0.18em] text-[#8E8375] mt-1">piezas</div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Main 2-column Atelier Workspace */}
+      {/* Main 2-Column Atelier Workspace */}
       <section className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        {/* Active Atelier Tickets */}
-        <div className="xl:col-span-7 gildux-card rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#C9A46A]/14">
+        {/* Active Atelier Tickets Ledger */}
+        <div className="xl:col-span-7 atelier-panel rounded-lg p-5 sm:p-6 space-y-4">
+          <div className="flex items-end justify-between pb-3.5 border-b border-[#C8A267]/16">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.22em] text-[#C9A46A]">Mesa de Trabajo</div>
-              <h2 className="font-serif-gildux text-xl text-[#F7F2E8] mt-0.5">Tickets Activos Recientes</h2>
+              <div className="atelier-eyebrow">Mesa de Trabajo</div>
+              <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-1">Tickets Activos Recientes</h2>
             </div>
             <button
               onClick={() => onNavigate('orders')}
-              className="text-xs text-[#C9A46A] hover:text-[#E8CFA3] flex items-center gap-1 cursor-pointer"
+              className="text-xs text-[#C8A267] hover:text-[#EAD2A8] flex items-center gap-1 cursor-pointer transition"
             >
-              Ver todos <ChevronRight className="w-3.5 h-3.5" />
+              Ver libro completo <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="divide-y divide-[#C9A46A]/10">
+          <div className="divide-y divide-[#C8A267]/12">
             {orders.slice(0, 6).map((o) => {
               const meta = ORDER_STATUS_META[o.status] || ORDER_STATUS_META.abierto;
               const pct = o.metrics.total_items > 0
@@ -232,45 +283,56 @@ export function DashboardView({
                 <div
                   key={o.id}
                   onClick={() => onSelectOrder(o.id)}
-                  className="py-3.5 first:pt-1 last:pb-1 hover:bg-[#C9A46A]/[0.04] -mx-2 px-2 rounded-xl transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="py-3.5 first:pt-1 last:pb-1 hover:bg-[#C8A267]/[0.045] -mx-2.5 px-2.5 rounded-md transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <div className="font-mono-gildux text-sm font-semibold text-[#E8CFA3] bg-[#1C1813] border border-[#C9A46A]/25 px-2.5 py-1.5 rounded-lg shrink-0">
+                    <div className="font-mono-gildux text-xs font-semibold text-[#EAD2A8] bg-[#191510] border border-[#C8A267]/30 group-hover:border-[#C8A267]/65 px-2.5 py-1.5 rounded-md shrink-0 transition">
                       #{o.folio}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium text-[#F4EFE6] truncate">{o.customer_name}</span>
+                        <span className="text-sm font-medium text-[#F5EFE4] truncate">{o.customer_name}</span>
+                        {o.priority !== 'normal' && (
+                          <span
+                            className={`text-[9px] uppercase tracking-[0.16em] px-1.5 py-0.5 rounded font-semibold ${
+                              o.priority === 'vip'
+                                ? 'bg-[#C8A267]/25 text-[#EAD2A8] border border-[#C8A267]/40'
+                                : 'bg-rose-950/80 text-rose-200 border border-rose-700/50'
+                            }`}
+                          >
+                            {o.priority}
+                          </span>
+                        )}
                         <span className={`text-[10px] px-2 py-0.5 rounded-full border ${meta.badge}`}>
                           {meta.label}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#9D9384] mt-1 flex items-center gap-3 flex-wrap">
+                      <div className="text-[11px] text-[#9B9080] mt-1 flex items-center gap-3 flex-wrap">
                         <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-[#C9A46A]" /> {o.origin_branch_name}
+                          <MapPin className="w-3 h-3 text-[#C8A267]" /> {o.origin_branch_name}
                         </span>
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" /> {o.due_date}
+                          <Clock className="w-3 h-3 text-[#8E8375]" /> {o.due_date}
                         </span>
-                        <span className="font-mono-gildux text-[#C9A46A]">
+                        <span className="font-mono-gildux text-[#C8A267]">
                           {o.metrics.delivered_items}/{o.metrics.total_items} pzas
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1 shrink-0 pl-14 sm:pl-0">
-                    <div className="font-mono-gildux text-sm font-semibold text-[#F4EFE6]">
+                  <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0 pl-14 sm:pl-0">
+                    <div className="font-mono-gildux text-sm font-semibold text-[#F5EFE4]">
                       {formatCurrency(o.total_amount)}
                     </div>
                     <div className="flex items-center gap-2">
-                      <div className="w-16 h-1 rounded-full bg-[#24201B] overflow-hidden">
+                      <div className="w-16 h-[3px] bg-[#25201B] overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-[#C9A46A]'}`}
+                          className={`h-full ${pct === 100 ? 'bg-emerald-400' : 'bg-[#C8A267]'}`}
                           style={{ width: `${Math.max(12, pct)}%` }}
                         />
                       </div>
-                      <span className="text-[10px] text-[#8E8475]">{formatRelativeTime(o.last_activity_at)}</span>
+                      <span className="text-[10px] text-[#8E8375]">{formatRelativeTime(o.last_activity_at)}</span>
                     </div>
                   </div>
                 </div>
@@ -279,17 +341,17 @@ export function DashboardView({
           </div>
         </div>
 
-        {/* Actionable Priorities */}
-        <div className="xl:col-span-5 gildux-card rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-[#C9A46A]/14">
+        {/* Actionable Priorities Dossier */}
+        <div className="xl:col-span-5 atelier-panel rounded-lg p-5 sm:p-6 space-y-4">
+          <div className="flex items-end justify-between pb-3.5 border-b border-[#C8A267]/16">
             <div>
-              <div className="text-[10px] uppercase tracking-[0.22em] text-[#C9A46A]">Atención Requerida</div>
-              <h2 className="font-serif-gildux text-xl text-[#F7F2E8] mt-0.5">¿Qué Procede?</h2>
+              <div className="atelier-eyebrow">Atención Requerida</div>
+              <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-1">¿Qué Procede?</h2>
             </div>
             {permissions.allowedTabs.includes('alerts') && (
               <button
                 onClick={() => onNavigate('alerts')}
-                className="text-xs text-[#C9A46A] hover:text-[#E8CFA3] flex items-center gap-1 cursor-pointer"
+                className="text-xs text-[#C8A267] hover:text-[#EAD2A8] flex items-center gap-1 cursor-pointer transition"
               >
                 Gestionar <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -298,8 +360,8 @@ export function DashboardView({
 
           <div className="space-y-3">
             {alerts.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#8E8475] border border-dashed border-[#C9A46A]/20 rounded-xl">
-                Sin alertas pendientes. Todos los pedidos están al día.
+              <div className="p-8 text-center text-xs text-[#8E8375] border border-dashed border-[#C8A267]/22 rounded-lg">
+                Sin alertas pendientes. Todos los tickets operan dentro de promesa.
               </div>
             ) : (
               alerts.slice(0, 5).map((a) => {
@@ -311,14 +373,14 @@ export function DashboardView({
                     ? 'border-l-amber-400'
                     : a.severity === 'info'
                     ? 'border-l-emerald-400'
-                    : 'border-l-[#C9A46A]';
+                    : 'border-l-[#C8A267]';
                 return (
                   <div
                     key={a.id}
                     onClick={() => ord && onSelectOrder(ord.id)}
-                    className={`p-3.5 rounded-xl bg-[#15120F] border border-[#C9A46A]/14 border-l-2 ${borderAccent} hover:border-[#C9A46A]/45 transition cursor-pointer space-y-1`}
+                    className={`p-3.5 rounded-lg bg-[#14110E] border border-[#C8A267]/14 border-l-2 ${borderAccent} hover:border-[#C8A267]/45 transition cursor-pointer space-y-1`}
                   >
-                    <div className="text-xs font-semibold text-[#F4EFE6] flex items-center gap-1.5">
+                    <div className="text-xs font-semibold text-[#F5EFE4] flex items-center gap-1.5">
                       <AlertTriangle
                         className={`w-3.5 h-3.5 shrink-0 ${
                           a.severity === 'critica'
@@ -330,7 +392,7 @@ export function DashboardView({
                       />
                       {a.title}
                     </div>
-                    <p className="text-xs text-[#9D9384] leading-relaxed">{a.message}</p>
+                    <p className="text-xs text-[#9B9080] leading-relaxed">{a.message}</p>
                   </div>
                 );
               })

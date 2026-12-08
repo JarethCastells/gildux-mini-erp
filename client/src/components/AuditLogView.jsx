@@ -3,7 +3,7 @@ import { ShieldCheck, Radio, MapPin, Download, Database } from 'lucide-react';
 import { formatRelativeTime, getAuthToken } from '../lib/api.js';
 
 const ROLE_LABELS = {
-  administrador: { label: 'Administrador', badge: 'bg-[#A8844F]/25 text-[#F0D5A8] border-[#A8844F]/50' },
+  administrador: { label: 'Administrador', badge: 'bg-[#C8A267]/25 text-[#EAD2A8] border-[#C8A267]/50' },
   taller: { label: 'Maestro Taller', badge: 'bg-sky-950/80 text-sky-300 border-sky-700/60' },
   recepcion: { label: 'Recepción', badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' }
 };
@@ -23,10 +23,10 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Bitácora de Auditoría en Tiempo Real
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#9B9080] mt-1">
             Trazabilidad completa de pedidos, entregas parciales, cobros y movimientos de taller por rol y sucursal.
           </p>
         </div>
@@ -35,7 +35,7 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
           <select
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
           >
             <option value="todos">Todos los roles</option>
             <option value="administrador">Administrador</option>
@@ -45,7 +45,7 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
           <select
             value={branchFilter}
             onChange={(e) => setBranchFilter(e.target.value)}
-            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
           >
             <option value="todas">Todas las sucursales</option>
             {branches.map((b) => (
@@ -56,7 +56,7 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
             <>
               <a
                 href={`/api/system/backup/json?token=${encodeURIComponent(getAuthToken())}`}
-                className="px-3 py-2 rounded-xl border border-[#A8844F]/45 text-xs text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
+                className="px-3 py-2 rounded-xl border border-[#C8A267]/45 text-xs text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" /> Respaldo JSON
               </a>
@@ -71,9 +71,9 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
         </div>
       </div>
 
-      <div className="gildux-card rounded-2xl p-5 space-y-3">
-        <div className="flex items-center justify-between text-xs text-zinc-400 pb-2 border-b border-zinc-800">
-          <span className="flex items-center gap-1.5 text-[#C6A36C] font-medium uppercase tracking-wider">
+      <div className="gildux-card rounded-lg p-5 space-y-3">
+        <div className="flex items-center justify-between text-xs text-[#9B9080] pb-2 border-b border-[#C8A267]/18">
+          <span className="flex items-center gap-1.5 text-[#C8A267] font-medium uppercase tracking-wider">
             <ShieldCheck className="w-4 h-4" /> Eventos Registrados ({filtered.length})
           </span>
           <span className="flex items-center gap-1.5 text-emerald-400">
@@ -87,7 +87,7 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
             return (
               <div
                 key={entry.id}
-                className="p-3.5 rounded-xl bg-[#151515] border border-zinc-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                className="p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18/90 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
               >
                 <div className="space-y-1">
                   <div className="flex items-center gap-2 flex-wrap text-xs">
@@ -95,18 +95,18 @@ export function AuditLogView({ logs, branches, permissions = {} }) {
                       {roleMeta.label}
                     </span>
                     <span className="font-medium text-white">{entry.actor_name}</span>
-                    <span className="text-zinc-500 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#A8844F]" /> {entry.branch_name}
+                    <span className="text-[#8E8375] flex items-center gap-1">
+                      <MapPin className="w-3 h-3 text-[#C8A267]" /> {entry.branch_name}
                     </span>
                     {entry.entity_ref && (
-                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-800 text-[#E3C492]">
+                      <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#1D1813] text-[#EAD2A8]">
                         {entry.entity_ref}
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-zinc-300 leading-relaxed">{entry.summary}</p>
+                  <p className="text-xs text-[#DFD3C3] leading-relaxed">{entry.summary}</p>
                 </div>
-                <div className="text-[11px] text-zinc-500 whitespace-nowrap shrink-0">
+                <div className="text-[11px] text-[#8E8375] whitespace-nowrap shrink-0">
                   {formatRelativeTime(entry.created_at)}
                 </div>
               </div>

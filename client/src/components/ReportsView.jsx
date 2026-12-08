@@ -77,7 +77,7 @@ export function ReportsView({ onNotifyToast }) {
   }
 
   if (loading || !report) {
-    return <div className="text-sm text-zinc-400 py-12 text-center">Calculando métricas ejecutivas...</div>;
+    return <div className="text-sm text-[#9B9080] py-12 text-center">Calculando métricas ejecutivas...</div>;
   }
 
   const { totals, byBranch, byCategory, byPaymentMethod, lowStockProducts } = report;
@@ -88,10 +88,10 @@ export function ReportsView({ onNotifyToast }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Reportes Ejecutivos — GILDUX Querétaro
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#9B9080] mt-1">
             Rendimiento financiero, carga del Taller Central Juriquilla, categorías y ventas Ledernov.
           </p>
         </div>
@@ -99,13 +99,13 @@ export function ReportsView({ onNotifyToast }) {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={loadReport}
-            className="px-3 py-2 rounded-xl border border-zinc-700 text-xs text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-[#C8A267]/24 text-xs text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Actualizar
           </button>
           <button
             onClick={copyExecutiveDigest}
-            className="px-3 py-2 rounded-xl border border-[#A8844F]/45 text-xs text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-[#C8A267]/45 text-xs text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1.5 cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" /> Copiar Resumen
           </button>
@@ -128,46 +128,46 @@ export function ReportsView({ onNotifyToast }) {
 
       {/* Executive KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="gildux-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="gildux-card rounded-lg p-5">
+          <div className="flex items-center justify-between text-xs text-[#9B9080]">
             <span>Ingresos Totales Cobrados</span>
-            <TrendingUp className="w-4 h-4 text-[#A8844F]" />
+            <TrendingUp className="w-4 h-4 text-[#C8A267]" />
           </div>
-          <div className="text-3xl font-semibold text-[#E3C492] mt-2">{formatCurrency(totals.grandRevenue)}</div>
-          <div className="text-xs text-zinc-400 mt-1">
+          <div className="text-3xl font-semibold text-[#EAD2A8] mt-2">{formatCurrency(totals.grandRevenue)}</div>
+          <div className="text-xs text-[#9B9080] mt-1">
             Servicios: {formatCurrency(totals.serviceCollected)} · Ledernov: {formatCurrency(totals.retailRevenue)}
           </div>
         </div>
 
-        <div className="gildux-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="gildux-card rounded-lg p-5">
+          <div className="flex items-center justify-between text-xs text-[#9B9080]">
             <span>Por Cobrar en Tickets</span>
             <BarChart3 className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-3xl font-semibold text-white mt-2">{formatCurrency(totals.servicePending)}</div>
-          <div className="text-xs text-zinc-400 mt-1">
+          <div className="text-xs text-[#9B9080] mt-1">
             Facturado total servicios: {formatCurrency(totals.serviceBilled)}
           </div>
         </div>
 
-        <div className="gildux-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="gildux-card rounded-lg p-5">
+          <div className="flex items-center justify-between text-xs text-[#9B9080]">
             <span>Cumplimiento de Entregas</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-semibold text-emerald-400 mt-2">{totals.onTimeRate}%</div>
-          <div className="text-xs text-zinc-400 mt-1">
+          <div className="text-xs text-[#9B9080] mt-1">
             {totals.deliveredItems}/{totals.totalItems} prendas entregadas · {totals.overdueOrders} vencido(s)
           </div>
         </div>
 
-        <div className="gildux-card rounded-2xl p-5">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+        <div className="gildux-card rounded-lg p-5">
+          <div className="flex items-center justify-between text-xs text-[#9B9080]">
             <span>Carga Taller Juriquilla</span>
-            <Wrench className="w-4 h-4 text-[#A8844F]" />
+            <Wrench className="w-4 h-4 text-[#C8A267]" />
           </div>
           <div className="text-3xl font-semibold text-white mt-2">{totals.inWorkshopItems}</div>
-          <div className="text-xs text-zinc-400 mt-1">
+          <div className="text-xs text-[#9B9080] mt-1">
             {totals.partialOrders} ticket(s) en entrega parcial activa
           </div>
         </div>
@@ -175,8 +175,8 @@ export function ReportsView({ onNotifyToast }) {
 
       {/* Branch Performance + Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 gildux-card rounded-2xl p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+        <div className="lg:col-span-7 gildux-card rounded-lg p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
             Desempeño por Sucursal (Querétaro)
           </div>
           <div className="space-y-4">
@@ -188,17 +188,17 @@ export function ReportsView({ onNotifyToast }) {
                     <span className="font-medium text-white flex items-center gap-1.5">
                       {b.name}
                       {b.has_workshop && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#A8844F]/25 text-[#E3C492]">
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#C8A267]/25 text-[#EAD2A8]">
                           Taller Central
                         </span>
                       )}
                     </span>
-                    <span className="font-semibold text-[#E3C492]">{formatCurrency(b.totalCollected)}</span>
+                    <span className="font-semibold text-[#EAD2A8]">{formatCurrency(b.totalCollected)}</span>
                   </div>
-                  <div className="h-2.5 rounded-full bg-zinc-800 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-[#1D1813] overflow-hidden">
                     <div className="h-full gildux-gradient rounded-full" style={{ width: `${Math.max(6, pct)}%` }} />
                   </div>
-                  <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                  <div className="flex items-center justify-between text-[11px] text-[#9B9080]">
                     <span>{b.ordersReceived} pedidos recibidos · {b.activeItems} piezas físicas actuales</span>
                     <span>Servicios {formatCurrency(b.serviceCollected)} · Tienda {formatCurrency(b.retailRevenue)}</span>
                   </div>
@@ -208,8 +208,8 @@ export function ReportsView({ onNotifyToast }) {
           </div>
         </div>
 
-        <div className="lg:col-span-5 gildux-card rounded-2xl p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+        <div className="lg:col-span-5 gildux-card rounded-lg p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
             Piezas por Categoría de Restauración
           </div>
           <div className="space-y-3">
@@ -219,13 +219,13 @@ export function ReportsView({ onNotifyToast }) {
               return (
                 <div key={c.category} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-zinc-200">{label}</span>
-                    <span className="text-zinc-400">
+                    <span className="text-[#F5EFE4]">{label}</span>
+                    <span className="text-[#9B9080]">
                       <strong className="text-white">{c.count}</strong> pzas · {formatCurrency(c.revenue)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-zinc-800 overflow-hidden">
-                    <div className="h-full bg-[#A8844F] rounded-full" style={{ width: `${Math.max(8, pct)}%` }} />
+                  <div className="h-2 rounded-full bg-[#1D1813] overflow-hidden">
+                    <div className="h-full bg-[#C8A267] rounded-full" style={{ width: `${Math.max(8, pct)}%` }} />
                   </div>
                 </div>
               );
@@ -236,22 +236,22 @@ export function ReportsView({ onNotifyToast }) {
 
       {/* Payment methods + Low stock Ledernov alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="gildux-card rounded-2xl p-5 space-y-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+        <div className="gildux-card rounded-lg p-5 space-y-3">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
             Cobros por Método de Pago
           </div>
           <div className="grid grid-cols-3 gap-3">
             {Object.entries(byPaymentMethod).map(([method, amount]) => (
-              <div key={method} className="p-3.5 rounded-xl bg-[#151515] border border-zinc-800">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500">{method}</div>
+              <div key={method} className="p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8375]">{method}</div>
                 <div className="text-lg font-semibold text-white mt-1">{formatCurrency(amount)}</div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="gildux-card rounded-2xl p-5 space-y-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+        <div className="gildux-card rounded-lg p-5 space-y-3">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
             <AlertTriangle className="w-4 h-4 text-amber-400" /> Stock Bajo en Productos Ledernov ({lowStockProducts.length})
           </div>
           {lowStockProducts.length === 0 ? (
@@ -260,7 +260,7 @@ export function ReportsView({ onNotifyToast }) {
             <div className="space-y-2">
               {lowStockProducts.map((p) => (
                 <div key={p.id} className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-amber-950/30 border border-amber-700/40">
-                  <span className="text-white font-medium">{p.name} <span className="text-zinc-400">({p.sku})</span></span>
+                  <span className="text-white font-medium">{p.name} <span className="text-[#9B9080]">({p.sku})</span></span>
                   <span className="text-amber-300 font-semibold">Quedan {p.stock} uds (mín. {p.min_stock})</span>
                 </div>
               ))}

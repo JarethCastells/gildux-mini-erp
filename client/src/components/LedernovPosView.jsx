@@ -67,11 +67,11 @@ export function LedernovPosView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Catálogo & Punto de Venta — Línea Ledernov
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Productos de cuidado artesanal de <strong className="text-[#E3C492]">gildux.mx/tienda</strong> con control de inventario en tiempo real.
+          <p className="text-sm text-[#9B9080] mt-1">
+            Productos de cuidado artesanal de <strong className="text-[#EAD2A8]">gildux.mx/tienda</strong> con control de inventario en tiempo real.
           </p>
         </div>
 
@@ -82,8 +82,8 @@ export function LedernovPosView({
               onClick={() => setCatFilter(cat)}
               className={`text-xs px-3 py-1.5 rounded-full border transition cursor-pointer ${
                 catFilter === cat
-                  ? 'gildux-gradient border-[#A8844F] text-white font-medium'
-                  : 'bg-[#141414] border-zinc-800 text-zinc-400 hover:text-white'
+                  ? 'gildux-gradient border-[#C8A267] text-white font-medium'
+                  : 'bg-[#120F0D] border-[#C8A267]/18 text-[#9B9080] hover:text-white'
               }`}
             >
               {cat === 'todas' ? 'Todos' : cat}
@@ -94,10 +94,10 @@ export function LedernovPosView({
 
       {/* Sale drawer if a product is selected */}
       {selectedProd && (
-        <form onSubmit={handleSell} className="gildux-card rounded-2xl p-5 border-[#A8844F]/60 space-y-4">
+        <form onSubmit={handleSell} className="gildux-card rounded-lg p-5 border-[#C8A267]/60 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs uppercase tracking-widest text-[#C6A36C]">Venta en Mostrador · {activeBranch?.short_name}</div>
+              <div className="text-xs uppercase tracking-widest text-[#C8A267]">Venta en Mostrador · {activeBranch?.short_name}</div>
               <div className="text-base font-semibold text-white mt-0.5">
                 {selectedProd.name} — {formatCurrency(selectedProd.price)} c/u
               </div>
@@ -105,7 +105,7 @@ export function LedernovPosView({
             <button
               type="button"
               onClick={() => setSelectedProd(null)}
-              className="text-xs text-zinc-400 hover:text-white cursor-pointer"
+              className="text-xs text-[#9B9080] hover:text-white cursor-pointer"
             >
               Cancelar
             </button>
@@ -113,22 +113,22 @@ export function LedernovPosView({
 
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Cantidad (Stock: {selectedProd.stock})</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Cantidad (Stock: {selectedProd.stock})</label>
               <input
                 type="number"
                 min="1"
                 max={selectedProd.stock}
                 value={saleForm.quantity}
                 onChange={(e) => setSaleForm({ ...saleForm, quantity: Number(e.target.value) })}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Método de Pago</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Método de Pago</label>
               <select
                 value={saleForm.payment_method}
                 onChange={(e) => setSaleForm({ ...saleForm, payment_method: e.target.value })}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               >
                 <option value="tarjeta">Tarjeta</option>
                 <option value="efectivo">Efectivo</option>
@@ -136,11 +136,11 @@ export function LedernovPosView({
               </select>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Vincular a Pedido (Opcional)</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Vincular a Pedido (Opcional)</label>
               <select
                 value={saleForm.order_folio}
                 onChange={(e) => setSaleForm({ ...saleForm, order_folio: e.target.value })}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               >
                 <option value="">Venta directa mostrador</option>
                 {orders.map((o) => (
@@ -151,20 +151,20 @@ export function LedernovPosView({
               </select>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Cliente (Opcional)</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Cliente (Opcional)</label>
               <input
                 value={saleForm.customer_name}
                 onChange={(e) => setSaleForm({ ...saleForm, customer_name: e.target.value })}
                 placeholder="Venta en Mostrador"
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2 border-t border-zinc-800">
-            <div className="text-sm text-zinc-300">
+          <div className="flex items-center justify-between pt-2 border-t border-[#C8A267]/18">
+            <div className="text-sm text-[#DFD3C3]">
               Total a cobrar:{' '}
-              <span className="text-lg font-semibold text-[#E3C492]">
+              <span className="text-lg font-semibold text-[#EAD2A8]">
                 {formatCurrency(selectedProd.price * (Number(saleForm.quantity) || 1))}
               </span>
             </div>
@@ -188,22 +188,22 @@ export function LedernovPosView({
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[10px] font-mono tracking-wider text-zinc-500">{prod.sku} · {prod.category}</span>
+                    <span className="text-[10px] font-mono tracking-wider text-[#8E8375]">{prod.sku} · {prod.category}</span>
                     <h3 className="text-sm font-semibold text-white mt-0.5">{prod.name}</h3>
                   </div>
-                  <span className="text-base font-semibold text-[#E3C492] whitespace-nowrap">
+                  <span className="text-base font-semibold text-[#EAD2A8] whitespace-nowrap">
                     {formatCurrency(prod.price)}
                   </span>
                 </div>
-                <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed">{prod.description}</p>
+                <p className="text-xs text-[#9B9080] mt-1.5 leading-relaxed">{prod.description}</p>
               </div>
 
-              <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+              <div className="pt-3 border-t border-[#C8A267]/14 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
                   {canAdjustStock && (
                     <button
                       onClick={() => adjustStock(prod, -1)}
-                      className="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                      className="p-1 rounded bg-[#1D1813] hover:bg-zinc-700 text-[#DFD3C3] cursor-pointer"
                       title="Restar 1 al inventario"
                     >
                       <Minus className="w-3 h-3" />
@@ -213,7 +213,7 @@ export function LedernovPosView({
                     className={`text-xs px-2 py-0.5 rounded-full border font-medium flex items-center gap-1 ${
                       lowStock
                         ? 'bg-amber-950/70 border-amber-600/60 text-amber-300'
-                        : 'bg-zinc-900 border-zinc-700 text-zinc-200'
+                        : 'bg-[#110E0B] border-[#C8A267]/24 text-[#F5EFE4]'
                     }`}
                   >
                     {lowStock && <AlertTriangle className="w-3 h-3" />}
@@ -222,7 +222,7 @@ export function LedernovPosView({
                   {canAdjustStock && (
                     <button
                       onClick={() => adjustStock(prod, 1)}
-                      className="p-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-300 cursor-pointer"
+                      className="p-1 rounded bg-[#1D1813] hover:bg-zinc-700 text-[#DFD3C3] cursor-pointer"
                       title="Sumar 1 al inventario"
                     >
                       <Plus className="w-3 h-3" />
@@ -244,23 +244,23 @@ export function LedernovPosView({
       </div>
 
       {/* Recent Retail Sales */}
-      <div className="gildux-card rounded-2xl p-5 space-y-3">
-        <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+      <div className="gildux-card rounded-lg p-5 space-y-3">
+        <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
           <Receipt className="w-4 h-4" /> Ventas Recientes de Mostrador ({sales.length})
         </div>
         <div className="space-y-2">
           {sales.slice(0, 8).map((s) => (
-            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-xs px-3.5 py-2.5 rounded-xl bg-[#151515] border border-zinc-800">
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 text-xs px-3.5 py-2.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-white">{s.quantity}x {s.product_name}</span>
-                <span className="text-zinc-400">· {s.customer_name}</span>
-                {s.order_folio && <span className="text-[#C6A36C]">#{s.order_folio}</span>}
-                <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">{s.branch_name}</span>
+                <span className="text-[#9B9080]">· {s.customer_name}</span>
+                {s.order_folio && <span className="text-[#C8A267]">#{s.order_folio}</span>}
+                <span className="text-[11px] px-2 py-0.5 rounded bg-[#1D1813] text-[#DFD3C3]">{s.branch_name}</span>
               </div>
               <div className="flex items-center gap-3">
-                <span className="capitalize text-zinc-400">{s.payment_method}</span>
+                <span className="capitalize text-[#9B9080]">{s.payment_method}</span>
                 <span className="font-semibold text-emerald-400">{formatCurrency(s.total_amount)}</span>
-                <span className="text-zinc-500">{formatRelativeTime(s.created_at)}</span>
+                <span className="text-[#8E8375]">{formatRelativeTime(s.created_at)}</span>
               </div>
             </div>
           ))}

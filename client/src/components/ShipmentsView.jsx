@@ -12,9 +12,9 @@ import {
 import { api, formatRelativeTime } from '../lib/api.js';
 
 const SHIPMENT_STATUSES = [
-  { key: 'guia_registrada', label: 'Guía Registrada', badge: 'bg-zinc-800 text-zinc-200 border-zinc-600' },
+  { key: 'guia_registrada', label: 'Guía Registrada', badge: 'bg-[#1D1813] text-[#F5EFE4] border-zinc-600' },
   { key: 'en_camino_taller', label: 'En Camino a Taller Juriquilla', badge: 'bg-sky-950/80 text-sky-300 border-sky-700/60' },
-  { key: 'recibido_juriquilla', label: 'Recibido en Taller Juriquilla', badge: 'bg-[#A8844F]/25 text-[#E3C492] border-[#A8844F]/60' },
+  { key: 'recibido_juriquilla', label: 'Recibido en Taller Juriquilla', badge: 'bg-[#C8A267]/25 text-[#EAD2A8] border-[#C8A267]/60' },
   { key: 'enviado_retorno', label: 'Enviado de Retorno al Cliente', badge: 'bg-indigo-950/80 text-indigo-300 border-indigo-700/60' },
   { key: 'entregado_cliente', label: 'Entregado al Cliente', badge: 'bg-emerald-950/80 text-emerald-300 border-emerald-700/60' }
 ];
@@ -128,12 +128,12 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Envíos Nacionales por Paquetería
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#9B9080] mt-1">
             Servicio a toda la República Mexicana con recepción centralizada en{' '}
-            <strong className="text-[#E3C492]">Sucursal Juriquilla (Taller Central)</strong>.
+            <strong className="text-[#EAD2A8]">Sucursal Juriquilla (Taller Central)</strong>.
           </p>
         </div>
 
@@ -141,7 +141,7 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
           <select
             value={filterDir}
             onChange={(e) => setFilterDir(e.target.value)}
-            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
           >
             <option value="todos">Todos los envíos ({shipments.length})</option>
             <option value="entrante">Entrantes a Juriquilla</option>
@@ -159,28 +159,28 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
 
       {/* New Shipment Form */}
       {showForm && (
-        <form onSubmit={handleCreate} className="gildux-card rounded-2xl p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+        <form onSubmit={handleCreate} className="gildux-card rounded-lg p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
             Nueva Guía de Paquetería Nacional
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Tipo de Envío</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Tipo de Envío</label>
               <select
                 value={form.direction}
                 onChange={(e) => handleDirectionChange(e.target.value)}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               >
                 <option value="entrante">Entrante (Cliente → Taller Juriquilla)</option>
                 <option value="retorno">Retorno (Taller Juriquilla → Cliente)</option>
               </select>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Paquetería</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Paquetería</label>
               <select
                 value={form.carrier}
                 onChange={(e) => setForm({ ...form, carrier: e.target.value })}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               >
                 {CARRIERS.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -188,48 +188,48 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
               </select>
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Número de Guía *</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Número de Guía *</label>
               <input
                 required
                 value={form.tracking_number}
                 onChange={(e) => setForm({ ...form, tracking_number: e.target.value })}
                 placeholder="Ej. DHL-99887766MX"
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
 
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Cliente *</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Cliente *</label>
               <input
                 required
                 value={form.customer_name}
                 onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
                 placeholder="Nombre completo"
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">WhatsApp</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">WhatsApp</label>
               <input
                 value={form.customer_phone}
                 onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
                 placeholder="5255..."
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Instagram / Folio Vinculado</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Instagram / Folio Vinculado</label>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   value={form.customer_instagram}
                   onChange={(e) => setForm({ ...form, customer_instagram: e.target.value })}
                   placeholder="@usuario"
-                  className="bg-[#101010] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                  className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                 />
                 <select
                   value={form.order_folio}
                   onChange={(e) => setForm({ ...form, order_folio: e.target.value })}
-                  className="bg-[#101010] border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white"
+                  className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2 py-2 text-xs text-white"
                 >
                   <option value="">Sin folio</option>
                   {orders.map((o) => (
@@ -240,20 +240,20 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
             </div>
 
             <div>
-              <label className="text-[11px] text-zinc-400 block mb-1">Ciudad de Origen</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Ciudad de Origen</label>
               <input
                 value={form.origin_city}
                 onChange={(e) => setForm({ ...form, origin_city: e.target.value })}
                 placeholder="Ej. CDMX, Guadalajara, Monterrey"
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="text-[11px] text-zinc-400 block mb-1">Destino</label>
+              <label className="text-[11px] text-[#9B9080] block mb-1">Destino</label>
               <input
                 value={form.destination_city}
                 onChange={(e) => setForm({ ...form, destination_city: e.target.value })}
-                className="w-full bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
             </div>
           </div>
@@ -263,7 +263,7 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Notas del paquete (piezas incluidas, nota interior verificada, etc.)"
-              className="flex-1 bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="flex-1 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <button
               type="submit"
@@ -282,19 +282,19 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
           const next = getNextShipmentStatus(ship.status);
           const stepIdx = SHIPMENT_STATUSES.findIndex((s) => s.key === ship.status);
           return (
-            <div key={ship.id} className="gildux-card rounded-2xl p-5 space-y-3.5">
+            <div key={ship.id} className="gildux-card rounded-lg p-5 space-y-3.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs px-2 py-0.5 rounded bg-[#A8844F]/20 text-[#E3C492] font-semibold">
+                    <span className="text-xs px-2 py-0.5 rounded bg-[#C8A267]/20 text-[#EAD2A8] font-semibold">
                       {ship.carrier}
                     </span>
                     <span className="font-mono text-sm font-semibold text-white">{ship.tracking_number}</span>
                     {ship.order_folio && (
-                      <span className="text-xs text-[#C6A36C]">#{ship.order_folio}</span>
+                      <span className="text-xs text-[#C8A267]">#{ship.order_folio}</span>
                     )}
                   </div>
-                  <div className="text-xs text-zinc-400 mt-1">
+                  <div className="text-xs text-[#9B9080] mt-1">
                     {ship.customer_name} {ship.customer_instagram ? `· ${ship.customer_instagram}` : ''}{' '}
                     {ship.customer_phone ? `· ${ship.customer_phone}` : ''}
                   </div>
@@ -304,18 +304,18 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
                 </span>
               </div>
 
-              <div className="text-xs text-zinc-300 bg-[#151515] border border-zinc-800 rounded-xl p-3 space-y-1">
+              <div className="text-xs text-[#DFD3C3] bg-[#14110E] border border-[#C8A267]/18 rounded-xl p-3 space-y-1">
                 <div className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
-                  <span className="text-zinc-400">Origen:</span> {ship.origin_city || 'Por confirmar'}
+                  <MapPin className="w-3.5 h-3.5 text-[#C8A267] shrink-0" />
+                  <span className="text-[#9B9080]">Origen:</span> {ship.origin_city || 'Por confirmar'}
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
-                  <span className="text-zinc-400">Destino:</span> {ship.destination_city}
+                  <Truck className="w-3.5 h-3.5 text-[#C8A267] shrink-0" />
+                  <span className="text-[#9B9080]">Destino:</span> {ship.destination_city}
                 </div>
               </div>
 
-              {ship.notes && <p className="text-xs text-zinc-400 leading-relaxed">{ship.notes}</p>}
+              {ship.notes && <p className="text-xs text-[#9B9080] leading-relaxed">{ship.notes}</p>}
 
               {/* 5-step progress */}
               <div className="grid grid-cols-5 gap-1">
@@ -323,13 +323,13 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
                   <div
                     key={s.key}
                     title={s.label}
-                    className={`h-1.5 rounded-full ${idx <= stepIdx ? 'bg-[#A8844F]' : 'bg-zinc-800'}`}
+                    className={`h-1.5 rounded-full ${idx <= stepIdx ? 'bg-[#C8A267]' : 'bg-[#1D1813]'}`}
                   />
                 ))}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span className="text-[11px] text-zinc-500">
+                <span className="text-[11px] text-[#8E8375]">
                   Actualizado {formatRelativeTime(ship.updated_at)}
                 </span>
                 <div className="flex items-center gap-2 flex-wrap">

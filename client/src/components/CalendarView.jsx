@@ -93,10 +93,10 @@ export function CalendarView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Calendario de Entregas y Citas en Sucursal
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#9B9080] mt-1">
             Agenda visual de fechas promesa de entrega y citas de recepción en las 3 sucursales de Querétaro.
           </p>
         </div>
@@ -114,8 +114,8 @@ export function CalendarView({
       </div>
 
       {showNewAppt && (
-        <form onSubmit={handleCreateAppointment} className="gildux-card rounded-2xl p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+        <form onSubmit={handleCreateAppointment} className="gildux-card rounded-lg p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
             Nueva Cita de Recepción / Valoración
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -124,19 +124,19 @@ export function CalendarView({
               placeholder="Nombre del cliente *"
               value={form.customer_name}
               onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <input
               required
               placeholder="WhatsApp / Teléfono *"
               value={form.customer_phone}
               onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <select
               value={form.branch_id}
               onChange={(e) => setForm({ ...form, branch_id: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>{b.short_name}</option>
@@ -147,19 +147,19 @@ export function CalendarView({
               required
               value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <input
               type="time"
               value={form.time_slot}
               onChange={(e) => setForm({ ...form, time_slot: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <input
               placeholder="Servicio / Piezas"
               value={form.service_interest}
               onChange={(e) => setForm({ ...form, service_interest: e.target.value })}
-              className="bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
           </div>
           <div className="flex gap-3">
@@ -167,7 +167,7 @@ export function CalendarView({
               placeholder="Notas adicionales..."
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
-              className="flex-1 bg-[#101010] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+              className="flex-1 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
             />
             <button type="submit" className="gildux-gradient gildux-gradient-hover px-5 py-2 rounded-lg text-xs font-medium text-white cursor-pointer">
               Confirmar Cita
@@ -178,16 +178,16 @@ export function CalendarView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Monthly Calendar Grid */}
-        <div className="lg:col-span-8 gildux-card rounded-2xl p-5 space-y-4">
+        <div className="lg:col-span-8 gildux-card rounded-lg p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 font-serif-gildux text-lg text-[#E3C492]">
+            <div className="flex items-center gap-2 font-serif-gildux text-lg text-[#EAD2A8]">
               <CalIcon className="w-4 h-4" />
               {MONTHS_ES[viewMonth]} {viewYear}
             </div>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => shiftMonth(-1)}
-                className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#110E0B] hover:bg-[#1D1813] border border-[#C8A267]/24 text-[#F5EFE4] cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -197,20 +197,20 @@ export function CalendarView({
                   setViewMonth(today.getMonth());
                   setSelectedDate(todayIso);
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs text-zinc-200 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-[#110E0B] hover:bg-[#1D1813] border border-[#C8A267]/24 text-xs text-[#F5EFE4] cursor-pointer"
               >
                 Hoy
               </button>
               <button
                 onClick={() => shiftMonth(1)}
-                className="p-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer"
+                className="p-1.5 rounded-lg bg-[#110E0B] hover:bg-[#1D1813] border border-[#C8A267]/24 text-[#F5EFE4] cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] uppercase tracking-wider text-zinc-500">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-[11px] uppercase tracking-wider text-[#8E8375]">
             {WEEKDAYS.map((w) => (
               <div key={w} className="py-1">{w}</div>
             ))}
@@ -218,7 +218,7 @@ export function CalendarView({
 
           <div className="grid grid-cols-7 gap-1.5">
             {calendarDays.map((cell, idx) => {
-              if (!cell) return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-[#121212]/40" />;
+              if (!cell) return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-[#100D0B]/40" />;
               const cOrders = orders.filter((o) => o.due_date === cell.iso);
               const cAppts = appointments.filter((a) => a.date === cell.iso);
               const isSelected = cell.iso === selectedDate;
@@ -229,18 +229,18 @@ export function CalendarView({
                   onClick={() => setSelectedDate(cell.iso)}
                   className={`h-20 rounded-xl p-2 border text-left flex flex-col justify-between transition cursor-pointer ${
                     isSelected
-                      ? 'bg-[#A8844F]/20 border-[#A8844F]'
+                      ? 'bg-[#C8A267]/20 border-[#C8A267]'
                       : isToday
-                      ? 'bg-[#191713] border-[#A8844F]/45'
-                      : 'bg-[#151515] border-zinc-800/80 hover:border-zinc-700'
+                      ? 'bg-[#191713] border-[#C8A267]/45'
+                      : 'bg-[#14110E] border-[#C8A267]/14 hover:border-[#C8A267]/24'
                   }`}
                 >
-                  <span className={`text-xs font-semibold ${isToday ? 'text-[#E3C492]' : 'text-zinc-300'}`}>
+                  <span className={`text-xs font-semibold ${isToday ? 'text-[#EAD2A8]' : 'text-[#DFD3C3]'}`}>
                     {cell.day}
                   </span>
                   <div className="space-y-0.5 overflow-hidden">
                     {cOrders.length > 0 && (
-                      <div className="text-[10px] px-1.5 py-0.5 rounded bg-[#A8844F]/25 text-[#F0D5A8] truncate">
+                      <div className="text-[10px] px-1.5 py-0.5 rounded bg-[#C8A267]/25 text-[#EAD2A8] truncate">
                         {cOrders.length} entrega{cOrders.length > 1 ? 's' : ''}
                       </div>
                     )}
@@ -257,14 +257,14 @@ export function CalendarView({
         </div>
 
         {/* Selected Day Details */}
-        <div className="lg:col-span-4 gildux-card rounded-2xl p-5 space-y-5 h-fit">
-          <div className="border-b border-zinc-800 pb-3">
-            <div className="text-[11px] uppercase tracking-[0.2em] text-[#C6A36C]">Agenda del Día</div>
+        <div className="lg:col-span-4 gildux-card rounded-lg p-5 space-y-5 h-fit">
+          <div className="border-b border-[#C8A267]/18 pb-3">
+            <div className="text-[11px] uppercase tracking-[0.2em] text-[#C8A267]">Agenda del Día</div>
             <div className="font-serif-gildux text-xl text-white mt-0.5">{selectedDate}</div>
           </div>
 
           <div className="space-y-2.5">
-            <div className="text-xs font-medium text-zinc-400">Entregas Promesa ({dayOrders.length})</div>
+            <div className="text-xs font-medium text-[#9B9080]">Entregas Promesa ({dayOrders.length})</div>
             {dayOrders.length === 0 ? (
               <div className="text-xs text-zinc-600 py-2">Sin entregas programadas este día.</div>
             ) : (
@@ -274,14 +274,14 @@ export function CalendarView({
                   <div
                     key={o.id}
                     onClick={() => onSelectOrder(o)}
-                    className="p-3 rounded-xl bg-[#161616] border border-zinc-800 hover:border-[#A8844F] transition cursor-pointer space-y-1"
+                    className="p-3 rounded-xl bg-[#15120F] border border-[#C8A267]/18 hover:border-[#C8A267] transition cursor-pointer space-y-1"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#E3C492]">#{o.folio} · {o.customer_name}</span>
+                      <span className="text-xs font-semibold text-[#EAD2A8]">#{o.folio} · {o.customer_name}</span>
                       <span className={`text-[10px] px-2 py-0.5 rounded-full border ${meta.badge}`}>{meta.label}</span>
                     </div>
-                    <div className="text-[11px] text-zinc-400 flex items-center gap-2">
-                      <MapPin className="w-3 h-3 text-[#A8844F]" /> {o.pickup_branch_name} · {o.metrics.pending_items} pendiente(s)
+                    <div className="text-[11px] text-[#9B9080] flex items-center gap-2">
+                      <MapPin className="w-3 h-3 text-[#C8A267]" /> {o.pickup_branch_name} · {o.metrics.pending_items} pendiente(s)
                     </div>
                   </div>
                 );
@@ -289,22 +289,22 @@ export function CalendarView({
             )}
           </div>
 
-          <div className="space-y-2.5 pt-2 border-t border-zinc-800">
-            <div className="text-xs font-medium text-zinc-400">Citas en Sucursal ({dayAppointments.length})</div>
+          <div className="space-y-2.5 pt-2 border-t border-[#C8A267]/18">
+            <div className="text-xs font-medium text-[#9B9080]">Citas en Sucursal ({dayAppointments.length})</div>
             {dayAppointments.length === 0 ? (
               <div className="text-xs text-zinc-600 py-2">Sin citas agendadas este día.</div>
             ) : (
               dayAppointments.map((a) => (
-                <div key={a.id} className="p-3 rounded-xl bg-[#161616] border border-zinc-800 space-y-1.5">
+                <div key={a.id} className="p-3 rounded-xl bg-[#15120F] border border-[#C8A267]/18 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-white">{a.customer_name}</span>
-                    <span className="text-[#E3C492] flex items-center gap-1">
+                    <span className="text-[#EAD2A8] flex items-center gap-1">
                       <Clock className="w-3 h-3" /> {a.time_slot}
                     </span>
                   </div>
-                  <div className="text-[11px] text-zinc-400">{a.service_interest}</div>
+                  <div className="text-[11px] text-[#9B9080]">{a.service_interest}</div>
                   <div className="flex items-center justify-between text-[11px] pt-1">
-                    <span className="text-zinc-500">{a.branch_name}</span>
+                    <span className="text-[#8E8375]">{a.branch_name}</span>
                     {a.status !== 'atendida' ? (
                       <button
                         onClick={() => markAppointmentStatus(a, 'atendida')}

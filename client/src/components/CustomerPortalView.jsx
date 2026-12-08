@@ -175,102 +175,118 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
   }
 
   return (
-    <div className="min-h-screen bg-[#1E1E1E] text-white">
-      {/* Luxury public header */}
-      <header className="border-b border-[#A8844F]/25 bg-[#121212]/95 sticky top-0 z-30 backdrop-blur">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-18 flex items-center justify-between gap-2">
-          <GilduxLogo compact />
+    <div className="min-h-screen bg-[#080706] text-[#F5EFE4] atelier-pattern">
+      {/* Luxury Maison Concierge Header */}
+      <header className="border-b border-[#C8A267]/20 bg-[#0D0B09]/92 sticky top-0 z-30 backdrop-blur-md">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <GilduxLogo compact showMaison />
           <div className="flex items-center gap-1.5 flex-wrap justify-end">
-            <button
-              onClick={() => setTab('track')}
-              className={`text-xs px-3 py-2 rounded-full transition cursor-pointer ${
-                tab === 'track' ? 'gildux-gradient text-white font-medium' : 'text-zinc-300 hover:text-white'
-              }`}
-            >
-              Rastrear Pedido
-            </button>
-            <button
-              onClick={() => setTab('quote')}
-              className={`text-xs px-3 py-2 rounded-full transition flex items-center gap-1 cursor-pointer ${
-                tab === 'quote' ? 'gildux-gradient text-white font-medium' : 'text-zinc-300 hover:text-white'
-              }`}
-            >
-              <Calculator className="w-3.5 h-3.5" /> Cotizador
-            </button>
-            <button
-              onClick={() => setTab('request')}
-              className={`text-xs px-3 py-2 rounded-full transition cursor-pointer ${
-                tab === 'request' ? 'gildux-gradient text-white font-medium' : 'text-zinc-300 hover:text-white'
-              }`}
-            >
-              Agendar Servicio
-            </button>
+            <div className="inline-flex items-center p-1 rounded-lg bg-[#14110E] border border-[#C8A267]/20">
+              <button
+                onClick={() => setTab('track')}
+                className={`text-xs px-3 py-1.5 rounded-md transition cursor-pointer ${
+                  tab === 'track' ? 'gildux-gradient' : 'text-[#9B9080] hover:text-[#F5EFE4]'
+                }`}
+              >
+                Rastrear Pieza
+              </button>
+              <button
+                onClick={() => setTab('quote')}
+                className={`text-xs px-3 py-1.5 rounded-md transition flex items-center gap-1 cursor-pointer ${
+                  tab === 'quote' ? 'gildux-gradient' : 'text-[#9B9080] hover:text-[#F5EFE4]'
+                }`}
+              >
+                <Calculator className="w-3.5 h-3.5" /> Cotizador
+              </button>
+              <button
+                onClick={() => setTab('request')}
+                className={`text-xs px-3 py-1.5 rounded-md transition cursor-pointer ${
+                  tab === 'request' ? 'gildux-gradient' : 'text-[#9B9080] hover:text-[#F5EFE4]'
+                }`}
+              >
+                Agendar Servicio
+              </button>
+            </div>
             <button
               onClick={onBackToErp}
-              className="ml-1 text-xs px-3 py-2 rounded-full border border-zinc-700 text-zinc-300 hover:text-white hover:border-[#A8844F] flex items-center gap-1.5 cursor-pointer"
+              className="atelier-btn-ghost text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> ERP
+              <ArrowLeft className="w-3.5 h-3.5 text-[#C8A267]" /> ERP
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-8">
-        <div className="text-center space-y-2">
-          <div className="text-xs uppercase tracking-[0.28em] text-[#C6A36C]">
-            Cuidado Artesanal en tus Piezas de Lujo
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-9 animate-atelier-in">
+        <div className="text-center space-y-3">
+          <div className="inline-flex items-center gap-3 text-[10px] uppercase tracking-[0.3em] text-[#C8A267]">
+            <span className="w-8 h-px bg-[#C8A267]/45" />
+            <span>Concierge Digital · Querétaro</span>
+            <span className="w-8 h-px bg-[#C8A267]/45" />
           </div>
-          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-white tracking-wider">
-            {tab === 'track'
-              ? 'Rastrea tu Restauración'
-              : tab === 'quote'
-              ? 'Cotizador de Restauración'
-              : 'Registra tu Pedido en Línea'}
+          <h1 className="font-serif-gildux text-4xl sm:text-5xl text-[#F7F2E8] font-medium leading-tight">
+            {tab === 'track' ? (
+              <>
+                Rastrea tu <span className="italic text-[#EAD2A8] font-normal">Restauración</span>
+              </>
+            ) : tab === 'quote' ? (
+              <>
+                Cotizador <span className="italic text-[#EAD2A8] font-normal">Atelier</span>
+              </>
+            ) : (
+              <>
+                Agenda tu <span className="italic text-[#EAD2A8] font-normal">Servicio</span>
+              </>
+            )}
           </h1>
-          <p className="text-sm text-zinc-400 max-w-xl mx-auto">
+          <p className="text-sm text-[#9B9080] max-w-xl mx-auto leading-relaxed">
             {tab === 'track'
-              ? 'Consulta en tiempo real en qué sucursal de Querétaro se encuentra cada prenda de tu ticket.'
+              ? 'Consulta en vivo en qué boutique de Querétaro o etapa del Taller Central Juriquilla se encuentra cada pieza.'
               : tab === 'quote'
-              ? 'Estima el costo y tiempo aproximado de tus piezas antes de dejarlas en cualquiera de nuestras 3 sucursales.'
-              : 'Registra tus piezas desde la web y déjalas en tu sucursal más cercana. Todo se sincroniza automáticamente con nuestro Taller Central.'}
+              ? 'Estima el costo artesanal y tiempo de taller de tus piezas antes de entregarlas en Juriquilla, Plaza El Puente o Antea.'
+              : 'Registra tus piezas en línea y entrégalas en tu boutique más cercana. Sincronización directa con Taller Central.'}
           </p>
         </div>
 
         {/* TAB 1: TRACK */}
         {tab === 'track' && (
           <div className="space-y-6">
-            <form onSubmit={handleTrack} className="gildux-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3">
+            <form onSubmit={handleTrack} className="atelier-panel atelier-corners rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#8E8375] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   value={folioInput}
                   onChange={(e) => setFolioInput(e.target.value)}
-                  placeholder="Ingresa tu número de ticket (ej. 0047, 0048, 0050)"
-                  className="w-full bg-[#101010] border border-zinc-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+                  placeholder="Ingresa tu folio de ticket (ej. 0047, 0048, 0050)"
+                  className="atelier-input w-full rounded-lg pl-10 pr-4 py-3 text-sm font-mono-gildux"
                 />
               </div>
               <button
                 type="submit"
                 disabled={loadingTrack}
-                className="gildux-gradient gildux-gradient-hover px-6 py-3 rounded-xl text-sm font-medium text-white cursor-pointer"
+                className="gildux-gradient gildux-gradient-hover px-6 py-3 rounded-lg text-sm cursor-pointer shrink-0"
               >
-                {loadingTrack ? 'Buscando...' : 'Consultar Estatus'}
+                {loadingTrack ? 'Consultando...' : 'Consultar Estatus'}
               </button>
             </form>
 
             {trackError && (
-              <div className="p-4 rounded-xl bg-rose-950/40 border border-rose-700/60 text-sm text-rose-200 text-center">
+              <div className="p-4 rounded-lg bg-rose-950/45 border border-rose-700/55 text-sm text-rose-200 text-center">
                 {trackError}
               </div>
             )}
 
             {tracked && (
-              <div className="gildux-card rounded-2xl p-6 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-zinc-800">
+              <div className="atelier-panel-elevated atelier-corners rounded-lg p-6 sm:p-7 space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#C8A267]/18">
                   <div>
-                    <div className="font-serif-gildux text-2xl text-[#E3C492]">Ticket #{tracked.folio}</div>
-                    <div className="text-sm text-zinc-300 mt-0.5">
-                      {tracked.customer_name} · Entrega estimada: <span className="text-white">{tracked.due_date}</span>
+                    <div className="atelier-eyebrow">Certificado de Seguimiento</div>
+                    <div className="font-serif-gildux text-3xl text-[#EAD2A8] mt-1">
+                      Folio <span className="font-mono-gildux text-2xl">#{tracked.folio}</span>
+                    </div>
+                    <div className="text-xs sm:text-sm text-[#9B9080] mt-1">
+                      {tracked.customer_name} · Promesa de entrega:{' '}
+                      <span className="font-mono-gildux text-[#F5EFE4]">{tracked.due_date}</span>
                     </div>
                   </div>
                   <span
@@ -282,46 +298,65 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                   </span>
                 </div>
 
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {tracked.items.map((item) => {
                     const st = getItemStatusMeta(item.status);
                     const stepIdx = ITEM_STATUSES.findIndex((s) => s.key === item.status);
                     return (
-                      <div key={item.id} className="p-4 rounded-xl bg-[#161616] border border-zinc-800 space-y-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div key={item.id} className="ticket-stub rounded-lg p-4 sm:p-5 space-y-3.5">
+                        <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <div className="text-sm font-medium text-white">
-                              {item.item_name} {item.brand ? `· ${item.brand}` : ''}
+                            <div className="text-base font-medium text-[#F5EFE4]">
+                              {item.item_name}{' '}
+                              {item.brand && <span className="text-[#C8A267] font-serif-gildux italic">· {item.brand}</span>}
                             </div>
-                            <div className="text-xs text-zinc-400">{item.service_type}</div>
+                            <div className="text-xs text-[#9B9080] mt-0.5">{item.service_type}</div>
                           </div>
-                          <span className={`text-xs px-2.5 py-1 rounded-full border ${st.color}`}>
+                          <span className={`text-[11px] px-2.5 py-1 rounded-full border ${st.color}`}>
                             {st.label}
                           </span>
                         </div>
-                        <div className="text-xs text-[#C6A36C] flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5" /> Ubicación actual: {item.current_branch_name}
+
+                        <div className="text-xs text-[#EAD2A8] flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-[#C8A267]" /> Ubicación actual: {item.current_branch_name}
                         </div>
-                        <div className="grid grid-cols-6 gap-1">
+
+                        {/* 6-Stage Atelier Progress Rail */}
+                        <div className="grid grid-cols-6 gap-1.5 pt-1">
                           {ITEM_STATUSES.map((s, idx) => (
-                            <div
-                              key={s.key}
-                              className={`h-1.5 rounded-full ${
-                                idx <= stepIdx ? 'bg-[#A8844F]' : 'bg-zinc-800'
-                              }`}
-                            />
+                            <div key={s.key} className="space-y-1.5">
+                              <div
+                                className={`h-1.5 rounded-xs transition-all ${
+                                  idx <= stepIdx
+                                    ? 'bg-gradient-to-r from-[#C8A267] to-[#EAD2A8]'
+                                    : 'bg-[#241F1A]'
+                                }`}
+                              />
+                              <div
+                                className={`hidden sm:block text-[9px] uppercase tracking-[0.12em] truncate ${
+                                  idx === stepIdx
+                                    ? 'text-[#EAD2A8] font-semibold'
+                                    : idx < stepIdx
+                                    ? 'text-[#9B9080]'
+                                    : 'text-[#5C544A]'
+                                }`}
+                              >
+                                {s.short}
+                              </div>
+                            </div>
                           ))}
                         </div>
+
                         {(item.photos || []).length > 0 && (
-                          <div className="pt-2 border-t border-zinc-800/80 flex items-center gap-3 flex-wrap">
+                          <div className="pt-3 border-t border-[#C8A267]/15 flex items-center gap-3 flex-wrap">
                             {item.photos.map((ph) => (
                               <div key={ph.id} className="space-y-1">
                                 <img
                                   src={ph.data_url}
                                   alt={ph.stage}
-                                  className="w-20 h-20 object-cover rounded-lg border border-[#A8844F]/40"
+                                  className="w-22 h-22 object-cover rounded-md border border-[#C8A267]/40"
                                 />
-                                <div className="text-[10px] uppercase tracking-wider text-center text-[#C6A36C]">
+                                <div className="text-[9.5px] uppercase tracking-[0.18em] text-center text-[#C8A267]">
                                   {ph.stage === 'despues' ? 'Después' : 'Antes'}
                                 </div>
                               </div>
@@ -340,14 +375,14 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
         {/* TAB 2: INTERACTIVE QUOTE CALCULATOR */}
         {tab === 'quote' && (
           <div className="space-y-5">
-            <div className="gildux-card rounded-2xl p-6 space-y-4">
+            <div className="atelier-panel atelier-corners rounded-lg p-6 space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Tipo de Pieza</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Tipo de Pieza</label>
                   <select
                     value={quoteCat}
                     onChange={(e) => handleSelectQuoteCategory(e.target.value)}
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white"
+                    className="atelier-input w-full rounded-lg px-3 py-2.5 text-sm"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.key} value={c.key}>{c.label}</option>
@@ -355,22 +390,22 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Marca (Opcional)</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Casa / Marca (Opcional)</label>
                   <input
                     value={quoteBrand}
                     onChange={(e) => setQuoteBrand(e.target.value)}
-                    placeholder="Ej. Louis Vuitton, Balenciaga, Ferragamo"
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white"
+                    placeholder="Ej. Louis Vuitton, Hermès, Ferragamo"
+                    className="atelier-input w-full rounded-lg px-3 py-2.5 text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Servicio Estimado</label>
+                <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Tratamiento Artesanal Estimado</label>
                 <select
                   value={quoteServiceId}
                   onChange={(e) => setQuoteServiceId(e.target.value)}
-                  className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3 py-2.5 text-sm text-white"
+                  className="atelier-input w-full rounded-lg px-3 py-2.5 text-sm"
                 >
                   {catServices.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -380,13 +415,13 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                 </select>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#C8A267]/14">
+                <label className="flex items-center gap-2 text-xs text-[#DFD3C3] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={quoteLuxuryCare}
                     onChange={(e) => setQuoteLuxuryCare(e.target.checked)}
-                    className="accent-[#A8844F] w-4 h-4"
+                    className="accent-[#C8A267] w-4 h-4"
                   />
                   Incluir tratamiento de piel exótica / alta gama (+20%)
                 </label>
@@ -394,7 +429,7 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                 <button
                   type="button"
                   onClick={addQuoteItem}
-                  className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                  className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" /> Agregar a mi Cotización
                 </button>
@@ -402,26 +437,26 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
             </div>
 
             {quoteItems.length > 0 && (
-              <div className="gildux-card rounded-2xl p-6 space-y-4 border-[#A8844F]/50">
-                <div className="flex items-center justify-between">
-                  <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+              <div className="atelier-panel-elevated atelier-corners rounded-lg p-6 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="atelier-eyebrow">
                     Resumen de Cotización ({quoteItems.length} pieza(s))
                   </div>
-                  <div className="text-xs text-zinc-400">Tiempo estimado en Taller: ~{maxDays} días hábiles</div>
+                  <div className="text-xs font-mono-gildux text-[#9B9080]">Tiempo estimado en Taller: ~{maxDays} días hábiles</div>
                 </div>
 
                 <div className="space-y-2">
                   {quoteItems.map((q) => (
-                    <div key={q.uid} className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#151515] border border-zinc-800 text-xs">
+                    <div key={q.uid} className="flex items-center justify-between gap-3 p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16 text-xs">
                       <div>
-                        <div className="font-semibold text-white">{q.item_name}</div>
-                        <div className="text-zinc-400">{q.service_type}</div>
+                        <div className="font-semibold text-[#F5EFE4]">{q.item_name}</div>
+                        <div className="text-[#9B9080] mt-0.5">{q.service_type}</div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-semibold text-[#E3C492]">{formatCurrency(q.price)}</span>
+                        <span className="font-mono-gildux font-semibold text-[#EAD2A8]">{formatCurrency(q.price)}</span>
                         <button
                           onClick={() => setQuoteItems((prev) => prev.filter((x) => x.uid !== q.uid))}
-                          className="text-zinc-500 hover:text-rose-400 cursor-pointer"
+                          className="text-[#8E8375] hover:text-rose-400 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -430,23 +465,27 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-zinc-800">
+                <div className="stitch-divider" />
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
                   <div>
-                    <div className="text-xs text-zinc-400">Total Estimado</div>
-                    <div className="text-2xl font-semibold text-[#E3C492]">{formatCurrency(quoteTotal)} MXN</div>
+                    <div className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080]">Total Estimado</div>
+                    <div className="font-serif-gildux text-3xl font-semibold text-[#EAD2A8] tabular-nums">
+                      {formatCurrency(quoteTotal)} <span className="text-sm font-mono-gildux text-[#9B9080]">MXN</span>
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <a
                       href={getQuoteWhatsAppLink()}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-xs font-medium text-emerald-200 flex items-center gap-1.5"
+                      className="px-4 py-2.5 rounded-lg bg-emerald-950/75 hover:bg-emerald-900 border border-emerald-700/55 text-xs font-medium text-emerald-200 flex items-center gap-1.5"
                     >
                       <MessageCircle className="w-4 h-4" /> Enviar por WhatsApp
                     </a>
                     <button
                       onClick={convertQuoteToOrder}
-                      className="gildux-gradient gildux-gradient-hover px-5 py-2.5 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+                      className="gildux-gradient gildux-gradient-hover px-5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
                     >
                       Convertir en Pedido Web <ArrowRight className="w-4 h-4" />
                     </button>
@@ -460,14 +499,15 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
         {/* TAB 3: REQUEST ORDER */}
         {tab === 'request' &&
           (createdOrder ? (
-            <div className="gildux-card rounded-2xl p-8 text-center space-y-4">
+            <div className="atelier-panel-elevated atelier-corners rounded-lg p-8 sm:p-10 text-center space-y-5">
               <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-              <h2 className="font-serif-gildux text-2xl text-[#E3C492]">
-                ¡Pedido #{createdOrder.folio} Registrado!
+              <div className="atelier-eyebrow justify-center">Confirmación de Atelier</div>
+              <h2 className="font-serif-gildux text-3xl text-[#EAD2A8]">
+                ¡Folio #{createdOrder.folio} Registrado!
               </h2>
-              <p className="text-sm text-zinc-300 max-w-md mx-auto">
-                Presenta tu folio <strong className="text-white">#{createdOrder.folio}</strong> al entregar tus piezas en{' '}
-                <strong className="text-[#E3C492]">{createdOrder.origin_branch_name}</strong>. Te notificaremos por WhatsApp y correo en cada avance.
+              <p className="text-sm text-[#DFD3C3] max-w-md mx-auto leading-relaxed">
+                Presenta tu folio <strong className="font-mono-gildux text-[#F5EFE4]">#{createdOrder.folio}</strong> al entregar tus piezas en{' '}
+                <strong className="text-[#EAD2A8]">{createdOrder.origin_branch_name}</strong>. Te notificaremos por WhatsApp y correo en cada avance.
               </p>
               <div className="flex justify-center gap-3 pt-2">
                 <button
@@ -476,55 +516,55 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                     setCreatedOrder(null);
                     setTab('track');
                   }}
-                  className="gildux-gradient px-5 py-2.5 rounded-xl text-sm font-medium text-white cursor-pointer"
+                  className="gildux-gradient gildux-gradient-hover px-5 py-2.5 rounded-lg text-sm cursor-pointer"
                 >
                   Rastrear mi Pedido
                 </button>
                 <button
                   onClick={() => setCreatedOrder(null)}
-                  className="px-5 py-2.5 rounded-xl text-sm border border-zinc-700 text-zinc-300 hover:text-white cursor-pointer"
+                  className="atelier-btn-ghost px-5 py-2.5 rounded-lg text-sm cursor-pointer"
                 >
                   Registrar otro
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleCreateWebOrder} className="gildux-card rounded-2xl p-6 space-y-5">
+            <form onSubmit={handleCreateWebOrder} className="atelier-panel atelier-corners rounded-lg p-6 sm:p-7 space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Tu Nombre Completo *</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Tu Nombre Completo *</label>
                   <input
                     required
                     value={form.customer_name}
                     onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                    className="atelier-input w-full rounded-lg px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">WhatsApp *</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">WhatsApp *</label>
                   <input
                     required
                     value={form.customer_phone}
                     onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
                     placeholder="442 123 4567"
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                    className="atelier-input w-full rounded-lg px-3.5 py-2.5 text-sm font-mono-gildux"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Correo Electrónico</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Correo Electrónico</label>
                   <input
                     type="email"
                     value={form.customer_email}
                     onChange={(e) => setForm({ ...form, customer_email: e.target.value })}
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                    className="atelier-input w-full rounded-lg px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Sucursal en Querétaro donde dejarás tus piezas</label>
+                  <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Boutique de Recepción (Querétaro)</label>
                   <select
                     value={form.origin_branch_id}
                     onChange={(e) => setForm({ ...form, origin_branch_id: e.target.value })}
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white"
+                    className="atelier-input w-full rounded-lg px-3.5 py-2.5 text-sm"
                   >
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>{b.name}</option>
@@ -533,25 +573,27 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                 </div>
               </div>
 
+              <div className="stitch-divider" />
+
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs uppercase tracking-[0.18em] text-[#C6A36C]">Piezas a Restaurar</span>
+                  <span className="atelier-eyebrow">Piezas a Restaurar</span>
                   <button
                     type="button"
                     onClick={() =>
                       setItems([...items, { category: 'bolso', item_name: '', brand: '', service_type: SERVICE_SUGGESTIONS[2], price: 800 }])
                     }
-                    className="text-xs text-[#E3C492] flex items-center gap-1 hover:underline cursor-pointer"
+                    className="text-xs text-[#EAD2A8] flex items-center gap-1 hover:underline cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Agregar otra pieza
                   </button>
                 </div>
                 {items.map((it, idx) => (
-                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3 rounded-xl bg-[#141414] border border-zinc-800">
+                  <div key={idx} className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
                     <select
                       value={it.category}
                       onChange={(e) => setItems(items.map((x, i) => (i === idx ? { ...x, category: e.target.value } : x)))}
-                      className="sm:col-span-3 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 atelier-input rounded-md px-2.5 py-2 text-xs"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.key} value={c.key}>{c.label}</option>
@@ -562,20 +604,20 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                       placeholder="Ej. Chamarra de piel negra"
                       value={it.item_name}
                       onChange={(e) => setItems(items.map((x, i) => (i === idx ? { ...x, item_name: e.target.value } : x)))}
-                      className="sm:col-span-5 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-5 atelier-input rounded-md px-2.5 py-2 text-xs"
                     />
                     <input
                       placeholder="Marca"
                       value={it.brand}
                       onChange={(e) => setItems(items.map((x, i) => (i === idx ? { ...x, brand: e.target.value } : x)))}
-                      className="sm:col-span-3 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 atelier-input rounded-md px-2.5 py-2 text-xs"
                     />
                     <div className="sm:col-span-1 flex items-center justify-end">
                       {items.length > 1 && (
                         <button
                           type="button"
                           onClick={() => setItems(items.filter((_, i) => i !== idx))}
-                          className="text-zinc-500 hover:text-rose-400 cursor-pointer"
+                          className="text-[#8E8375] hover:text-rose-400 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -588,9 +630,9 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
               <button
                 type="submit"
                 disabled={submitting}
-                className="gildux-gradient gildux-gradient-hover w-full py-3 rounded-xl text-sm font-medium text-white flex items-center justify-center gap-2 cursor-pointer"
+                className="gildux-gradient gildux-gradient-hover w-full py-3.5 rounded-lg text-sm flex items-center justify-center gap-2 cursor-pointer"
               >
-                <Sparkles className="w-4 h-4" /> {submitting ? 'Enviando...' : 'Generar Ticket de Servicio'}
+                <Sparkles className="w-4 h-4" /> {submitting ? 'Registrando solicitud...' : 'Generar Ticket de Servicio'}
               </button>
             </form>
           ))}

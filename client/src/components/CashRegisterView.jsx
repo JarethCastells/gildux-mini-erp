@@ -56,10 +56,10 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-2xl text-white tracking-wide">
+          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
             Corte de Caja Diario por Sucursal
           </h1>
-          <p className="text-sm text-zinc-400 mt-1">
+          <p className="text-sm text-[#9B9080] mt-1">
             Consolidado diario de cobros en servicios, tienda Ledernov y boutique PreLoved.
           </p>
         </div>
@@ -69,12 +69,12 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-white"
           />
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
           >
             <option value="todas">Todas las sucursales</option>
             {branches.map((b) => (
@@ -83,7 +83,7 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
           </select>
           <button
             onClick={loadSummary}
-            className="p-2 rounded-xl border border-zinc-700 text-zinc-300 hover:border-[#A8844F] cursor-pointer"
+            className="p-2 rounded-xl border border-[#C8A267]/24 text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -94,44 +94,44 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
         <>
           {/* Method KPIs */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="gildux-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="gildux-card rounded-lg p-5">
+              <div className="flex items-center justify-between text-xs text-[#9B9080]">
                 <span>Efectivo Esperado</span>
                 <Wallet className="w-4 h-4 text-emerald-400" />
               </div>
               <div className="text-2xl font-semibold text-white mt-2">{formatCurrency(summary.totals.efectivo)}</div>
             </div>
-            <div className="gildux-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="gildux-card rounded-lg p-5">
+              <div className="flex items-center justify-between text-xs text-[#9B9080]">
                 <span>Terminal / Tarjeta</span>
-                <CreditCard className="w-4 h-4 text-[#A8844F]" />
+                <CreditCard className="w-4 h-4 text-[#C8A267]" />
               </div>
               <div className="text-2xl font-semibold text-white mt-2">{formatCurrency(summary.totals.tarjeta)}</div>
             </div>
-            <div className="gildux-card rounded-2xl p-5">
-              <div className="flex items-center justify-between text-xs text-zinc-400">
+            <div className="gildux-card rounded-lg p-5">
+              <div className="flex items-center justify-between text-xs text-[#9B9080]">
                 <span>Transferencias SPEI</span>
                 <ArrowLeftRight className="w-4 h-4 text-sky-400" />
               </div>
               <div className="text-2xl font-semibold text-white mt-2">{formatCurrency(summary.totals.transferencia)}</div>
             </div>
-            <div className="gildux-card rounded-2xl p-5 border-[#A8844F]/50">
-              <div className="text-xs text-[#C6A36C]">Total del Día</div>
-              <div className="text-3xl font-semibold text-[#E3C492] mt-1.5">{formatCurrency(summary.grandTotal)}</div>
-              <div className="text-[11px] text-zinc-400 mt-1">{summary.movements.length} movimiento(s)</div>
+            <div className="gildux-card rounded-lg p-5 border-[#C8A267]/50">
+              <div className="text-xs text-[#C8A267]">Total del Día</div>
+              <div className="text-3xl font-semibold text-[#EAD2A8] mt-1.5">{formatCurrency(summary.grandTotal)}</div>
+              <div className="text-[11px] text-[#9B9080] mt-1">{summary.movements.length} movimiento(s)</div>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Close Turn Form */}
-            <form onSubmit={handleCloseTurn} className="lg:col-span-5 gildux-card rounded-2xl p-5 space-y-4 h-fit">
-              <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+            <form onSubmit={handleCloseTurn} className="lg:col-span-5 gildux-card rounded-lg p-5 space-y-4 h-fit">
+              <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
                 <Lock className="w-4 h-4" /> Registrar Cierre de Turno
               </div>
 
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Efectivo contado físicamente en caja ($)</label>
+                  <label className="text-xs text-[#9B9080] block mb-1">Efectivo contado físicamente en caja ($)</label>
                   <input
                     type="number"
                     min="0"
@@ -139,23 +139,23 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
                     required
                     value={countedCash}
                     onChange={(e) => setCountedCash(e.target.value)}
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3 py-2 text-sm text-white"
+                    className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-sm text-white"
                   />
                 </div>
-                <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#151515] border border-zinc-800">
-                  <span className="text-zinc-400">Diferencia en efectivo:</span>
+                <div className="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
+                  <span className="text-[#9B9080]">Diferencia en efectivo:</span>
                   <span className={`font-semibold ${diff === 0 ? 'text-emerald-400' : diff > 0 ? 'text-sky-300' : 'text-rose-400'}`}>
                     {diff === 0 ? 'Cuadrado ($0)' : `${diff > 0 ? '+' : ''}${formatCurrency(diff)}`}
                   </span>
                 </div>
                 <div>
-                  <label className="text-xs text-zinc-400 block mb-1">Observaciones de cierre</label>
+                  <label className="text-xs text-[#9B9080] block mb-1">Observaciones de cierre</label>
                   <textarea
                     rows={2}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Retiro de efectivo, fondo de caja siguiente turno, etc."
-                    className="w-full bg-[#101010] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"
+                    className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-white"
                   />
                 </div>
               </div>
@@ -171,20 +171,20 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
 
             {/* Movements + Past Closings */}
             <div className="lg:col-span-7 space-y-5">
-              <div className="gildux-card rounded-2xl p-5 space-y-3">
-                <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+              <div className="gildux-card rounded-lg p-5 space-y-3">
+                <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
                   Movimientos del {summary.date} ({summary.movements.length})
                 </div>
                 {summary.movements.length === 0 ? (
-                  <div className="text-xs text-zinc-500 py-4 text-center">Sin cobros registrados en esta fecha.</div>
+                  <div className="text-xs text-[#8E8375] py-4 text-center">Sin cobros registrados en esta fecha.</div>
                 ) : (
                   <div className="space-y-2 max-h-[240px] overflow-y-auto pr-1">
                     {summary.movements.map((m) => (
-                      <div key={m.id} className="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-[#151515] border border-zinc-800">
+                      <div key={m.id} className="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
                         <div>
-                          <span className="text-[#E3C492] font-medium">{m.type}</span> ·{' '}
-                          <span className="text-zinc-200">{m.description}</span>
-                          <div className="text-[11px] text-zinc-500">{m.branch_name} · {m.method}</div>
+                          <span className="text-[#EAD2A8] font-medium">{m.type}</span> ·{' '}
+                          <span className="text-[#F5EFE4]">{m.description}</span>
+                          <div className="text-[11px] text-[#8E8375]">{m.branch_name} · {m.method}</div>
                         </div>
                         <span className="font-semibold text-emerald-400 whitespace-nowrap">{formatCurrency(m.amount)}</span>
                       </div>
@@ -193,24 +193,24 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
                 )}
               </div>
 
-              <div className="gildux-card rounded-2xl p-5 space-y-3">
-                <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+              <div className="gildux-card rounded-lg p-5 space-y-3">
+                <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
                   Historial de Cortes Cerrados ({summary.closings.length})
                 </div>
                 {summary.closings.length === 0 ? (
-                  <div className="text-xs text-zinc-500 py-3">Aún no se han cerrado turnos.</div>
+                  <div className="text-xs text-[#8E8375] py-3">Aún no se han cerrado turnos.</div>
                 ) : (
                   <div className="space-y-2 max-h-[220px] overflow-y-auto pr-1">
                     {summary.closings.map((c) => (
-                      <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2.5 rounded-xl bg-[#151515] border border-zinc-800">
+                      <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
                         <div>
                           <span className="font-semibold text-white">{c.closing_date}</span> ·{' '}
-                          <span className="text-[#C6A36C]">{c.branch_name}</span>
-                          <div className="text-[11px] text-zinc-500">Cerrado por {c.closed_by} · {formatRelativeTime(c.created_at)}</div>
+                          <span className="text-[#C8A267]">{c.branch_name}</span>
+                          <div className="text-[11px] text-[#8E8375]">Cerrado por {c.closed_by} · {formatRelativeTime(c.created_at)}</div>
                         </div>
                         <div className="text-right">
-                          <div className="font-semibold text-[#E3C492]">{formatCurrency(c.grand_total)}</div>
-                          <div className="text-[11px] text-zinc-400">Dif. efectivo: {formatCurrency(c.difference)}</div>
+                          <div className="font-semibold text-[#EAD2A8]">{formatCurrency(c.grand_total)}</div>
+                          <div className="text-[11px] text-[#9B9080]">Dif. efectivo: {formatCurrency(c.difference)}</div>
                         </div>
                       </div>
                     ))}

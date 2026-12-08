@@ -282,10 +282,10 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
       <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
         <div className="gildux-card w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
           {/* Header */}
-          <div className="px-6 py-5 border-b border-[#A8844F]/25 flex items-start justify-between gap-4 bg-[#111111]">
+          <div className="px-6 py-5 border-b border-[#C8A267]/25 flex items-start justify-between gap-4 bg-[#100D0B]">
             <div>
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="font-serif-gildux text-2xl text-[#E3C492] tracking-wider">
+                <span className="font-serif-gildux text-2xl text-[#EAD2A8] tracking-wider">
                   Pedido #{order.folio}
                 </span>
                 <span className={`text-xs px-2.5 py-1 rounded-full border font-medium ${statusMeta.badge}`}>
@@ -297,7 +297,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                   </span>
                 )}
               </div>
-              <p className="text-sm text-zinc-400 mt-1">
+              <p className="text-sm text-[#9B9080] mt-1">
                 Cliente: <span className="text-white font-medium">{order.customer_name}</span> · {order.customer_phone}
                 {order.customer_email ? ` · ${order.customer_email}` : ''}
                 {order.customer_instagram ? ` · ${order.customer_instagram}` : ''}
@@ -306,13 +306,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setShowPrintTicket(true)}
-                className="text-xs px-3 py-2 rounded-lg border border-[#A8844F]/45 bg-[#A8844F]/15 hover:bg-[#A8844F]/25 text-[#E3C492] flex items-center gap-1.5 cursor-pointer"
+                className="text-xs px-3 py-2 rounded-lg border border-[#C8A267]/45 bg-[#C8A267]/15 hover:bg-[#C8A267]/25 text-[#EAD2A8] flex items-center gap-1.5 cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5" /> Ticket / QR
               </button>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition cursor-pointer"
+                className="p-2 rounded-lg text-[#9B9080] hover:text-white hover:bg-[#1D1813] transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -323,39 +323,39 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
           <div className="p-6 overflow-y-auto space-y-6">
             {/* Summary strip */}
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#A8844F]" /> Recepción / Entrega
+              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#C8A267]" /> Recepción / Entrega
                 </div>
                 <div className="text-sm font-medium mt-1 text-white">{order.origin_branch_name}</div>
-                <div className="text-xs text-zinc-400">Recoge en: {order.pickup_branch_name}</div>
+                <div className="text-xs text-[#9B9080]">Recoge en: {order.pickup_branch_name}</div>
               </div>
-              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#A8844F]" /> Fecha Promesa
+              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#C8A267]" /> Fecha Promesa
                 </div>
                 <div className="text-sm font-medium mt-1 text-white">{order.due_date}</div>
-                <div className="text-xs text-zinc-400 capitalize">Prioridad: {order.priority}</div>
+                <div className="text-xs text-[#9B9080] capitalize">Prioridad: {order.priority}</div>
               </div>
-              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5 text-[#A8844F]" /> Entregas Parciales
+              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
+                  <Package className="w-3.5 h-3.5 text-[#C8A267]" /> Entregas Parciales
                 </div>
                 <div className="text-sm font-medium mt-1 text-white">
                   {order.metrics.delivered_items} de {order.metrics.total_items} entregados
                 </div>
-                <div className="text-xs text-[#C6A36C]">
+                <div className="text-xs text-[#C8A267]">
                   {order.metrics.pending_items > 0
                     ? `${order.metrics.pending_items} pendiente(s) — Ticket abierto`
                     : 'Ticket cerrado al 100%'}
                 </div>
               </div>
-              <div className="bg-[#181818] border border-zinc-800 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
-                  <Wallet className="w-3.5 h-3.5 text-[#A8844F]" /> Saldo
+              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
+                  <Wallet className="w-3.5 h-3.5 text-[#C8A267]" /> Saldo
                 </div>
                 <div className="text-sm font-medium mt-1 text-white">{formatCurrency(order.total_amount)}</div>
-                <div className="text-xs text-zinc-400">
+                <div className="text-xs text-[#9B9080]">
                   Pagado: {formatCurrency(order.paid_amount)} · Resta:{' '}
                   <span className={balance > 0 ? 'text-amber-300 font-medium' : 'text-emerald-400 font-medium'}>
                     {formatCurrency(balance)}
@@ -365,21 +365,21 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             </div>
 
             {order.notes && (
-              <div className="text-xs text-zinc-300 bg-[#A8844F]/10 border border-[#A8844F]/25 rounded-xl px-4 py-3">
-                <span className="text-[#E3C492] font-medium">Notas del pedido:</span> {order.notes}
+              <div className="text-xs text-[#DFD3C3] bg-[#C8A267]/10 border border-[#C8A267]/25 rounded-xl px-4 py-3">
+                <span className="text-[#EAD2A8] font-medium">Notas del pedido:</span> {order.notes}
               </div>
             )}
 
             {/* Multi-item list with Before & After photos */}
             <div>
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+                <h3 className="text-sm uppercase tracking-[0.18em] text-[#C8A267] font-medium">
                   Artículos en este Ticket ({order.items.length})
                 </h3>
                 {order.status !== 'cerrado' && (
                   <button
                     onClick={() => setShowAddItem((v) => !v)}
-                    className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 transition cursor-pointer"
+                    className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" /> Agregar artículo
                   </button>
@@ -389,12 +389,12 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
               {showAddItem && (
                 <form
                   onSubmit={handleAddItem}
-                  className="mb-4 p-4 rounded-xl bg-[#161616] border border-[#A8844F]/35 grid grid-cols-1 sm:grid-cols-5 gap-3"
+                  className="mb-4 p-4 rounded-xl bg-[#15120F] border border-[#C8A267]/35 grid grid-cols-1 sm:grid-cols-5 gap-3"
                 >
                   <select
                     value={newItem.category}
                     onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
-                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c.key} value={c.key}>{c.label}</option>
@@ -405,13 +405,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                     placeholder="Artículo (ej. Camisa blanca)"
                     value={newItem.item_name}
                     onChange={(e) => setNewItem({ ...newItem, item_name: e.target.value })}
-                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-2"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-2"
                   />
                   <input
                     placeholder="Marca (ej. Gucci)"
                     value={newItem.brand}
                     onChange={(e) => setNewItem({ ...newItem, brand: e.target.value })}
-                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   />
                   <input
                     type="number"
@@ -419,13 +419,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                     placeholder="Precio $"
                     value={newItem.price}
                     onChange={(e) => setNewItem({ ...newItem, price: Number(e.target.value) })}
-                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   />
                   <input
                     placeholder="Servicio a realizar"
                     value={newItem.service_type}
                     onChange={(e) => setNewItem({ ...newItem, service_type: e.target.value })}
-                    className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-4"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white sm:col-span-4"
                   />
                   <button
                     type="submit"
@@ -449,8 +449,8 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                       key={item.id}
                       className={`rounded-xl p-4 border transition space-y-3 ${
                         isDelivered
-                          ? 'bg-[#131313] border-zinc-800/80 opacity-85'
-                          : 'bg-[#181818] border-zinc-800 hover:border-[#A8844F]/40'
+                          ? 'bg-[#120F0D] border-[#C8A267]/14 opacity-85'
+                          : 'bg-[#161310] border-[#C8A267]/18 hover:border-[#C8A267]/40'
                       }`}
                     >
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -458,7 +458,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-sm font-medium text-white">{item.item_name}</span>
                             {item.brand && (
-                              <span className="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
+                              <span className="text-[11px] px-2 py-0.5 rounded bg-[#1D1813] text-[#DFD3C3]">
                                 {item.brand}
                               </span>
                             )}
@@ -471,11 +471,11 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                               </span>
                             )}
                           </div>
-                          <p className="text-xs text-zinc-400 mt-1">
-                            {item.service_type} · <span className="text-zinc-300">{formatCurrency(item.price)}</span>
+                          <p className="text-xs text-[#9B9080] mt-1">
+                            {item.service_type} · <span className="text-[#DFD3C3]">{formatCurrency(item.price)}</span>
                           </p>
-                          <div className="flex items-center gap-3 mt-1.5 text-[11px] text-zinc-400">
-                            <span className="flex items-center gap-1 text-[#C6A36C]">
+                          <div className="flex items-center gap-3 mt-1.5 text-[11px] text-[#9B9080]">
+                            <span className="flex items-center gap-1 text-[#C8A267]">
                               <MapPin className="w-3 h-3" /> Ubicación actual: {item.current_branch_name}
                             </span>
                             {item.delivered_at && (
@@ -491,7 +491,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                             disabled={busyItemId === item.id}
                             value={item.status}
                             onChange={(e) => handleUpdateItemStatus(item, e.target.value)}
-                            className="bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 cursor-pointer"
+                            className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-1.5 text-xs text-[#F5EFE4] cursor-pointer"
                           >
                             {ITEM_STATUSES.map((s) => (
                               <option key={s.key} value={s.key}>{s.short}</option>
@@ -538,7 +538,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                               value={warrantyReason}
                               onChange={(e) => setWarrantyReason(e.target.value)}
                               placeholder="Motivo de garantía/revisión (sin costo adicional)..."
-                              className="flex-1 bg-[#101010] border border-zinc-700 rounded-lg px-3 py-1.5 text-xs text-white"
+                              className="flex-1 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-1.5 text-xs text-white"
                             />
                             <button
                               disabled={busyItemId === item.id}
@@ -560,8 +560,8 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                               idx <= stepIdx
                                 ? isDelivered
                                   ? 'bg-emerald-500/70'
-                                  : 'bg-[#A8844F]'
-                                : 'bg-zinc-800'
+                                  : 'bg-[#C8A267]'
+                                : 'bg-[#1D1813]'
                             }`}
                           />
                         ))}
@@ -572,9 +572,9 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                         const qc = item.qc_checks || {};
                         const passedCount = QC_STEPS.filter((q) => qc[q.key]).length;
                         return (
-                          <div className="pt-2 border-t border-zinc-800/70 flex flex-wrap items-center justify-between gap-2">
+                          <div className="pt-2 border-t border-[#C8A267]/12 flex flex-wrap items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-[11px] text-zinc-500 mr-1">Control Calidad (QC):</span>
+                              <span className="text-[11px] text-[#8E8375] mr-1">Control Calidad (QC):</span>
                               {QC_STEPS.map((q) => {
                                 const done = Boolean(qc[q.key]);
                                 return (
@@ -586,7 +586,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                                     className={`text-[11px] px-2 py-0.5 rounded-full border transition cursor-pointer ${
                                       done
                                         ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300'
-                                        : 'bg-[#121212] border-zinc-800 text-zinc-400 hover:border-[#A8844F]/50 hover:text-zinc-200'
+                                        : 'bg-[#100D0B] border-[#C8A267]/18 text-[#9B9080] hover:border-[#C8A267]/50 hover:text-[#F5EFE4]'
                                     }`}
                                   >
                                     {done ? '✓ ' : ''}{q.label}
@@ -596,7 +596,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                             </div>
                             <span
                               className={`text-[11px] font-medium ${
-                                passedCount === QC_STEPS.length ? 'text-emerald-400' : 'text-zinc-500'
+                                passedCount === QC_STEPS.length ? 'text-emerald-400' : 'text-[#8E8375]'
                               }`}
                             >
                               {passedCount === QC_STEPS.length ? '✓ QC Aprobado 4/4' : `${passedCount}/4`}
@@ -606,12 +606,12 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                       })()}
 
                       {/* Before & After Photos Bar */}
-                      <div className="pt-2 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2">
+                      <div className="pt-2 border-t border-[#C8A267]/14 flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] text-zinc-500 flex items-center gap-1">
-                            <Camera className="w-3.5 h-3.5 text-[#A8844F]" /> Evidencia Taller:
+                          <span className="text-[11px] text-[#8E8375] flex items-center gap-1">
+                            <Camera className="w-3.5 h-3.5 text-[#C8A267]" /> Evidencia Taller:
                           </span>
-                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#121212] hover:bg-zinc-800 border border-zinc-700 text-zinc-200 cursor-pointer">
+                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#100D0B] hover:bg-[#1D1813] border border-[#C8A267]/24 text-[#F5EFE4] cursor-pointer">
                             {uploadingKey === `${item.id}-antes` ? 'Subiendo...' : '+ Foto Antes'}
                             <input
                               type="file"
@@ -620,7 +620,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                               onChange={(e) => handlePhotoUpload(item.id, 'antes', e.target.files?.[0])}
                             />
                           </label>
-                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#A8844F]/15 hover:bg-[#A8844F]/25 border border-[#A8844F]/40 text-[#E3C492] cursor-pointer">
+                          <label className="text-[11px] px-2.5 py-1 rounded-lg bg-[#C8A267]/15 hover:bg-[#C8A267]/25 border border-[#C8A267]/40 text-[#EAD2A8] cursor-pointer">
                             {uploadingKey === `${item.id}-despues` ? 'Subiendo...' : '+ Foto Después'}
                             <input
                               type="file"
@@ -639,13 +639,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                                   src={ph.data_url}
                                   alt={ph.stage}
                                   onClick={() => setPreviewPhoto(ph)}
-                                  className="w-12 h-12 object-cover rounded-lg border border-zinc-700 hover:border-[#A8844F] cursor-pointer"
+                                  className="w-12 h-12 object-cover rounded-lg border border-[#C8A267]/24 hover:border-[#C8A267] cursor-pointer"
                                 />
                                 <span
                                   className={`absolute bottom-0.5 left-0.5 text-[9px] uppercase px-1 rounded font-semibold ${
                                     ph.stage === 'despues'
                                       ? 'bg-emerald-900/90 text-emerald-200'
-                                      : 'bg-black/80 text-zinc-200'
+                                      : 'bg-black/80 text-[#F5EFE4]'
                                   }`}
                                 >
                                   {ph.stage === 'despues' ? 'Desp' : 'Antes'}
@@ -669,13 +669,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             </div>
 
             {/* Payments & Balance Section */}
-            <div className="rounded-xl bg-[#131313] border border-zinc-800 p-4 space-y-3">
+            <div className="rounded-xl bg-[#120F0D] border border-[#C8A267]/18 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium flex items-center gap-2">
+                <div className="text-xs uppercase tracking-[0.16em] text-[#C8A267] font-medium flex items-center gap-2">
                   <CreditCard className="w-3.5 h-3.5" /> Pagos, Anticipos y Liquidación
                 </div>
                 {!canPay ? (
-                  <span className="text-[11px] text-zinc-500">Solo Recepción / Admin puede registrar pagos</span>
+                  <span className="text-[11px] text-[#8E8375]">Solo Recepción / Admin puede registrar pagos</span>
                 ) : balance > 0 ? (
                   <div className="flex items-center gap-2">
                     <button
@@ -687,7 +687,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                     </button>
                     <button
                       onClick={() => setShowPaymentForm((v) => !v)}
-                      className="text-xs px-3 py-1.5 rounded-lg border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 cursor-pointer"
+                      className="text-xs px-3 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 cursor-pointer"
                     >
                       + Registrar Abono
                     </button>
@@ -700,7 +700,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
               {showPaymentForm && balance > 0 && (
                 <form
                   onSubmit={handleRecordPayment}
-                  className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[#191919] border border-[#A8844F]/30"
+                  className="grid grid-cols-1 sm:grid-cols-4 gap-2.5 p-3 rounded-xl bg-[#191919] border border-[#C8A267]/30"
                 >
                   <input
                     required
@@ -710,12 +710,12 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                     placeholder={`Monto (máx ${balance})`}
                     value={paymentForm.amount}
                     onChange={(e) => setPaymentForm({ ...paymentForm, amount: e.target.value })}
-                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   />
                   <select
                     value={paymentForm.method}
                     onChange={(e) => setPaymentForm({ ...paymentForm, method: e.target.value })}
-                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   >
                     <option value="tarjeta">Tarjeta</option>
                     <option value="efectivo">Efectivo</option>
@@ -725,7 +725,7 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                     placeholder="Referencia / Nota"
                     value={paymentForm.reference}
                     onChange={(e) => setPaymentForm({ ...paymentForm, reference: e.target.value })}
-                    className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                    className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                   />
                   <button
                     type="submit"
@@ -742,15 +742,15 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                   {order.payments.map((p) => (
                     <div
                       key={p.id}
-                      className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-[#181818] border border-zinc-800/80"
+                      className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-[#161310] border border-[#C8A267]/14"
                     >
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-semibold text-emerald-400">{formatCurrency(p.amount)}</span>
-                        <span className="capitalize text-zinc-300">{p.method}</span>
-                        <span className="text-zinc-500">· {p.branch_name}</span>
-                        {p.note && <span className="text-zinc-400">({p.note})</span>}
+                        <span className="capitalize text-[#DFD3C3]">{p.method}</span>
+                        <span className="text-[#8E8375]">· {p.branch_name}</span>
+                        {p.note && <span className="text-[#9B9080]">({p.note})</span>}
                       </div>
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-[11px] text-[#8E8375]">
                         {new Date(p.created_at).toLocaleDateString('es-MX')}
                       </span>
                     </div>
@@ -760,9 +760,9 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             </div>
 
             {/* Quick customer notification bar */}
-            <div className="rounded-xl bg-[#131313] border border-[#A8844F]/25 p-4 space-y-3">
+            <div className="rounded-xl bg-[#120F0D] border border-[#C8A267]/25 p-4 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium flex items-center gap-2">
+                <div className="text-xs uppercase tracking-[0.16em] text-[#C8A267] font-medium flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5" /> Notificar al Cliente (WhatsApp / OpenWA y Correo)
                 </div>
                 {lastWaLink && (
@@ -794,14 +794,14 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                 <button
                   disabled={sendingNotif}
                   onClick={() => handleQuickNotify('email', 'pedido_listo')}
-                  className="text-xs px-3 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+                  className="text-xs px-3 py-2 rounded-lg bg-[#1D1813] hover:bg-zinc-700 border border-[#C8A267]/24 text-[#F5EFE4] flex items-center gap-1.5 cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5" /> Correo: "Pedido listo"
                 </button>
                 <button
                   disabled={sendingNotif}
                   onClick={() => handleQuickNotify('whatsapp', 'gracias_preferencia')}
-                  className="text-xs px-3 py-2 rounded-lg bg-[#A8844F]/20 hover:bg-[#A8844F]/30 border border-[#A8844F]/40 text-[#E3C492] flex items-center gap-1.5 cursor-pointer"
+                  className="text-xs px-3 py-2 rounded-lg bg-[#C8A267]/20 hover:bg-[#C8A267]/30 border border-[#C8A267]/40 text-[#EAD2A8] flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" /> "Gracias por tu preferencia"
                 </button>
@@ -809,33 +809,33 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             </div>
 
             {/* Ticket Timeline */}
-            <div className="rounded-xl bg-[#131313] border border-zinc-800 p-4 space-y-3">
+            <div className="rounded-xl bg-[#120F0D] border border-[#C8A267]/18 p-4 space-y-3">
               <button
                 type="button"
                 onClick={() => setShowTimeline((v) => !v)}
-                className="w-full flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#C6A36C] font-medium cursor-pointer"
+                className="w-full flex items-center justify-between text-xs uppercase tracking-[0.16em] text-[#C8A267] font-medium cursor-pointer"
               >
                 <span className="flex items-center gap-2">
                   <History className="w-3.5 h-3.5" /> Línea de Tiempo del Ticket ({timeline.length} evento{timeline.length === 1 ? '' : 's'})
                 </span>
-                <span className="text-[11px] text-zinc-400 normal-case tracking-normal">
+                <span className="text-[11px] text-[#9B9080] normal-case tracking-normal">
                   {showTimeline ? 'Ocultar' : 'Ver historial completo'}
                 </span>
               </button>
 
               {showTimeline && (
-                <div className="space-y-2.5 pt-2 border-t border-zinc-800/80 max-h-60 overflow-y-auto pr-1">
+                <div className="space-y-2.5 pt-2 border-t border-[#C8A267]/14 max-h-60 overflow-y-auto pr-1">
                   {timeline.map((ev) => (
                     <div key={ev.id} className="flex items-start gap-3 text-xs">
-                      <span className="w-2 h-2 rounded-full bg-[#A8844F] mt-1.5 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-[#C8A267] mt-1.5 shrink-0" />
                       <div className="flex-1">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-medium text-white">{ev.title}</span>
-                          <span className="text-[11px] text-zinc-500 whitespace-nowrap">
+                          <span className="text-[11px] text-[#8E8375] whitespace-nowrap">
                             {formatRelativeTime(ev.timestamp)}
                           </span>
                         </div>
-                        <p className="text-zinc-400 leading-snug mt-0.5">{ev.detail}</p>
+                        <p className="text-[#9B9080] leading-snug mt-0.5">{ev.detail}</p>
                       </div>
                     </div>
                   ))}
@@ -865,13 +865,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             <img
               src={previewPhoto.data_url}
               alt={previewPhoto.stage}
-              className="max-h-[76vh] rounded-xl border border-[#A8844F]/50 mx-auto"
+              className="max-h-[76vh] rounded-xl border border-[#C8A267]/50 mx-auto"
             />
-            <div className="flex items-center justify-between text-xs text-zinc-300 px-1">
-              <span className="uppercase tracking-wider text-[#E3C492] font-semibold">
+            <div className="flex items-center justify-between text-xs text-[#DFD3C3] px-1">
+              <span className="uppercase tracking-wider text-[#EAD2A8] font-semibold">
                 {previewPhoto.stage === 'despues' ? 'Después de Restauración' : 'Antes de Restauración'}
               </span>
-              <button onClick={() => setPreviewPhoto(null)} className="text-zinc-400 hover:text-white cursor-pointer">
+              <button onClick={() => setPreviewPhoto(null)} className="text-[#9B9080] hover:text-white cursor-pointer">
                 Cerrar
               </button>
             </div>

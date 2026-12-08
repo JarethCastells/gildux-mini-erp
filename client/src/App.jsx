@@ -25,13 +25,15 @@ import {
   X,
   Lock,
   Settings,
-  LogOut
+  LogOut,
+  QrCode
 } from 'lucide-react';
 import { GilduxLogo } from './components/GilduxLogo.jsx';
 import { LoginView } from './components/LoginView.jsx';
 import { DashboardView } from './components/DashboardView.jsx';
 import { OrderDetailModal } from './components/OrderDetailModal.jsx';
 import { NewOrderModal } from './components/NewOrderModal.jsx';
+import { QrScannerModal } from './components/QrScannerModal.jsx';
 
 const SettingsView = lazy(() => import('./components/SettingsView.jsx').then((m) => ({ default: m.SettingsView })));
 const WorkshopBoard = lazy(() => import('./components/WorkshopBoard.jsx').then((m) => ({ default: m.WorkshopBoard })));
@@ -80,6 +82,7 @@ export default function App() {
   const [wsConnected, setWsConnected] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [showNewOrder, setShowNewOrder] = useState(false);
+  const [showQrScanner, setShowQrScanner] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('todos');
   const [branchFilter, setBranchFilter] = useState('todas');
@@ -198,6 +201,7 @@ export default function App() {
       if (e.key === 'Escape') {
         setSelectedOrderId(null);
         setShowNewOrder(false);
+        setShowQrScanner(false);
         setMobileMenuOpen(false);
         setNotifPopoverOpen(false);
         return;
@@ -206,6 +210,9 @@ export default function App() {
       if (e.key === '/' && !inInput) {
         e.preventDefault();
         searchInputRef.current?.focus();
+      } else if (e.altKey && e.key.toLowerCase() === 'q') {
+        e.preventDefault();
+        setShowQrScanner(true);
       } else if (e.altKey && e.key.toLowerCase() === 'n') {
         e.preventDefault();
         if (permissions.canCreateOrder) {
@@ -406,9 +413,9 @@ export default function App() {
 
   if (authChecking) {
     return (
-      <div className="min-h-screen bg-[#181818] flex flex-col items-center justify-center gap-4 text-zinc-400">
-        <GilduxLogo />
-        <div className="text-xs tracking-widest uppercase">Verificando sesión...</div>
+      <div className="min-h-screen bg-[#080706] flex flex-col items-center justify-center gap-5 text-[#9B9080]">
+        <GilduxLogo showMaison />
+        <div className="text-[10px] tracking-[0.28em] uppercase text-[#C8A267]">Verificando credencial...</div>
       </div>
     );
   }
@@ -496,24 +503,31 @@ export default function App() {
   }
 
   function renderSidebarContent() {
+    const initials = (currentUser?.name || 'GX')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((s) => s[0].toUpperCase())
+      .join('');
+
     return (
       <>
-        <div className="p-5 border-b border-zinc-800/80 space-y-3.5">
+        <div className="p-5 border-b border-[#C8A267]/16 space-y-4 bg-gradient-to-b from-[#13100D] to-[#0D0B09]">
           <div className="flex items-center justify-between">
             <GilduxLogo compact />
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg text-[#9B9080] hover:text-[#F5EFE4] hover:bg-[#1B1713] cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
           <div>
-            <label className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 flex items-center justify-between mb-1">
-              <span>Sucursal activa</span>
+            <label className="text-[9.5px] uppercase tracking-[0.22em] text-[#8E8375] flex items-center justify-between mb-1.5">
+              <span>Boutique Activa</span>
               {!permissions.canSwitchBranch && (
-                <span className="text-[#C6A36C] flex items-center gap-0.5">
+                <span className="text-[#C8A267] flex items-center gap-0.5">
                   <Lock className="w-2.5 h-2.5" /> Asignada
                 </span>
               )}
@@ -522,22 +536,25 @@ export default function App() {
               disabled={!permissions.canSwitchBranch}
               value={effectiveBranchId}
               onChange={(e) => setActiveBranchId(e.target.value)}
-              className="w-full bg-[#1A1A1A] disabled:opacity-75 border border-[#A8844F]/35 rounded-xl px-3 py-2 text-xs text-[#E3C492] font-medium focus:outline-none"
+              className="atelier-input w-full disabled:opacity-75 rounded-lg px-3 py-2 text-xs text-[#EAD2A8] font-medium"
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.short_name} {b.has_workshop ? '★' : ''}
+                  {b.short_name} {b.has_workshop ? '★ Taller Central' : ''}
                 </option>
               ))}
             </select>
           </div>
         </div>
 
-        <nav className="p-3 space-y-4 overflow-y-auto flex-1">
+        <nav className="p-3 space-y-5 overflow-y-auto flex-1">
           {navGroups.map((group) => (
             <div key={group.title} className="space-y-1">
-              <div className="px-3 text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-medium">
-                {group.title}
+              <div className="px-3 pb-1 flex items-center gap-2">
+                <span className="text-[9.5px] uppercase tracking-[0.24em] text-[#7D7366] font-semibold">
+                  {group.title}
+                </span>
+                <span className="flex-1 h-px bg-[#C8A267]/12" />
               </div>
               {group.items.map((item) => {
                 const Icon = item.icon;
@@ -546,24 +563,27 @@ export default function App() {
                   <button
                     key={item.key}
                     onClick={() => selectTab(item.key)}
-                    className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs sm:text-[13px] transition whitespace-nowrap cursor-pointer border ${
+                    className={`relative w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs sm:text-[13px] transition whitespace-nowrap cursor-pointer border ${
                       active
-                        ? 'bg-[#1D1812] border-[#C9A46A]/45 text-[#F4EFE6] font-semibold shadow-sm'
-                        : 'border-transparent text-[#9D9384] hover:text-[#F4EFE6] hover:bg-[#161310]'
+                        ? 'bg-gradient-to-r from-[#221B12] to-[#15120E] border-[#C8A267]/40 text-[#F7F2E8] font-semibold shadow-[inset_0_1px_0_rgba(234,210,168,0.12)]'
+                        : 'border-transparent text-[#9B9080] hover:text-[#F5EFE4] hover:bg-[#15120F]'
                     }`}
                   >
+                    {active && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[2.5px] rounded-r bg-[#C8A267]" />
+                    )}
                     <span className="flex items-center gap-2.5 truncate">
-                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#C9A46A]' : ''}`} />
+                      <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#C8A267]' : 'text-[#7D7366]'}`} />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge > 0 && (
                       <span
-                        className={`text-[10px] font-mono-gildux px-2 py-0.5 rounded-full font-semibold shrink-0 ${
+                        className={`text-[10px] font-mono-gildux px-2 py-0.5 rounded-md font-semibold shrink-0 ${
                           item.alertBadge
-                            ? 'bg-rose-600 text-white'
+                            ? 'bg-rose-600/90 text-white'
                             : active
-                            ? 'bg-[#C9A46A] text-[#0E0C0A]'
-                            : 'bg-[#211D18] text-[#C9A46A]'
+                            ? 'bg-[#C8A267] text-[#0D0B09]'
+                            : 'bg-[#1D1813] text-[#C8A267] border border-[#C8A267]/20'
                         }`}
                       >
                         {item.badge}
@@ -576,17 +596,22 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Authenticated User Footer */}
-        <div className="p-3.5 border-t border-zinc-800/80 space-y-2.5 shrink-0 bg-[#0d0d0d]">
-          <div className="flex items-center justify-between gap-2 px-1">
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-white truncate">{currentUser.name}</div>
-              <div className="text-[10px] text-[#C6A36C] truncate">{roleMeta.shortLabel} · {currentUser.branch_name}</div>
+        {/* Artisan Credential Footer */}
+        <div className="p-3.5 border-t border-[#C8A267]/16 space-y-2.5 shrink-0 bg-[#0A0908]">
+          <div className="flex items-center justify-between gap-2.5 px-1">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#2B2216] to-[#14100C] border border-[#C8A267]/40 text-[#EAD2A8] font-serif-gildux font-semibold text-sm flex items-center justify-center shrink-0">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <div className="text-xs font-semibold text-[#F5EFE4] truncate">{currentUser.name}</div>
+                <div className="text-[10px] text-[#C8A267] truncate">{roleMeta.shortLabel} · {currentUser.branch_name}</div>
+              </div>
             </div>
             <button
               onClick={handleLogout}
               title="Cerrar sesión"
-              className="p-2 rounded-lg text-zinc-400 hover:text-rose-300 hover:bg-rose-950/50 transition cursor-pointer shrink-0"
+              className="p-2 rounded-lg text-[#8E8375] hover:text-rose-300 hover:bg-rose-950/50 transition cursor-pointer shrink-0"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -597,14 +622,14 @@ export default function App() {
               setMobileMenuOpen(false);
               setMode('portal');
             }}
-            className="w-full py-2 px-3 rounded-xl border border-[#A8844F]/40 bg-[#A8844F]/10 hover:bg-[#A8844F]/20 text-xs text-[#E3C492] font-medium flex items-center justify-center gap-2 transition cursor-pointer"
+            className="w-full py-2 px-3 rounded-lg border border-[#C8A267]/35 bg-[#C8A267]/10 hover:bg-[#C8A267]/20 text-xs text-[#EAD2A8] font-medium flex items-center justify-center gap-2 transition cursor-pointer"
           >
-            <Globe className="w-3.5 h-3.5" /> Portal del Cliente
+            <Globe className="w-3.5 h-3.5 text-[#C8A267]" /> Portal del Cliente
           </button>
 
           <div className="flex items-center justify-between text-[10px] px-1">
-            <span className="text-zinc-500">Tiempo Real</span>
-            <span className={`flex items-center gap-1 ${wsConnected ? 'text-emerald-400' : 'text-amber-400'}`}>
+            <span className="text-[#7D7366] uppercase tracking-[0.16em]">Enlace Live</span>
+            <span className={`flex items-center gap-1 font-mono-gildux ${wsConnected ? 'text-emerald-400' : 'text-amber-400'}`}>
               <Radio className={`w-3 h-3 ${wsConnected ? 'animate-pulse' : ''}`} />
               {wsConnected ? 'Conectado' : 'Reconectando'}
             </span>
@@ -624,9 +649,9 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0A09] text-[#F4EFE6] flex flex-col lg:flex-row">
-      {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:flex lg:w-72 bg-[#0F0D0B] border-r border-[#C9A46A]/18 flex-col shrink-0 h-screen sticky top-0">
+    <div className="min-h-screen bg-[#080706] text-[#F5EFE4] flex flex-col lg:flex-row">
+      {/* Desktop Sticky Atelier Folio Rail */}
+      <aside className="hidden lg:flex lg:w-[276px] bg-[#0D0B09] border-r border-[#C8A267]/18 flex-col shrink-0 h-screen sticky top-0">
         {renderSidebarContent()}
       </aside>
 
@@ -634,7 +659,7 @@ export default function App() {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div onClick={() => setMobileMenuOpen(false)} className="fixed inset-0 bg-black/80 backdrop-blur-xs" />
-          <aside className="relative z-10 w-[82vw] max-w-xs bg-[#0F0D0B] border-r border-[#C9A46A]/28 flex flex-col h-full shadow-2xl">
+          <aside className="relative z-10 w-[82vw] max-w-xs bg-[#0D0B09] border-r border-[#C8A267]/30 flex flex-col h-full shadow-2xl">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -642,19 +667,19 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Adaptive Top bar (Sound replaced by Notification Center Bell!) */}
-        <header className="h-16 px-3 sm:px-6 border-b border-[#C9A46A]/14 bg-[#0F0D0B]/88 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between gap-2 sm:gap-4">
+        {/* Bespoke Atelier Command Bar */}
+        <header className="h-16 px-3 sm:px-6 border-b border-[#C8A267]/15 bg-[#0D0B09]/90 backdrop-blur-md sticky top-0 z-20 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menú"
-              className="lg:hidden p-2 rounded-xl bg-[#111111] border border-zinc-800 text-zinc-200 hover:border-[#A8844F] cursor-pointer shrink-0"
+              className="lg:hidden p-2 rounded-lg bg-[#14110E] border border-[#C8A267]/22 text-[#EAD2A8] hover:border-[#C8A267] cursor-pointer shrink-0"
             >
               <Menu className="w-5 h-5" />
             </button>
 
             <div className="relative flex-1 max-w-md min-w-0">
-              <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#8E8375] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 ref={searchInputRef}
                 value={searchQuery}
@@ -663,43 +688,56 @@ export default function App() {
                   if (activeTab !== 'orders' && e.target.value.trim()) setActiveTab('orders');
                 }}
                 placeholder="Buscar folio, cliente o prenda..."
-                className="w-full bg-[#0f0f0f] border border-zinc-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:border-[#A8844F] focus:outline-none"
+                className="atelier-input w-full rounded-lg pl-9 pr-9 py-2 text-xs"
               />
+              <span className="hidden sm:inline-flex items-center justify-center absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 text-[10px] font-mono-gildux text-[#8E8375] bg-[#181410] border border-[#C8A267]/18 rounded">
+                /
+              </span>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Counter QR Scanner Trigger */}
+            <button
+              onClick={() => setShowQrScanner(true)}
+              title="Escanear código QR de etiqueta o ticket (Alt+Q)"
+              className="atelier-btn-ghost px-2.5 sm:px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <QrCode className="w-4 h-4 text-[#C8A267]" />
+              <span className="hidden md:inline">QR</span>
+            </button>
+
             {/* Notification Center Bell & Popover */}
             <div className="relative" ref={notifRef}>
               <button
                 onClick={() => setNotifPopoverOpen((v) => !v)}
                 aria-label="Abrir notificaciones"
                 title="Centro de Notificaciones"
-                className={`relative p-2 rounded-xl border transition cursor-pointer ${
+                className={`relative p-2 rounded-lg border transition cursor-pointer ${
                   notifPopoverOpen
-                    ? 'border-[#A8844F] bg-[#A8844F]/20 text-[#E3C492]'
-                    : 'border-zinc-800 bg-[#111111] text-zinc-200 hover:border-[#A8844F]/50'
+                    ? 'border-[#C8A267] bg-[#C8A267]/18 text-[#EAD2A8]'
+                    : 'border-[#C8A267]/20 bg-[#14110E] text-[#DFD3C3] hover:border-[#C8A267]/50'
                 }`}
               >
                 <Bell className="w-4 h-4" />
                 {totalNotifCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-[10px] font-bold text-white flex items-center justify-center shadow">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-[10px] font-mono-gildux font-bold text-white flex items-center justify-center shadow">
                     {totalNotifCount > 9 ? '9+' : totalNotifCount}
                   </span>
                 )}
               </button>
 
               {notifPopoverOpen && (
-                <div className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-12 w-[calc(100vw-24px)] sm:w-96 max-h-[75vh] bg-[#131313] border border-[#A8844F]/40 rounded-2xl shadow-2xl overflow-hidden flex flex-col z-40">
-                  <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between bg-[#0f0f0f]">
-                    <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[#E3C492]">
+                <div className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-12 w-[calc(100vw-24px)] sm:w-96 max-h-[75vh] atelier-panel-elevated rounded-lg overflow-hidden flex flex-col z-40">
+                  <div className="px-4 py-3 border-b border-[#C8A267]/16 flex items-center justify-between bg-[#0E0C0A]">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#EAD2A8]">
                       Notificaciones ({totalNotifCount})
                     </div>
                     <button
                       onClick={() => selectTab('settings')}
-                      className="text-[11px] text-zinc-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] text-[#9B9080] hover:text-[#F5EFE4] flex items-center gap-1 cursor-pointer"
                     >
-                      <Settings className="w-3.5 h-3.5" /> Sonido / Ajustes
+                      <Settings className="w-3.5 h-3.5" /> Ajustes
                     </button>
                   </div>
 
@@ -712,18 +750,18 @@ export default function App() {
                           if (ev.goTab) selectTab(ev.goTab);
                           setNotifPopoverOpen(false);
                         }}
-                        className="p-3 rounded-xl bg-[#A8844F]/12 border border-[#A8844F]/35 hover:border-[#A8844F] transition cursor-pointer"
+                        className="p-3 rounded-lg bg-[#C8A267]/12 border border-[#C8A267]/35 hover:border-[#C8A267] transition cursor-pointer"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#F0D5A8]">{ev.title}</span>
-                          <span className="text-[10px] text-zinc-400">{formatRelativeTime(ev.timestamp)}</span>
+                          <span className="font-semibold text-[#EAD2A8]">{ev.title}</span>
+                          <span className="text-[10px] text-[#9B9080]">{formatRelativeTime(ev.timestamp)}</span>
                         </div>
-                        <div className="text-[11px] text-zinc-300 mt-0.5 line-clamp-2">{ev.detail}</div>
+                        <div className="text-[11px] text-[#DFD3C3] mt-0.5 line-clamp-2">{ev.detail}</div>
                       </div>
                     ))}
 
                     {alerts.length === 0 && liveFeed.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-zinc-500">
+                      <div className="py-8 text-center text-xs text-[#8E8375]">
                         Sin notificaciones pendientes.
                       </div>
                     ) : (
@@ -736,9 +774,9 @@ export default function App() {
                               if (ord) setSelectedOrderId(ord.id);
                               setNotifPopoverOpen(false);
                             }}
-                            className="p-3 rounded-xl bg-[#181818] border border-zinc-800 hover:border-[#A8844F]/50 transition cursor-pointer space-y-1"
+                            className="p-3 rounded-lg bg-[#15120F] border border-[#C8A267]/16 hover:border-[#C8A267]/50 transition cursor-pointer space-y-1"
                           >
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-white">
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-[#F5EFE4]">
                               <AlertTriangle
                                 className={`w-3.5 h-3.5 shrink-0 ${
                                   a.severity === 'critica'
@@ -750,7 +788,7 @@ export default function App() {
                               />
                               <span className="truncate">{a.title}</span>
                             </div>
-                            <p className="text-[11px] text-zinc-400 line-clamp-2">{a.message}</p>
+                            <p className="text-[11px] text-[#9B9080] line-clamp-2">{a.message}</p>
                           </div>
                         );
                       })
@@ -758,10 +796,10 @@ export default function App() {
                   </div>
 
                   {permissions.allowedTabs.includes('alerts') && (
-                    <div className="p-2.5 border-t border-zinc-800 bg-[#0f0f0f]">
+                    <div className="p-2.5 border-t border-[#C8A267]/16 bg-[#0E0C0A]">
                       <button
                         onClick={() => selectTab('alerts')}
-                        className="w-full py-2 rounded-xl text-xs font-medium text-[#E3C492] hover:bg-[#A8844F]/15 transition cursor-pointer"
+                        className="w-full py-2 rounded-lg text-xs font-medium text-[#EAD2A8] hover:bg-[#C8A267]/15 transition cursor-pointer"
                       >
                         Abrir Centro de Alertas & OpenWA →
                       </button>
@@ -775,17 +813,17 @@ export default function App() {
               <button
                 onClick={() => setShowNewOrder(true)}
                 title="Crear nuevo pedido (Alt+N)"
-                className="gildux-gradient gildux-gradient-hover px-3 sm:px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 shadow-lg cursor-pointer shrink-0"
+                className="gildux-gradient gildux-gradient-hover px-3.5 sm:px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-4 h-4" />
-                <span className="hidden sm:inline">Nuevo Pedido</span>
+                <span className="hidden sm:inline">Nuevo Ticket</span>
               </button>
             )}
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 pb-24 md:pb-8 max-w-[1440px] w-full mx-auto flex-1">
-          <Suspense fallback={<div className="py-16 text-center text-xs text-[#9D9384]">Cargando módulo...</div>}>
+        <main className="p-4 sm:p-7 pb-24 md:pb-10 max-w-[1440px] w-full mx-auto flex-1">
+          <Suspense fallback={<div className="py-16 text-center text-xs text-[#9B9080] tracking-widest uppercase">Cargando módulo...</div>}>
           {activeTab === 'dashboard' && (
             <DashboardView
               currentUser={currentUser}
@@ -798,26 +836,28 @@ export default function App() {
               onSelectOrder={setSelectedOrderId}
               onNewOrder={() => setShowNewOrder(true)}
               onOpenPortal={() => setMode('portal')}
+              onOpenQrScanner={() => setShowQrScanner(true)}
             />
           )}
 
-          {/* ORDERS LIST (Responsive Cards on Mobile + Table on Desktop) */}
+          {/* ORDERS LIST (Luxury Claim-Check Stubs on Mobile + Editorial Ledger Table on Desktop) */}
           {activeTab === 'orders' && (
-            <div className="space-y-5">
-              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+            <div className="space-y-6 animate-atelier-in">
+              <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                 <div>
-                  <h1 className="font-serif-gildux text-xl sm:text-2xl text-white tracking-wide">
-                    Pedidos y Tickets Multi-Prenda
+                  <div className="atelier-eyebrow">Libro de Registro · Multi-Prenda</div>
+                  <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+                    Pedidos & Tickets
                   </h1>
-                  <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-                    Toca cualquier ticket para ver sus prendas, ubicación por sucursal y entregas parciales.
+                  <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+                    Selecciona cualquier folio para consultar sus piezas, trazabilidad en Juriquilla y entregas parciales.
                   </p>
                 </div>
                 <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
                   <select
                     value={statusFilter}
                     onChange={(e) => setStatusFilter(e.target.value)}
-                    className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+                    className="atelier-input rounded-lg px-3 py-2 text-xs"
                   >
                     <option value="todos">Todos los estatus</option>
                     <option value="abierto">Abiertos</option>
@@ -827,7 +867,7 @@ export default function App() {
                   <select
                     value={branchFilter}
                     onChange={(e) => setBranchFilter(e.target.value)}
-                    className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+                    className="atelier-input rounded-lg px-3 py-2 text-xs"
                   >
                     <option value="todas">Todas las sucursales</option>
                     {branches.map((b) => (
@@ -837,7 +877,7 @@ export default function App() {
                   <select
                     value={priorityFilter}
                     onChange={(e) => setPriorityFilter(e.target.value)}
-                    className="bg-[#141414] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200"
+                    className="atelier-input rounded-lg px-3 py-2 text-xs"
                   >
                     <option value="todas">Prioridad: Todas</option>
                     <option value="vip">VIP</option>
@@ -872,14 +912,16 @@ export default function App() {
                       URL.revokeObjectURL(url);
                       pushToast(`Exportados ${filteredOrders.length} pedido(s) a CSV.`);
                     }}
-                    className="px-3 py-2 rounded-xl border border-[#A8844F]/45 text-xs text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="atelier-btn-ghost px-3.5 py-2 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" /> CSV
+                    <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
                   </button>
                 </div>
               </div>
 
-              {/* Mobile Card View (< md) */}
+              <div className="brass-divider" />
+
+              {/* Mobile Claim-Check Stub View (< md) */}
               <div className="md:hidden space-y-3">
                 {filteredOrders.map((o) => {
                   const meta = ORDER_STATUS_META[o.status] || ORDER_STATUS_META.abierto;
@@ -887,36 +929,38 @@ export default function App() {
                     <div
                       key={o.id}
                       onClick={() => setSelectedOrderId(o.id)}
-                      className="gildux-card rounded-2xl p-4 space-y-2.5 active:scale-[0.99] transition cursor-pointer"
+                      className="ticket-stub rounded-lg p-4 space-y-2.5 active:scale-[0.99] transition cursor-pointer"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-[#E3C492]">#{o.folio}</span>
+                            <span className="font-mono-gildux font-semibold text-[#EAD2A8]">#{o.folio}</span>
                             {o.priority !== 'normal' && (
                               <span
-                                className={`text-[10px] uppercase px-1.5 py-0.5 rounded font-semibold ${
-                                  o.priority === 'vip' ? 'bg-[#A8844F]/25 text-[#F0D5A8]' : 'bg-rose-950/80 text-rose-300'
+                                className={`text-[9px] uppercase tracking-[0.16em] px-1.5 py-0.5 rounded font-semibold ${
+                                  o.priority === 'vip' ? 'bg-[#C8A267]/25 text-[#EAD2A8]' : 'bg-rose-950/80 text-rose-200'
                                 }`}
                               >
                                 {o.priority}
                               </span>
                             )}
                           </div>
-                          <div className="text-sm font-medium text-white mt-0.5">{o.customer_name}</div>
+                          <div className="text-sm font-medium text-[#F5EFE4] mt-0.5">{o.customer_name}</div>
                         </div>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full border ${meta.badge}`}>
                           {meta.label}
                         </span>
                       </div>
 
-                      <div className="text-xs text-zinc-300 line-clamp-2">
+                      <div className="text-xs text-[#DFD3C3] line-clamp-2">
                         {o.items.map((i) => i.item_name).join(' · ')}
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-zinc-400 pt-2 border-t border-zinc-800/80">
+                      <div className="stitch-divider" />
+
+                      <div className="flex items-center justify-between text-[11px] text-[#9B9080]">
                         <span>{o.origin_branch_name} · {o.due_date}</span>
-                        <span className="font-semibold text-white">
+                        <span className="font-mono-gildux font-semibold text-[#F5EFE4]">
                           {o.metrics.delivered_items}/{o.metrics.total_items} · {formatCurrency(o.total_amount)}
                         </span>
                       </div>
@@ -925,38 +969,38 @@ export default function App() {
                 })}
               </div>
 
-              {/* Desktop Table View (md+) */}
-              <div className="hidden md:block gildux-card rounded-2xl overflow-hidden">
+              {/* Desktop Editorial Ledger Table (md+) */}
+              <div className="hidden md:block atelier-panel atelier-corners rounded-lg overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-[#121212] border-b border-zinc-800 text-[11px] uppercase tracking-wider text-zinc-400">
+                    <thead className="bg-[#0F0C0A] border-b border-[#C8A267]/18 text-[10px] uppercase tracking-[0.2em] text-[#9B9080]">
                       <tr>
-                        <th className="px-4 py-3">Folio</th>
-                        <th className="px-4 py-3">Cliente</th>
-                        <th className="px-4 py-3">Artículos & Ubicación</th>
-                        <th className="px-4 py-3">Sucursal Origen</th>
-                        <th className="px-4 py-3">Fecha Entrega</th>
-                        <th className="px-4 py-3">Estatus Ticket</th>
-                        <th className="px-4 py-3 text-right">Total</th>
+                        <th className="px-4 py-3.5 font-semibold">Folio</th>
+                        <th className="px-4 py-3.5 font-semibold">Cliente</th>
+                        <th className="px-4 py-3.5 font-semibold">Piezas & Avance</th>
+                        <th className="px-4 py-3.5 font-semibold">Boutique Origen</th>
+                        <th className="px-4 py-3.5 font-semibold">Promesa</th>
+                        <th className="px-4 py-3.5 font-semibold">Estatus</th>
+                        <th className="px-4 py-3.5 font-semibold text-right">Total</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-800/70">
+                    <tbody className="divide-y divide-[#C8A267]/12">
                       {filteredOrders.map((o) => {
                         const meta = ORDER_STATUS_META[o.status] || ORDER_STATUS_META.abierto;
                         return (
                           <tr
                             key={o.id}
                             onClick={() => setSelectedOrderId(o.id)}
-                            className="hover:bg-[#A8844F]/10 transition cursor-pointer"
+                            className="hover:bg-[#C8A267]/[0.06] transition cursor-pointer"
                           >
-                            <td className="px-4 py-3.5 font-semibold text-[#E3C492] whitespace-nowrap">
+                            <td className="px-4 py-3.5 font-mono-gildux font-semibold text-[#EAD2A8] whitespace-nowrap">
                               <div>#{o.folio}</div>
                               {o.priority !== 'normal' && (
                                 <span
-                                  className={`inline-block mt-0.5 text-[10px] uppercase px-1.5 py-0.5 rounded font-semibold ${
+                                  className={`inline-block mt-1 text-[9px] uppercase tracking-[0.16em] px-1.5 py-0.5 rounded font-semibold ${
                                     o.priority === 'vip'
-                                      ? 'bg-[#A8844F]/25 text-[#F0D5A8]'
-                                      : 'bg-rose-950/80 text-rose-300'
+                                      ? 'bg-[#C8A267]/25 text-[#EAD2A8] border border-[#C8A267]/35'
+                                      : 'bg-rose-950/80 text-rose-200 border border-rose-700/50'
                                   }`}
                                 >
                                   {o.priority}
@@ -964,25 +1008,25 @@ export default function App() {
                               )}
                             </td>
                             <td className="px-4 py-3.5">
-                              <div className="font-medium text-white">{o.customer_name}</div>
-                              <div className="text-xs text-zinc-500">{o.customer_phone}</div>
+                              <div className="font-medium text-[#F5EFE4]">{o.customer_name}</div>
+                              <div className="text-xs font-mono-gildux text-[#8E8375]">{o.customer_phone}</div>
                             </td>
                             <td className="px-4 py-3.5">
-                              <div className="text-xs text-zinc-200">
+                              <div className="text-xs text-[#DFD3C3]">
                                 {o.items.map((i) => i.item_name).join(' · ')}
                               </div>
-                              <div className="text-[11px] text-[#C6A36C] mt-0.5">
+                              <div className="text-[11px] font-mono-gildux text-[#C8A267] mt-0.5">
                                 {o.metrics.delivered_items} de {o.metrics.total_items} entregadas
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 text-xs text-zinc-300">{o.origin_branch_name}</td>
-                            <td className="px-4 py-3.5 text-xs text-zinc-300 whitespace-nowrap">{o.due_date}</td>
+                            <td className="px-4 py-3.5 text-xs text-[#DFD3C3]">{o.origin_branch_name}</td>
+                            <td className="px-4 py-3.5 text-xs font-mono-gildux text-[#DFD3C3] whitespace-nowrap">{o.due_date}</td>
                             <td className="px-4 py-3.5 whitespace-nowrap">
-                              <span className={`text-[11px] px-2.5 py-1 rounded-full border ${meta.badge}`}>
+                              <span className={`text-[10.5px] px-2.5 py-1 rounded-full border ${meta.badge}`}>
                                 {meta.label}
                               </span>
                             </td>
-                            <td className="px-4 py-3.5 text-right font-medium text-white whitespace-nowrap">
+                            <td className="px-4 py-3.5 text-right font-mono-gildux font-medium text-[#F5EFE4] whitespace-nowrap">
                               {formatCurrency(o.total_amount)}
                             </td>
                           </tr>
@@ -1135,7 +1179,7 @@ export default function App() {
       </div>
 
       {/* Mobile Bottom Navigation Bar (< md) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#111111]/95 backdrop-blur border-t border-[#A8844F]/25 px-2 py-1.5 flex items-center justify-around">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0D0B09]/95 backdrop-blur border-t border-[#C8A267]/22 px-2 py-1.5 flex items-center justify-around">
         {mobileQuickTabs.map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.key;
@@ -1143,14 +1187,14 @@ export default function App() {
             <button
               key={t.key}
               onClick={() => setActiveTab(t.key)}
-              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] transition cursor-pointer ${
-                active ? 'text-[#E3C492] font-semibold' : 'text-zinc-400'
+              className={`relative flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] transition cursor-pointer ${
+                active ? 'text-[#EAD2A8] font-semibold' : 'text-[#8E8375]'
               }`}
             >
               <Icon className="w-5 h-5" />
               <span>{t.label}</span>
               {t.badge > 0 && (
-                <span className="absolute top-0 right-1.5 text-[9px] min-w-[16px] h-4 px-1 rounded-full bg-[#A8844F] text-black font-bold flex items-center justify-center">
+                <span className="absolute top-0 right-1.5 text-[9px] font-mono-gildux min-w-[16px] h-4 px-1 rounded-full bg-[#C8A267] text-[#0D0B09] font-bold flex items-center justify-center">
                   {t.badge}
                 </span>
               )}
@@ -1159,7 +1203,7 @@ export default function App() {
         })}
         <button
           onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-[10px] text-zinc-400 cursor-pointer"
+          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-lg text-[10px] text-[#8E8375] cursor-pointer"
         >
           <Menu className="w-5 h-5" />
           <span>Más</span>
@@ -1189,15 +1233,27 @@ export default function App() {
         />
       )}
 
+      {showQrScanner && (
+        <QrScannerModal
+          orders={orders}
+          onFoundOrder={(ord) => {
+            setOrders((prev) => (prev.some((o) => o.id === ord.id) ? prev : [ord, ...prev]));
+            setSelectedOrderId(ord.id);
+          }}
+          onClose={() => setShowQrScanner(false)}
+          onNotifyToast={pushToast}
+        />
+      )}
+
       {/* Live Toast Stack */}
       <div className="fixed bottom-18 md:bottom-4 right-4 left-4 sm:left-auto z-50 space-y-2 sm:max-w-sm">
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`px-4 py-3 rounded-xl text-xs shadow-2xl border backdrop-blur ${
+            className={`px-4 py-3 rounded-lg text-xs shadow-2xl border backdrop-blur animate-atelier-in ${
               t.type === 'error'
                 ? 'bg-rose-950/95 border-rose-600/70 text-rose-100'
-                : 'bg-[#141414]/95 border-[#A8844F]/60 text-zinc-100'
+                : 'bg-[#14110E]/95 border-[#C8A267]/55 text-[#F5EFE4]'
             }`}
           >
             {t.message}

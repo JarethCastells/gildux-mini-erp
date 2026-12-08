@@ -7,6 +7,7 @@ client/node_modules/
 client/dist/
 
 # Live runtime database & uploaded photos (backups/ is intentionally tracked for handoff)
+backups/daily/
 server/data/*.sqlite
 server/data/*.sqlite-wal
 server/data/*.sqlite-shm

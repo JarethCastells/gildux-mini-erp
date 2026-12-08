@@ -2,25 +2,55 @@
 
 @layer base {
   :root {
-    --atelier-bg: #0B0A09;
-    --atelier-surface: #13110F;
-    --atelier-elevated: #191613;
-    --atelier-brass: #C9A46A;
-    --atelier-champagne: #E8CFA3;
-    --atelier-bronze: #8C6A36;
-    --atelier-ink: #F4EFE6;
-    --atelier-muted: #9D9384;
-    --atelier-border: rgba(201, 164, 106, 0.16);
+    --atelier-bg: #080706;
+    --atelier-surface: #110F0D;
+    --atelier-elevated: #171411;
+    --atelier-panel: #14110E;
+    --atelier-brass: #C8A267;
+    --atelier-champagne: #EAD2A8;
+    --atelier-bronze: #856332;
+    --atelier-ink: #F5EFE4;
+    --atelier-muted: #9B9080;
+    --atelier-faint: #6D6458;
+    --atelier-border: rgba(200, 162, 103, 0.18);
+    --atelier-border-strong: rgba(200, 162, 103, 0.42);
+  }
+
+  html {
+    color-scheme: dark;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: #0B0A09;
+    background-color: var(--atelier-bg);
     background-image:
-      radial-gradient(ellipse 80% 50% at 85% -10%, rgba(201, 164, 106, 0.09), transparent 60%),
-      radial-gradient(ellipse 60% 45% at 0% 100%, rgba(140, 106, 54, 0.06), transparent 55%);
+      radial-gradient(ellipse 75% 48% at 88% -8%, rgba(200, 162, 103, 0.11), transparent 62%),
+      radial-gradient(ellipse 55% 45% at -5% 100%, rgba(133, 99, 50, 0.08), transparent 58%),
+      radial-gradient(circle at 50% 0%, rgba(234, 210, 168, 0.03), transparent 45%);
     background-attachment: fixed;
-    color: #F4EFE6;
+    color: var(--atelier-ink);
+    position: relative;
+  }
+
+  /* Subtle tactile leather-grain / fine cotton-paper texture */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #root {
+    position: relative;
+    z-index: 1;
+  }
+
+  select option {
+    background-color: #14110E;
+    color: #F5EFE4;
   }
 }
 
@@ -37,24 +67,49 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Signature brushed-brass button */
+/* Signature brushed champagne-brass foil button */
 .gildux-gradient {
-  background: linear-gradient(135deg, #C9A46A 0%, #9A753E 100%);
-  color: #0E0C0A;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #D5B37B 0%, #B89155 48%, #8F6A34 100%);
+  color: #0D0B09 !important;
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.35), 0 8px 24px -10px rgba(201, 164, 106, 0.45);
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 232, 0.45),
+    inset 0 -1px 0 rgba(62, 43, 18, 0.35),
+    0 10px 26px -12px rgba(200, 162, 103, 0.52);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 
 .gildux-gradient-hover:hover {
-  background: linear-gradient(135deg, #DBBA84 0%, #AE864A 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 248, 232, 0.5), 0 10px 28px -10px rgba(201, 164, 106, 0.6);
+  background: linear-gradient(135deg, #E4C692 0%, #C79F62 50%, #9E773E 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 240, 0.6),
+    0 14px 32px -10px rgba(200, 162, 103, 0.65);
+  transform: translateY(-0.5px);
 }
 
-/* Architectural Atelier Card */
-.gildux-card {
-  background: linear-gradient(180deg, rgba(22, 19, 16, 0.92) 0%, rgba(15, 13, 11, 0.96) 100%);
-  border: 1px solid rgba(201, 164, 106, 0.16);
-  box-shadow: inset 0 1px 0 rgba(232, 207, 163, 0.06), 0 12px 32px -20px rgba(0, 0, 0, 0.85);
+.gildux-gradient-hover:active {
+  transform: translateY(0);
+}
+
+/* Architectural Atelier Surface */
+.gildux-card,
+.atelier-panel {
+  background: linear-gradient(180deg, rgba(23, 19, 16, 0.94) 0%, rgba(14, 12, 10, 0.97) 100%);
+  border: 1px solid rgba(200, 162, 103, 0.17);
+  box-shadow:
+    inset 0 1px 0 rgba(234, 210, 168, 0.06),
+    0 16px 38px -24px rgba(0, 0, 0, 0.92);
+}
+
+.atelier-panel-elevated {
+  background: linear-gradient(165deg, rgba(28, 23, 19, 0.96) 0%, rgba(16, 13, 11, 0.98) 100%);
+  border: 1px solid rgba(200, 162, 103, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(234, 210, 168, 0.1),
+    0 24px 54px -20px rgba(0, 0, 0, 0.95);
 }
 
 .gildux-card-hover {
@@ -62,22 +117,140 @@
 }
 
 .gildux-card-hover:hover {
-  border-color: rgba(201, 164, 106, 0.48);
-  box-shadow: inset 0 1px 0 rgba(232, 207, 163, 0.14), 0 16px 36px -18px rgba(0, 0, 0, 0.95);
+  border-color: rgba(200, 162, 103, 0.46);
+  box-shadow:
+    inset 0 1px 0 rgba(234, 210, 168, 0.14),
+    0 18px 40px -18px rgba(0, 0, 0, 0.96);
+}
+
+/* Bespoke horology / atelier registration corner marks */
+.atelier-corners {
+  position: relative;
+}
+
+.atelier-corners::before,
+.atelier-corners::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  border-color: rgba(200, 162, 103, 0.55);
+}
+
+.atelier-corners::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1.5px solid;
+  border-left: 1.5px solid;
+}
+
+.atelier-corners::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+}
+
+/* Editorial Eyebrow Kicker */
+.atelier-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #C8A267;
+}
+
+.atelier-eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: linear-gradient(90deg, #C8A267, rgba(200, 162, 103, 0.2));
 }
 
 /* Subtle atelier architectural grid pattern for editorial hero & login */
 .atelier-pattern {
   background-image:
-    linear-gradient(to right, rgba(201, 164, 106, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(201, 164, 106, 0.045) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(200, 162, 103, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(200, 162, 103, 0.045) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 /* Editorial gold hairline divider */
 .brass-divider {
   height: 1px;
-  background: linear-gradient(90deg, rgba(201, 164, 106, 0.45) 0%, rgba(201, 164, 106, 0.12) 60%, transparent 100%);
+  background: linear-gradient(90deg, rgba(200, 162, 103, 0.55) 0%, rgba(200, 162, 103, 0.16) 55%, transparent 100%);
+}
+
+/* Bespoke leather saddle-stitch hairline */
+.stitch-divider {
+  height: 1px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(200, 162, 103, 0.32) 0px,
+    rgba(200, 162, 103, 0.32) 5px,
+    transparent 5px,
+    transparent 10px
+  );
+}
+
+/* Tactile bespoke form controls */
+.atelier-input {
+  background-color: #0D0B09;
+  border: 1px solid rgba(200, 162, 103, 0.2);
+  color: #F5EFE4;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.atelier-input:focus {
+  outline: none;
+  border-color: rgba(200, 162, 103, 0.72);
+  background-color: #110E0B;
+  box-shadow: 0 0 0 3px rgba(200, 162, 103, 0.1);
+}
+
+.atelier-input::placeholder {
+  color: #6D6458;
+}
+
+.atelier-btn-ghost {
+  background: rgba(20, 17, 14, 0.9);
+  border: 1px solid rgba(200, 162, 103, 0.22);
+  color: #EAD2A8;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.atelier-btn-ghost:hover {
+  background: rgba(200, 162, 103, 0.12);
+  border-color: rgba(200, 162, 103, 0.52);
+  color: #F5EFE4;
+}
+
+/* Luxury Claim-Check Ticket Stub */
+.ticket-stub {
+  background: linear-gradient(180deg, rgba(24, 20, 16, 0.96) 0%, rgba(14, 12, 10, 0.98) 100%);
+  border: 1px solid rgba(200, 162, 103, 0.22);
+  border-left: 3px solid #C8A267;
+  box-shadow: 0 12px 30px -20px rgba(0, 0, 0, 0.92);
+}
+
+/* Smooth editorial entrance */
+@keyframes atelierFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-atelier-in {
+  animation: atelierFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Custom refined scrollbar */
@@ -86,17 +259,20 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D0B0A;
+  background: #0A0908;
 }
 ::-webkit-scrollbar-thumb {
-  background: #332B21;
+  background: #332A1F;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C9A46A;
+  background: #C8A267;
 }
 
 @media print {
+  body::before {
+    display: none !important;
+  }
   body * {
     visibility: hidden !important;
   }

@@ -81,16 +81,16 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
   return (
     <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
       <div className="gildux-card w-full sm:max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
-        <div className="px-6 py-4 border-b border-[#A8844F]/25 flex items-center justify-between bg-[#111111]">
+        <div className="px-6 py-4 border-b border-[#C8A267]/25 flex items-center justify-between bg-[#100D0B]">
           <div>
-            <h2 className="font-serif-gildux text-xl text-[#E3C492] tracking-wider">
+            <h2 className="font-serif-gildux text-xl text-[#EAD2A8] tracking-wider">
               Nuevo Ticket Multi-Prenda
             </h2>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-[#9B9080]">
               Registra uno o varios artículos bajo un mismo folio con sincronización inmediata
             </p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 cursor-pointer">
+          <button onClick={onClose} className="p-2 rounded-lg text-[#9B9080] hover:text-white hover:bg-[#1D1813] cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -98,50 +98,50 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
         <form onSubmit={handleSubmit} className="p-6 overflow-y-auto space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Nombre del Cliente *</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Nombre del Cliente *</label>
               <input
                 required
                 value={form.customer_name}
                 onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
                 placeholder="Ej. Ana Lucía Herrera"
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">WhatsApp / Teléfono *</label>
+              <label className="text-xs text-[#9B9080] block mb-1">WhatsApp / Teléfono *</label>
               <input
                 required
                 value={form.customer_phone}
                 onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
                 placeholder="Ej. 524421234567"
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Correo Electrónico</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Correo Electrónico</label>
               <input
                 type="email"
                 value={form.customer_email}
                 onChange={(e) => setForm({ ...form, customer_email: e.target.value })}
                 placeholder="cliente@correo.com"
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Instagram (Opcional)</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Instagram (Opcional)</label>
               <input
                 value={form.customer_instagram}
                 onChange={(e) => setForm({ ...form, customer_instagram: e.target.value })}
                 placeholder="@usuario"
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
               />
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Sucursal donde deja el pedido</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Sucursal donde deja el pedido</label>
               <select
                 value={form.origin_branch_id}
                 onChange={(e) => setForm({ ...form, origin_branch_id: e.target.value, pickup_branch_id: e.target.value })}
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white"
               >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -151,11 +151,11 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
               </select>
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Sucursal donde recogerá</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Sucursal donde recogerá</label>
               <select
                 value={form.pickup_branch_id}
                 onChange={(e) => setForm({ ...form, pickup_branch_id: e.target.value })}
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white"
               >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>{b.short_name}</option>
@@ -163,21 +163,21 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
               </select>
             </div>
             <div>
-              <label className="text-xs text-zinc-400 block mb-1">Fecha Promesa de Entrega</label>
+              <label className="text-xs text-[#9B9080] block mb-1">Fecha Promesa de Entrega</label>
               <input
                 type="date"
                 value={form.due_date}
                 onChange={(e) => setForm({ ...form, due_date: e.target.value })}
-                className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"
+                className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Prioridad</label>
+                <label className="text-xs text-[#9B9080] block mb-1">Prioridad</label>
                 <select
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"
+                  className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white"
                 >
                   <option value="normal">Normal</option>
                   <option value="urgente">Urgente</option>
@@ -185,13 +185,13 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                 </select>
               </div>
               <div>
-                <label className="text-xs text-zinc-400 block mb-1">Anticipo ($)</label>
+                <label className="text-xs text-[#9B9080] block mb-1">Anticipo ($)</label>
                 <input
                   type="number"
                   min="0"
                   value={form.paid_amount}
                   onChange={(e) => setForm({ ...form, paid_amount: Number(e.target.value) })}
-                  className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white"
+                  className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white"
                 />
               </div>
             </div>
@@ -200,13 +200,13 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
           {/* Items section */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium">
+              <h3 className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
                 Artículos del Pedido ({items.length})
               </h3>
               <button
                 type="button"
                 onClick={addItemRow}
-                className="text-xs px-3 py-1.5 rounded-lg border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1 cursor-pointer"
+                className="text-xs px-3 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" /> Añadir otro artículo
               </button>
@@ -214,12 +214,12 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
 
             <div className="space-y-3">
               {items.map((it, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-[#151515] border border-zinc-800 space-y-2.5">
+                <div key={idx} className="p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18 space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <select
                       value={it.category}
                       onChange={(e) => updateItemRow(idx, { category: e.target.value })}
-                      className="sm:col-span-3 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.key} value={c.key}>{c.label}</option>
@@ -230,13 +230,13 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                       placeholder="Descripción (ej. Chamarra de piel)"
                       value={it.item_name}
                       onChange={(e) => updateItemRow(idx, { item_name: e.target.value })}
-                      className="sm:col-span-4 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-4 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                     />
                     <input
                       placeholder="Marca (ej. Louis Vuitton)"
                       value={it.brand}
                       onChange={(e) => updateItemRow(idx, { brand: e.target.value })}
-                      className="sm:col-span-3 bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                     />
                     <div className="sm:col-span-2 flex items-center gap-1.5">
                       <input
@@ -244,13 +244,13 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                         min="0"
                         value={it.price}
                         onChange={(e) => updateItemRow(idx, { price: Number(e.target.value) })}
-                        className="w-full bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white"
+                        className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
                       />
                       {items.length > 1 && (
                         <button
                           type="button"
                           onClick={() => removeItemRow(idx)}
-                          className="p-1.5 text-zinc-500 hover:text-rose-400 cursor-pointer"
+                          className="p-1.5 text-[#8E8375] hover:text-rose-400 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
@@ -262,7 +262,7 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                     placeholder="Servicio a realizar..."
                     value={it.service_type}
                     onChange={(e) => updateItemRow(idx, { service_type: e.target.value })}
-                    className="w-full bg-[#0e0e0e] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-zinc-200"
+                    className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-1.5 text-xs text-[#F5EFE4]"
                   />
                 </div>
               ))}
@@ -275,26 +275,26 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
           </div>
 
           <div>
-            <label className="text-xs text-zinc-400 block mb-1">Observaciones Generales</label>
+            <label className="text-xs text-[#9B9080] block mb-1">Observaciones Generales</label>
             <textarea
               rows={2}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Detalles de manchas, rasgaduras o preferencias de entrega..."
-              className="w-full bg-[#121212] border border-zinc-700 rounded-lg px-3 py-2 text-sm text-white focus:border-[#A8844F] focus:outline-none"
+              className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-zinc-800">
+          <div className="flex items-center justify-between pt-3 border-t border-[#C8A267]/18">
             <div>
-              <div className="text-xs text-zinc-400">Total estimado</div>
-              <div className="text-xl font-semibold text-[#E3C492]">{formatCurrency(total)}</div>
+              <div className="text-xs text-[#9B9080]">Total estimado</div>
+              <div className="text-xl font-semibold text-[#EAD2A8]">{formatCurrency(total)}</div>
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-sm text-zinc-400 hover:text-white cursor-pointer"
+                className="px-4 py-2 rounded-lg text-sm text-[#9B9080] hover:text-white cursor-pointer"
               >
                 Cancelar
               </button>

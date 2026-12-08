@@ -86,32 +86,32 @@ export function SettingsView({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif-gildux text-xl sm:text-2xl text-white tracking-wide">
+        <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
           Configuración y Preferencias
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-400 mt-1">
+        <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
           Administra sonido, notificaciones en vivo, tu sesión actual y cuentas de personal.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Audio & Notification Preferences */}
-        <div className="lg:col-span-6 gildux-card rounded-2xl p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+        <div className="lg:col-span-6 gildux-card rounded-lg p-5 space-y-4">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
             <Bell className="w-4 h-4" /> Sonido y Notificaciones en Vivo
           </div>
 
           <div className="space-y-3">
-            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[#14110E] border border-[#C8A267]/18 flex items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 {soundEnabled ? (
-                  <Volume2 className="w-5 h-5 text-[#E3C492] shrink-0 mt-0.5" />
+                  <Volume2 className="w-5 h-5 text-[#EAD2A8] shrink-0 mt-0.5" />
                 ) : (
-                  <VolumeX className="w-5 h-5 text-zinc-500 shrink-0 mt-0.5" />
+                  <VolumeX className="w-5 h-5 text-[#8E8375] shrink-0 mt-0.5" />
                 )}
                 <div>
                   <div className="text-sm font-medium text-white">Alertas sonoras en tiempo real</div>
-                  <div className="text-xs text-zinc-400 mt-0.5">
+                  <div className="text-xs text-[#9B9080] mt-0.5">
                     Reproduce un tono discreto al recibir un nuevo pedido web o un mensaje de otra sucursal.
                   </div>
                 </div>
@@ -124,7 +124,7 @@ export function SettingsView({
                   if (next) playChime('chat');
                 }}
                 className={`w-12 h-6 rounded-full transition relative shrink-0 cursor-pointer ${
-                  soundEnabled ? 'bg-[#A8844F]' : 'bg-zinc-700'
+                  soundEnabled ? 'bg-[#C8A267]' : 'bg-zinc-700'
                 }`}
               >
                 <span
@@ -135,12 +135,12 @@ export function SettingsView({
               </button>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-4">
+            <div className="p-4 rounded-xl bg-[#14110E] border border-[#C8A267]/18 flex items-center justify-between gap-4">
               <div className="flex items-start gap-3">
-                <Bell className="w-5 h-5 text-[#E3C492] shrink-0 mt-0.5" />
+                <Bell className="w-5 h-5 text-[#EAD2A8] shrink-0 mt-0.5" />
                 <div>
                   <div className="text-sm font-medium text-white">Avisos flotantes (Toasts)</div>
-                  <div className="text-xs text-zinc-400 mt-0.5">
+                  <div className="text-xs text-[#9B9080] mt-0.5">
                     Muestra confirmaciones breves en la esquina inferior al actualizar tickets o cobros.
                   </div>
                 </div>
@@ -149,7 +149,7 @@ export function SettingsView({
                 type="button"
                 onClick={() => onToggleToasts(!toastsEnabled)}
                 className={`w-12 h-6 rounded-full transition relative shrink-0 cursor-pointer ${
-                  toastsEnabled ? 'bg-[#A8844F]' : 'bg-zinc-700'
+                  toastsEnabled ? 'bg-[#C8A267]' : 'bg-zinc-700'
                 }`}
               >
                 <span
@@ -163,7 +163,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => playChime('order')}
-              className="text-xs px-3.5 py-2 rounded-xl border border-[#A8844F]/40 text-[#E3C492] hover:bg-[#A8844F]/15 cursor-pointer"
+              className="text-xs px-3.5 py-2 rounded-xl border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 cursor-pointer"
             >
               Probar tono de notificación
             </button>
@@ -171,35 +171,35 @@ export function SettingsView({
         </div>
 
         {/* Active Account Card */}
-        <div className="lg:col-span-6 gildux-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-6 gildux-card rounded-lg p-5 flex flex-col justify-between space-y-4">
           <div className="space-y-3">
-            <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
               <UserCheck className="w-4 h-4" /> Tu Cuenta y Sesión Activa
             </div>
 
-            <div className="p-4 rounded-xl bg-[#151515] border border-zinc-800 space-y-2">
+            <div className="p-4 rounded-xl bg-[#14110E] border border-[#C8A267]/18 space-y-2">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="text-base font-semibold text-white">{currentUser?.name}</div>
                 <span className={`text-[11px] px-2.5 py-0.5 rounded-full border ${roleMeta.badge}`}>
                   {roleMeta.label}
                 </span>
               </div>
-              <div className="text-xs text-zinc-400">{currentUser?.email}</div>
-              <div className="text-xs text-[#C6A36C]">
+              <div className="text-xs text-[#9B9080]">{currentUser?.email}</div>
+              <div className="text-xs text-[#C8A267]">
                 Sucursal asignada: {currentUser?.branch_name}
               </div>
-              <p className="text-[11px] text-zinc-500 pt-1">{roleMeta.description}</p>
+              <p className="text-[11px] text-[#8E8375] pt-1">{roleMeta.description}</p>
             </div>
 
             {showChangePass && (
-              <form onSubmit={handleChangeOwnPassword} className="p-3.5 rounded-xl bg-[#151515] border border-[#C9A46A]/35 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <form onSubmit={handleChangeOwnPassword} className="p-3.5 rounded-xl bg-[#14110E] border border-[#C9A46A]/35 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <input
                   required
                   type="password"
                   placeholder="Contraseña actual *"
                   value={passForm.current_password}
                   onChange={(e) => setPassForm({ ...passForm, current_password: e.target.value })}
-                  className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                  className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
                 />
                 <input
                   required
@@ -208,7 +208,7 @@ export function SettingsView({
                   placeholder="Nueva contraseña (mín. 6) *"
                   value={passForm.new_password}
                   onChange={(e) => setPassForm({ ...passForm, new_password: e.target.value })}
-                  className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                  className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
                 />
                 <button type="submit" className="gildux-gradient rounded-lg text-xs py-2 cursor-pointer">
                   Guardar Clave
@@ -217,12 +217,12 @@ export function SettingsView({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-800">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C8A267]/18">
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setShowChangePass((v) => !v)}
-                className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5 cursor-pointer"
+                className="text-xs px-3 py-2 rounded-xl border border-[#C8A267]/24 text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"
               >
                 <KeyRound className="w-3.5 h-3.5" /> Cambiar clave
               </button>
@@ -230,13 +230,13 @@ export function SettingsView({
                 <>
                   <a
                     href={`/api/system/backup/json?token=${tokenQs}`}
-                    className="text-xs px-3 py-2 rounded-xl border border-zinc-700 text-zinc-200 hover:border-[#A8844F] flex items-center gap-1.5"
+                    className="text-xs px-3 py-2 rounded-xl border border-[#C8A267]/24 text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" /> JSON
                   </a>
                   <a
                     href={`/api/system/backup/sqlite?token=${tokenQs}`}
-                    className="text-xs px-3 py-2 rounded-xl border border-[#A8844F]/45 text-[#E3C492] hover:bg-[#A8844F]/15 flex items-center gap-1.5"
+                    className="text-xs px-3 py-2 rounded-xl border border-[#C8A267]/45 text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1.5"
                   >
                     <Database className="w-3.5 h-3.5" /> SQLite
                   </a>
@@ -255,9 +255,9 @@ export function SettingsView({
 
       {/* Staff Accounts Management (Admin Only) */}
       {permissions.canManageUsers && (
-        <div className="gildux-card rounded-2xl p-5 space-y-4">
+        <div className="gildux-card rounded-lg p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs uppercase tracking-[0.18em] text-[#C6A36C] font-medium flex items-center gap-2">
+            <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
               <Users className="w-4 h-4" /> Cuentas del Personal ({users.length})
             </div>
             <button
@@ -269,13 +269,13 @@ export function SettingsView({
           </div>
 
           {showAddUser && (
-            <form onSubmit={handleCreateUser} className="p-4 rounded-xl bg-[#151515] border border-[#A8844F]/35 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <form onSubmit={handleCreateUser} className="p-4 rounded-xl bg-[#14110E] border border-[#C8A267]/35 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <input
                 required
                 placeholder="Nombre completo *"
                 value={newUser.name}
                 onChange={(e) => setNewUser({ ...newUser, name: e.target.value })}
-                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
               <input
                 required
@@ -283,7 +283,7 @@ export function SettingsView({
                 placeholder="correo@gildux.mx *"
                 value={newUser.email}
                 onChange={(e) => setNewUser({ ...newUser, email: e.target.value })}
-                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
               <input
                 required
@@ -292,12 +292,12 @@ export function SettingsView({
                 placeholder="Contraseña (mín. 6) *"
                 value={newUser.password}
                 onChange={(e) => setNewUser({ ...newUser, password: e.target.value })}
-                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               />
               <select
                 value={newUser.role}
                 onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-                className="bg-[#0f0f0f] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white"
+                className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-xs text-white"
               >
                 {ROLES.map((r) => (
                   <option key={r.id} value={r.id}>{r.shortLabel}</option>
@@ -308,7 +308,7 @@ export function SettingsView({
                   disabled={newUser.role === 'taller'}
                   value={newUser.role === 'taller' ? 'juriquilla' : newUser.branch_id}
                   onChange={(e) => setNewUser({ ...newUser, branch_id: e.target.value })}
-                  className="flex-1 bg-[#0f0f0f] border border-zinc-700 rounded-lg px-2 py-2 text-xs text-white"
+                  className="flex-1 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2 py-2 text-xs text-white"
                 >
                   {branches.map((b) => (
                     <option key={b.id} value={b.id}>{b.short_name}</option>
@@ -328,17 +328,17 @@ export function SettingsView({
               return (
                 <div
                   key={u.id}
-                  className={`p-3.5 rounded-xl bg-[#151515] border border-zinc-800 flex items-center justify-between gap-3 ${
+                  className={`p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18 flex items-center justify-between gap-3 ${
                     !u.is_active ? 'opacity-55' : ''
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-white truncate flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#A8844F] shrink-0" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#C8A267] shrink-0" />
                       {u.name}
                       {!u.is_active && <span className="text-[10px] text-rose-400">(Inactiva)</span>}
                     </div>
-                    <div className="text-xs text-zinc-400 truncate">{u.email} · {u.branch_name}</div>
+                    <div className="text-xs text-[#9B9080] truncate">{u.email} · {u.branch_name}</div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className={`text-[10px] px-2.5 py-0.5 rounded-full border ${rm.badge}`}>
@@ -351,7 +351,7 @@ export function SettingsView({
                         title={u.is_active ? 'Desactivar cuenta' : 'Reactivar cuenta'}
                         className={`p-1.5 rounded-lg border transition cursor-pointer ${
                           u.is_active
-                            ? 'border-zinc-700 text-zinc-400 hover:text-rose-300 hover:border-rose-700'
+                            ? 'border-[#C8A267]/24 text-[#9B9080] hover:text-rose-300 hover:border-rose-700'
                             : 'border-emerald-700/60 text-emerald-300 hover:bg-emerald-950/60'
                         }`}
                       >

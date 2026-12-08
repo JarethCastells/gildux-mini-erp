@@ -15,6 +15,13 @@ const __dirname = path.dirname(__filename);
 initDatabase();
 
 const app = express();
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
 app.use(cors());
 app.use(express.json({ limit: '12mb' }));
 
@@ -297,12 +304,33 @@ function requireRole(allowedRoles) {
   };
 }
 
+const LOGIN_WINDOW_MS = 10 * 60 * 1000;
+const LOGIN_MAX_FAILS = 8;
+const loginAttempts = new Map();
+
 app.post('/api/auth/login', (req, res) => {
   const { email = '', password = '' } = req.body || {};
-  const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?) AND is_active = 1').get(String(email).trim());
+  const normEmail = String(email).trim().toLowerCase();
+  const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+  const rateKey = `${clientIp}::${normEmail}`;
+  const nowMs = Date.now();
+  const bucket = loginAttempts.get(rateKey);
+  if (bucket && nowMs - bucket.firstAt < LOGIN_WINDOW_MS && bucket.count >= LOGIN_MAX_FAILS) {
+    return res.status(429).json({
+      error: 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentar.'
+    });
+  }
+
+  const user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?) AND is_active = 1').get(normEmail);
   if (!user || !verifyPassword(String(password), user.password_hash)) {
+    if (!bucket || nowMs - bucket.firstAt >= LOGIN_WINDOW_MS) {
+      loginAttempts.set(rateKey, { count: 1, firstAt: nowMs });
+    } else {
+      bucket.count += 1;
+    }
     return res.status(401).json({ error: 'Correo o contraseña incorrectos.' });
   }
+  loginAttempts.delete(rateKey);
 
   const token = crypto.randomBytes(32).toString('hex');
   const now = new Date();

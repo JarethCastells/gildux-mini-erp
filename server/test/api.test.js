@@ -175,3 +175,25 @@ test('6. E2E mutation lifecycle: multi-item order -> disk photo upload -> partia
   assert.equal(del.status, 200);
   assert.equal(del.data.ok, true);
 });
+
+test('7. HTTP security headers and login brute-force rate limiting (429)', async () => {
+  const res = await fetch(`${BASE}/api/health`);
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(res.headers.get('x-frame-options'), 'DENY');
+  assert.equal(res.headers.get('referrer-policy'), 'strict-origin-when-cross-origin');
+
+  const dummyEmail = `bruteforce-${Date.now()}@gildux.mx`;
+  for (let i = 0; i < 8; i++) {
+    const attempt = await apiJson('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: dummyEmail, password: 'wrong-password' })
+    });
+    assert.equal(attempt.status, 401);
+  }
+  const blocked = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: dummyEmail, password: 'wrong-password' })
+  });
+  assert.equal(blocked.status, 429);
+});

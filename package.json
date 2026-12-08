@@ -8,6 +8,7 @@
     "build": "npm --prefix client run build",
     "start": "npm --prefix server run start",
     "test": "node --test server/test/api.test.js",
+    "backup": "node scripts/backup.mjs",
     "install:all": "npm install && npm --prefix server install && npm --prefix client install"
   },
   "devDependencies": {
