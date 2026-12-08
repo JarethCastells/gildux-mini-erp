@@ -121,6 +121,7 @@ async function request(url, options = {}) {
 }
 
 export const api = {
+  getHealth: () => request('/api/health'),
   login: (body) => request('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
   getMe: (token) =>
     request('/api/auth/me', {

@@ -11,7 +11,9 @@ import {
   Database,
   Download,
   KeyRound,
-  Power
+  Power,
+  Activity,
+  RefreshCw
 } from 'lucide-react';
 import { api, playChime, getAuthToken } from '../lib/api.js';
 import { getRoleMeta, ROLES } from '../lib/permissions.js';
@@ -28,6 +30,8 @@ export function SettingsView({
   onNotifyToast
 }) {
   const [users, setUsers] = useState([]);
+  const [health, setHealth] = useState(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
   const [showAddUser, setShowAddUser] = useState(false);
   const [showChangePass, setShowChangePass] = useState(false);
   const [passForm, setPassForm] = useState({ current_password: '', new_password: '' });
@@ -42,11 +46,25 @@ export function SettingsView({
   const roleMeta = getRoleMeta(currentUser?.role);
   const tokenQs = encodeURIComponent(getAuthToken());
 
+  async function loadHealth(notify = false) {
+    setCheckingHealth(true);
+    try {
+      const data = await api.getHealth();
+      setHealth(data);
+      if (notify) onNotifyToast(`Sistema saludable (${data.dbMode?.toUpperCase() || 'WAL'} · ${data.tablesCount} tablas).`);
+    } catch (err) {
+      if (notify) onNotifyToast(err.message, 'error');
+    } finally {
+      setCheckingHealth(false);
+    }
+  }
+
   useEffect(() => {
+    loadHealth(false);
     if (permissions.canManageUsers) {
       api.getUsers().then(setUsers).catch(() => {});
     }
-  }, [permissions.canManageUsers]);
+  }, [permissions.canManageUsers]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function handleCreateUser(e) {
     e.preventDefault();
@@ -252,6 +270,59 @@ export function SettingsView({
             >
               <LogOut className="w-3.5 h-3.5" /> Cerrar Sesión
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* System Health & Telemetry Panel */}
+      <div className="atelier-panel atelier-corners rounded-lg p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
+            <Activity className="w-4 h-4 text-emerald-400" /> Estado del Sistema y Base de Datos
+          </div>
+          <button
+            type="button"
+            onClick={() => loadHealth(true)}
+            disabled={checkingHealth}
+            className="atelier-btn-ghost px-3 py-1.5 rounded-md text-xs text-[#EAD2A8] flex items-center gap-1.5 cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${checkingHealth ? 'animate-spin' : ''}`} />
+            {checkingHealth ? 'Verificando...' : 'Diagnosticar'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+          <div className="p-3 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+            <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Servicio</div>
+            <div className="font-mono-folio text-sm text-emerald-400 mt-1">
+              {health?.ok ? 'ONLINE' : 'Verificando...'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+            <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Motor SQLite</div>
+            <div className="font-mono-folio text-sm text-[#EAD2A8] mt-1 uppercase">
+              {health?.dbMode || 'wal'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+            <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Tablas / Sucursales</div>
+            <div className="font-mono-folio text-sm text-[#F5EFE4] mt-1">
+              {health?.tablesCount ?? '—'} / {health?.branchesCount ?? '—'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+            <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Folios Registrados</div>
+            <div className="font-mono-folio text-sm text-[#F5EFE4] mt-1">
+              {health?.ordersCount ?? '—'}
+            </div>
+          </div>
+          <div className="p-3 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+            <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Uptime</div>
+            <div className="font-mono-folio text-sm text-[#DFD3C3] mt-1">
+              {health?.uptimeSeconds !== undefined
+                ? `${Math.floor(health.uptimeSeconds / 60)}m ${health.uptimeSeconds % 60}s`
+                : '—'}
+            </div>
           </div>
         </div>
       </div>

@@ -346,3 +346,28 @@ test('11. Balance reminder template (recordatorio_saldo) renders balance and cre
   assert.ok(String(notif.data.message || '').includes('$1,450'), 'Expected formatted balance in message');
   assert.ok(notif.data.whatsappUrl?.startsWith('https://wa.me/'));
 });
+
+test('12. Appointments lifecycle: create appointment -> mark completada', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const created = await apiJson('/api/appointments', {
+    method: 'POST',
+    body: JSON.stringify({
+      customer_name: 'Cliente Cita E2E',
+      customer_phone: '524425551122',
+      branch_id: 'plaza-el-puente',
+      date: today,
+      time_slot: '12:30',
+      service_interest: 'Valoración bolso piel',
+      notes: 'Prueba automatizada #12'
+    })
+  });
+  assert.equal(created.status, 201);
+  assert.equal(created.data.status, 'confirmada');
+
+  const updated = await apiJson(`/api/appointments/${created.data.id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status: 'completada' })
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.data.status, 'completada');
+});

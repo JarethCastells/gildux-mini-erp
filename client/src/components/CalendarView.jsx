@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Calendar as CalIcon, ChevronLeft, ChevronRight, Plus, Clock, MapPin, CheckCircle2, X } from 'lucide-react';
+import { Calendar as CalIcon, ChevronLeft, ChevronRight, Plus, Clock, MapPin, CheckCircle2, X, Download } from 'lucide-react';
 import { api, ORDER_STATUS_META } from '../lib/api.js';
 
 const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
@@ -24,6 +24,7 @@ export function CalendarView({
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [selectedDate, setSelectedDate] = useState(todayIso);
+  const [branchFilter, setBranchFilter] = useState('todas');
   const [showNewAppt, setShowNewAppt] = useState(false);
   const [form, setForm] = useState({
     customer_name: '',
@@ -53,8 +54,45 @@ export function CalendarView({
     setViewMonth(dt.getMonth());
   }
 
-  const dayOrders = orders.filter((o) => o.due_date === selectedDate);
-  const dayAppointments = appointments.filter((a) => a.date === selectedDate);
+  const scopedOrders = useMemo(
+    () =>
+      branchFilter === 'todas'
+        ? orders
+        : orders.filter((o) => o.origin_branch_id === branchFilter || o.pickup_branch_id === branchFilter),
+    [orders, branchFilter]
+  );
+  const scopedAppointments = useMemo(
+    () => (branchFilter === 'todas' ? appointments : appointments.filter((a) => a.branch_id === branchFilter)),
+    [appointments, branchFilter]
+  );
+
+  const dayOrders = scopedOrders.filter((o) => o.due_date === selectedDate);
+  const dayAppointments = scopedAppointments.filter((a) => a.date === selectedDate);
+
+  function exportAppointmentsCsv() {
+    const rows = [
+      ['Fecha', 'Hora', 'Cliente', 'Telefono', 'Sucursal', 'Motivo', 'Estatus', 'Notas'],
+      ...scopedAppointments.map((a) => [
+        a.date,
+        a.time_slot,
+        a.customer_name,
+        a.customer_phone,
+        a.branch_name || a.branch_id,
+        a.service_interest,
+        a.status,
+        a.notes || ''
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-citas-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Exportadas ${scopedAppointments.length} cita(s) a CSV.`);
+  }
 
   async function handleCreateAppointment(e) {
     e.preventDefault();
@@ -102,16 +140,36 @@ export function CalendarView({
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setForm((f) => ({ ...f, date: selectedDate }));
-            setShowNewAppt((v) => !v);
-          }}
-          className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
-        >
-          {showNewAppt ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-          {showNewAppt ? 'Cerrar' : 'Agendar Cita'}
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <select
+            value={branchFilter}
+            onChange={(e) => setBranchFilter(e.target.value)}
+            aria-label="Filtrar agenda por sucursal"
+            className="atelier-input rounded-lg px-3 py-2.5 text-xs"
+          >
+            <option value="todas">Todas las sucursales</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.short_name}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={exportAppointmentsCsv}
+            className="atelier-btn-ghost px-3 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+          </button>
+          <button
+            onClick={() => {
+              setForm((f) => ({ ...f, date: selectedDate }));
+              setShowNewAppt((v) => !v);
+            }}
+            className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            {showNewAppt ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
+            {showNewAppt ? 'Cerrar' : 'Agendar Cita'}
+          </button>
+        </div>
       </div>
 
       <div className="brass-divider" />
@@ -222,8 +280,8 @@ export function CalendarView({
           <div className="grid grid-cols-7 gap-1.5">
             {calendarDays.map((cell, idx) => {
               if (!cell) return <div key={`empty-${idx}`} className="h-20 rounded-xl bg-[#100D0B]/40" />;
-              const cOrders = orders.filter((o) => o.due_date === cell.iso);
-              const cAppts = appointments.filter((a) => a.date === cell.iso);
+              const cOrders = scopedOrders.filter((o) => o.due_date === cell.iso);
+              const cAppts = scopedAppointments.filter((a) => a.date === cell.iso);
               const isSelected = cell.iso === selectedDate;
               const isToday = cell.iso === todayIso;
               return (

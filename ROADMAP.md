@@ -141,7 +141,12 @@
 - **Indicador de Entrega en Boutique Distinta (`Entrega → Sucursal`)**: insignia visual en azul cielo dentro de **Pedidos & Tickets** (`App.jsx`) y **Mesa de Trabajo** (`DashboardView.jsx`) cuando un cliente solicita recoger sus piezas en una sucursal diferente a la de recepción.
 - **Telemetría Operativa en `/api/health`**: expone `version`, `uptimeSeconds`, `dbMode` (`wal`), `tablesCount`, `ordersCount` y `branchesCount`, validada en la Prueba Automatizada #1 (`11/11` pruebas pasando) + respaldo diario refrescado.
 
-## Fase 30 (Siguiente ciclo 3h)
-- **Panel de Estado del Sistema en `SettingsView.jsx`** consumiendo `/api/health` (mostrando uptime, modo SQLite WAL, número de tablas y botón de diagnóstico rápido).
-- **Filtro por Sucursal de Recepción en `CalendarView.jsx`** para ver la agenda de citas y entregas filtrada por Juriquilla, Plaza El Puente o Antea.
-- **Exportación CSV de Citas (`CalendarView.jsx`)** y prueba automatizada #12 de ciclo completo de citas (`POST` → `PATCH`).
+## Fase 30 (Completada)
+- **Panel de Estado del Sistema en `SettingsView.jsx`**: consume `GET /api/health` (`api.getHealth()`) mostrando estatus `ONLINE`, motor SQLite `WAL`, tablas/sucursales, folios registrados, uptime en vivo y botón **Diagnosticar**.
+- **Filtro por Sucursal y Exportación CSV en `CalendarView.jsx`**: selector por boutique (`Juriquilla`, `Plaza El Puente`, `Antea` o `Todas`) filtrando entregas y citas en toda la cuadrícula mensual, más botón **CSV** para descargar las citas del periodo.
+- **Prueba Automatizada #12 (`12/12` pruebas pasando)** en `server/test/api.test.js` validando el ciclo completo de citas (`POST /api/appointments` → `PATCH /api/appointments/:id` → `completada`).
+
+## Fase 31 (Siguiente ciclo 3h)
+- **Confirmación de Eliminación de Fotos y Botón de Reapertura Rápida de Pedidos** en `OrderDetailModal.jsx` (con confirmación visual y registro en auditoría).
+- **Resumen de Citas de Hoy en `DashboardView.jsx`** para que recepción vea de un vistazo las valoraciones programadas del día en su boutique.
+- **Refresco automático de respaldos (`npm run backup`) y actualización del PDF Maestro de Entrega** con el hito `12/12` pruebas automatizadas.
