@@ -58,7 +58,8 @@
   font-family: 'Cormorant Garamond', Georgia, serif;
 }
 
-.font-mono-gildux {
+.font-mono-gildux,
+.font-mono-folio {
   font-family: 'JetBrains Mono', ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }

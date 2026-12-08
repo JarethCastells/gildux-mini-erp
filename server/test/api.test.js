@@ -197,3 +197,17 @@ test('7. HTTP security headers and login brute-force rate limiting (429)', async
   });
   assert.equal(blocked.status, 429);
 });
+
+test('8. Date-range filtering works on Reports Summary and Cash Register Summary', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const weekAgo = new Date(Date.now() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+
+  const rep = await apiJson(`/api/reports/summary?from=${weekAgo}&to=${today}`);
+  assert.equal(rep.status, 200);
+  assert.ok(rep.data.totals && typeof rep.data.totals.grandRevenue === 'number');
+  assert.ok(Array.isArray(rep.data.byBranch) && rep.data.byBranch.length === 3);
+
+  const cash = await apiJson(`/api/cash-register/summary?from=${weekAgo}&to=${today}&branch=todas`);
+  assert.equal(cash.status, 200);
+  assert.ok(cash.data.totals && typeof cash.data.grandTotal === 'number');
+});

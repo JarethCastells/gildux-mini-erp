@@ -125,23 +125,24 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-6 animate-atelier-in">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Envíos Nacionales por Paquetería
+          <div className="atelier-eyebrow">Logística Foránea · Recepción Juriquilla</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+            Envíos <span className="italic text-[#EAD2A8] font-normal">Nacionales</span>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
             Servicio a toda la República Mexicana con recepción centralizada en{' '}
             <strong className="text-[#EAD2A8]">Sucursal Juriquilla (Taller Central)</strong>.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <select
             value={filterDir}
             onChange={(e) => setFilterDir(e.target.value)}
-            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
+            className="atelier-input rounded-lg px-3 py-2 text-xs"
           >
             <option value="todos">Todos los envíos ({shipments.length})</option>
             <option value="entrante">Entrantes a Juriquilla</option>
@@ -149,13 +150,15 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
           </select>
           <button
             onClick={() => setShowForm((v) => !v)}
-            className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+            className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
           >
             {showForm ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
             {showForm ? 'Cerrar' : 'Registrar Guía'}
           </button>
         </div>
       </div>
+
+      <div className="brass-divider" />
 
       {/* New Shipment Form */}
       {showForm && (

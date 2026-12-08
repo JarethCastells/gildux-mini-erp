@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Wallet, CreditCard, ArrowLeftRight, CheckCircle2, RefreshCw, Lock } from 'lucide-react';
+import { Wallet, CreditCard, ArrowLeftRight, CheckCircle2, RefreshCw, Lock, Download } from 'lucide-react';
 import { api, formatCurrency, formatRelativeTime } from '../lib/api.js';
 
 export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
@@ -59,6 +59,35 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
     setToDate(end.toISOString().slice(0, 10));
   }
 
+  function exportCashCsv() {
+    if (!summary) return;
+    const rows = [
+      ['Fecha/Hora', 'Tipo', 'Sucursal', 'Referencia', 'Metodo', 'Monto MXN'],
+      ...(summary.movements || []).map((m) => [
+        m.created_at,
+        m.kind || 'cobro',
+        m.branch_name || m.branch_id || branchId,
+        m.reference || m.label || '',
+        m.method || '',
+        m.amount || 0
+      ]),
+      [],
+      ['RESUMEN PERIODO', `${fromDate} a ${toDate}`, branchId, 'Efectivo', '', summary.totals?.efectivo || 0],
+      ['RESUMEN PERIODO', `${fromDate} a ${toDate}`, branchId, 'Tarjeta', '', summary.totals?.tarjeta || 0],
+      ['RESUMEN PERIODO', `${fromDate} a ${toDate}`, branchId, 'Transferencia', '', summary.totals?.transferencia || 0],
+      ['RESUMEN PERIODO', `${fromDate} a ${toDate}`, branchId, 'TOTAL', '', summary.grandTotal || 0]
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-corte-caja-${fromDate}-a-${toDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Corte de caja exportado a CSV (${fromDate} → ${toDate}).`);
+  }
+
   const expectedCash = summary?.totals?.efectivo || 0;
   const diff = (Number(countedCash) || 0) - expectedCash;
 
@@ -115,6 +144,14 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
               <option key={b.id} value={b.id}>{b.short_name}</option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={exportCashCsv}
+            disabled={!summary}
+            className="atelier-btn-ghost px-3 py-2 rounded-md text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+          </button>
           <button
             onClick={loadSummary}
             className="p-2 rounded-md border border-[#C8A267]/24 text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"

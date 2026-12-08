@@ -96,7 +96,12 @@
 - **Comparador Interactivo Antes / Después (`BeforeAfterComparator.jsx`)**: deslizador interactivo (`0–100%`) con accesos rápidos (*Antes*, *50/50*, *Después*) integrado automáticamente en `OrderDetailModal.jsx` y `CustomerPortalView.jsx` cuando una pieza tiene fotos de ingreso y resultado restaurado.
 - **Filtros de Rango de Fechas (`from` / `to`) en `ReportsView.jsx` y `CashRegisterView.jsx`**: soporte backend en `GET /api/reports/summary` y `GET /api/cash-register/summary` con selectores de fecha y atajos rápidos (*Histórico*, *Hoy*, *7 días*, *30 días*).
 
-## Fase 21 (Siguiente ciclo 3h)
-- **Rediseño Editorial de `ShipmentsView.jsx`, `CalendarView.jsx` y `AuditLogView.jsx`** para completar al 100% la estética *Maison GILDUX Atelier* en todos los módulos operativos.
-- **Exportación CSV de Cortes de Caja y Bitácora de Auditoría** para contabilidad mensual de las 3 sucursales en Querétaro.
-- **Pruebas automatizadas de rango de fechas** en `server/test/api.test.js` y respaldo diario automatizado (`npm run backup`).
+## Fase 21 (Completada)
+- **Rediseño Editorial de `ShipmentsView.jsx`, `CalendarView.jsx` y `AuditLogView.jsx`**: encabezados *Maison GILDUX Atelier* con `.atelier-eyebrow`, tipografía `Cormorant Garamond`, divisores `.brass-divider`, tarjetas `.ticket-stub`, alias `.font-mono-folio` unificado en `index.css` y controles `.atelier-input`.
+- **Exportación CSV de Cortes de Caja y Bitácora de Auditoría**: botones de descarga CSV en `CashRegisterView.jsx` (movimientos + resumen por método de pago del periodo) y `AuditLogView.jsx` (eventos filtrados por rol y sucursal) para contabilidad mensual de las 3 boutiques en Querétaro.
+- **Pruebas Automatizadas de Rango de Fechas (`8/8` pruebas pasando)** en `server/test/api.test.js` validando `/api/reports/summary?from=&to=` y `/api/cash-register/summary?from=&to=`, más respaldo diario actualizado.
+
+## Fase 22 (Siguiente ciclo 3h)
+- **Rediseño Editorial de `AlertsNotificationsView.jsx`, `BranchChatView.jsx`, `BranchesView.jsx` y `SettingsView.jsx`** para pulir el 100% de las pantallas operativas con `.atelier-eyebrow`, `.atelier-corners` y controles a medida.
+- **Comprobante de Venta Ledernov / PreLoved Imprimible** para entregar recibo físico o PDF de mostrador al vender productos de cuidado o piezas PreLoved.
+- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** incorporando el rediseño Maison GILDUX, Escáner QR, Paleta `Ctrl+K`, Comparador Antes/Después y 8/8 pruebas automatizadas.

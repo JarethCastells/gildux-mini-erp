@@ -90,14 +90,15 @@ export function CalendarView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-6 animate-atelier-in">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Calendario de Entregas y Citas en Sucursal
+          <div className="atelier-eyebrow">Agenda de Boutiques · Querétaro</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+            Calendario <span className="italic text-[#EAD2A8] font-normal">&amp; Citas</span>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Agenda visual de fechas promesa de entrega y citas de recepción en las 3 sucursales de Querétaro.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Fechas promesa de entrega y citas de valoración/recepción en Juriquilla, Plaza El Puente y Antea.
           </p>
         </div>
 
@@ -106,12 +107,14 @@ export function CalendarView({
             setForm((f) => ({ ...f, date: selectedDate }));
             setShowNewAppt((v) => !v);
           }}
-          className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+          className="gildux-gradient gildux-gradient-hover px-4 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
         >
           {showNewAppt ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showNewAppt ? 'Cerrar' : 'Agendar Cita'}
         </button>
       </div>
+
+      <div className="brass-divider" />
 
       {showNewAppt && (
         <form onSubmit={handleCreateAppointment} className="gildux-card rounded-lg p-5 space-y-4">
