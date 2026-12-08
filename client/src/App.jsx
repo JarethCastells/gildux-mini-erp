@@ -863,6 +863,11 @@ export default function App() {
               onNewOrder={() => setShowNewOrder(true)}
               onOpenPortal={() => setMode('portal')}
               onOpenQrScanner={() => setShowQrScanner(true)}
+              onOpenPendingBalances={() => {
+                setPaymentFilter('con_saldo');
+                setStatusFilter('todos');
+                selectTab('orders');
+              }}
             />
           )}
 

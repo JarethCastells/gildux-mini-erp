@@ -36,7 +36,7 @@ export function SalesReceiptModal({ receipt, onClose }) {
         </div>
 
         {/* Printable Luxury Ticket Body */}
-        <div className="p-6 bg-white text-neutral-900 space-y-4">
+        <div id="printable-receipt-root" className="p-6 bg-white text-neutral-900 space-y-4">
           <div className="text-center border-b border-neutral-300 pb-3">
             <div className="font-serif-gildux text-2xl tracking-[0.28em] font-semibold text-neutral-900">GILDUX</div>
             <div className="text-[10px] uppercase tracking-[0.22em] text-neutral-500 mt-0.5">

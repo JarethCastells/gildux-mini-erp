@@ -121,7 +121,12 @@
 - **Filtro Rápido por Estado de Pago (`Con Saldo` / `Liquidado`) e Indicadores de Cobranza**: nuevo filtro de pago en **Pedidos & Tickets** (`App.jsx`) más etiquetas `Resta $X` / `Liquidado` en la tabla editorial de pedidos y en la Mesa de Trabajo del `DashboardView.jsx`.
 - **Documentación Técnica de API (`docs/API_REFERENCE.md`)** cubriendo los 7 bloques de endpoints REST, RBAC, métricas de calidad/SLA, rangos de fechas y eventos WebSocket, más respaldo automático refrescado (`npm run backup`).
 
-## Fase 26 (Siguiente ciclo 3h)
-- **Panel de Resumen Rápido de Cobranza Pendiente en `DashboardView.jsx`**: tarjeta o acceso directo para saltar con 1 clic a los tickets con saldo pendiente (`paymentFilter = 'con_saldo'`).
-- **Impresión de Manifiesto de Valija de Traslado** desde `WorkshopBoard.jsx` para firma física del mensajero al trasladar piezas entre Plaza El Puente / Antea y Taller Central Juriquilla.
-- **Optimización de Accesibilidad y Auditoría de Contraste** en botones secundarios y etiquetas de estado + pruebas automatizadas actualizadas.
+## Fase 26 (Completada)
+- **Acceso Directo de Cobranza Pendiente en `DashboardView.jsx`**: botón dinámico en la barra superior del Dashboard mostrando el total por cobrar y conteo de tickets con saldo pendiente; al hacer clic salta directamente a **Pedidos & Tickets** con `paymentFilter = 'con_saldo'` activado.
+- **Impresión de Manifiesto de Valija de Traslado (`TransferManifestModal.jsx`)**: integrado en `WorkshopBoard.jsx` con código de valija, origen/destino, tabla de piezas con casillas de verificación (`[ ]`) y 3 líneas de firma física (*Entrega Sucursal*, *Mensajero* y *Recepción Taller/Sucursal*), más reglas `@media print` limpias en `index.css` para Manifiestos y Recibos.
+- **Accesibilidad por Teclado y Prueba Automatizada #10 (`10/10` pasando)**: anillo de foco `:focus-visible` en latón de alto contraste (`#EAD2A8`), etiquetas `aria-label` en acciones clave y nueva prueba E2E #10 en `server/test/api.test.js` cubriendo el flujo completo de Valija de Traslado (`plaza-el-puente` → `juriquilla` → recepción).
+
+## Fase 27 (Siguiente ciclo 3h)
+- **Plantilla de Recordatorio de Saldo Pendiente (WhatsApp / Correo)** en `server/src/notifications.js` y botón rápido desde `OrderDetailModal.jsx` cuando un pedido tiene piezas listas y saldo por liquidar.
+- **Indicador de Capacidad Diaria del Taller Central Juriquilla** en `WorkshopBoard.jsx` y `DashboardView.jsx` (carga actual vs. capacidad objetivo por día).
+- **Refresco automático de respaldos (`npm run backup`) y actualización final del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** con el estado `10/10` pruebas.

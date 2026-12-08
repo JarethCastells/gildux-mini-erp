@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ArrowRight, MapPin, Wrench, Truck, CheckCircle2, Briefcase, Plus, X } from 'lucide-react';
+import { ArrowRight, MapPin, Wrench, Truck, CheckCircle2, Briefcase, Plus, X, Printer } from 'lucide-react';
 import { api, CATEGORIES, getNextItemStatus, formatRelativeTime } from '../lib/api.js';
+import { TransferManifestModal } from './TransferManifestModal.jsx';
 
 const COLUMNS = [
   { key: 'recibido_sucursal', title: 'En Recepción', subtitle: 'Esperando traslado a Taller', icon: MapPin },
@@ -28,6 +29,7 @@ export function WorkshopBoard({
   const [selectedItemIds, setSelectedItemIds] = useState([]);
   const [bagNotes, setBagNotes] = useState('');
   const [busyBagId, setBusyBagId] = useState(null);
+  const [printBag, setPrintBag] = useState(null);
   const [originFilter, setOriginFilter] = useState('todas');
   const [catFilter, setCatFilter] = useState('todas');
 
@@ -371,21 +373,33 @@ export function WorkshopBoard({
                       ))}
                     </div>
                   )}
-                  {!isReceived && (
+                  <div className="flex items-center gap-2 pt-1">
+                    {!isReceived && (
+                      <button
+                        disabled={busyBagId === bag.id}
+                        onClick={() => handleReceiveBag(bag)}
+                        className="flex-1 py-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/50 text-xs font-medium text-emerald-100 flex items-center justify-center gap-1.5 cursor-pointer transition"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Confirmar Recepción en {bag.to_branch_name}
+                      </button>
+                    )}
                     <button
-                      disabled={busyBagId === bag.id}
-                      onClick={() => handleReceiveBag(bag)}
-                      className="w-full mt-1 py-2 rounded-lg bg-emerald-900/80 hover:bg-emerald-800 border border-emerald-600/50 text-xs font-medium text-emerald-100 flex items-center justify-center gap-1.5 cursor-pointer transition"
+                      type="button"
+                      onClick={() => setPrintBag(bag)}
+                      aria-label={`Imprimir manifiesto de valija ${bag.code}`}
+                      className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs text-[#EAD2A8] flex items-center gap-1.5 cursor-pointer"
                     >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Confirmar Recepción en {bag.to_branch_name}
+                      <Printer className="w-3.5 h-3.5" /> Manifiesto
                     </button>
-                  )}
+                  </div>
                 </div>
               );
             })}
           </div>
         )}
       </div>
+
+      {printBag && <TransferManifestModal bag={printBag} onClose={() => setPrintBag(null)} />}
     </div>
   );
 }

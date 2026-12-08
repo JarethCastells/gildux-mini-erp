@@ -27,7 +27,8 @@ export function DashboardView({
   onSelectOrder,
   onNewOrder,
   onOpenPortal,
-  onOpenQrScanner
+  onOpenQrScanner,
+  onOpenPendingBalances
 }) {
   const now = new Date();
   const hour = now.getHours();
@@ -57,6 +58,11 @@ export function DashboardView({
   );
   const urgentAlertsCount = alerts.filter((a) => a.severity === 'critica' || a.severity === 'alta').length;
   const completionPct = orders.length > 0 ? Math.round((closedCount / orders.length) * 100) : 0;
+  const pendingBalanceOrders = orders.filter((o) => Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0)) > 0);
+  const pendingBalanceTotal = pendingBalanceOrders.reduce(
+    (sum, o) => sum + Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0)),
+    0
+  );
 
   return (
     <div className="space-y-8 animate-atelier-in">
@@ -125,6 +131,19 @@ export function DashboardView({
                 className="atelier-btn-ghost px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
               >
                 <Wallet className="w-3.5 h-3.5 text-[#C8A267]" /> Corte de Caja
+              </button>
+            )}
+            {onOpenPendingBalances && pendingBalanceOrders.length > 0 && (
+              <button
+                onClick={onOpenPendingBalances}
+                aria-label="Ver pedidos con saldo pendiente"
+                className="px-3.5 py-2.5 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer bg-amber-950/60 hover:bg-amber-900/75 border border-amber-600/50 text-amber-200 transition"
+              >
+                <Wallet className="w-3.5 h-3.5 text-amber-300" />
+                <span>Cobranza: {formatCurrency(pendingBalanceTotal)}</span>
+                <span className="font-mono-folio text-[10px] px-1.5 py-0.5 rounded bg-amber-900/70 text-amber-100">
+                  {pendingBalanceOrders.length}
+                </span>
               </button>
             )}
             <button

@@ -270,6 +270,16 @@
   background: #C8A267;
 }
 
+/* Keyboard Accessibility Focus Ring (Brass High-Contrast) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #EAD2A8;
+  outline-offset: 2px;
+}
+
 @media print {
   body::before {
     display: none !important;
@@ -278,10 +288,16 @@
     visibility: hidden !important;
   }
   #printable-ticket-root,
-  #printable-ticket-root * {
+  #printable-ticket-root *,
+  #printable-manifest-root,
+  #printable-manifest-root *,
+  #printable-receipt-root,
+  #printable-receipt-root * {
     visibility: visible !important;
   }
-  #printable-ticket-root {
+  #printable-ticket-root,
+  #printable-manifest-root,
+  #printable-receipt-root {
     position: fixed !important;
     inset: 0 !important;
     width: 100% !important;

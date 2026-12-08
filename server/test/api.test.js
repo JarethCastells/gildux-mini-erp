@@ -270,3 +270,53 @@ test('9. Warranty rework cycle + QC 4/4 checklist + SLA turnaround metrics', asy
   const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
   assert.equal(del.status, 200);
 });
+
+test('10. Transfer bag manifest lifecycle: Plaza El Puente -> Taller Juriquilla -> receive', async () => {
+  const adminLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@gildux.mx', password: 'gildux2026' })
+  });
+  const authHeader = { Authorization: `Bearer ${adminLogin.data.token}` };
+
+  const created = await apiJson('/api/orders', {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({
+      customer_name: 'Cliente Valija E2E',
+      customer_phone: '524421234567',
+      origin_branch_id: 'plaza-el-puente',
+      pickup_branch_id: 'plaza-el-puente',
+      items: [
+        { category: 'calzado', item_name: 'Mocasines Valija', brand: 'Gucci', service_type: 'Limpieza', price: 750 }
+      ]
+    })
+  });
+  assert.equal(created.status, 201);
+  const orderId = created.data.id;
+  const itemId = created.data.items[0].id;
+
+  const bag = await apiJson('/api/transfers', {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({
+      from_branch_id: 'plaza-el-puente',
+      to_branch_id: 'juriquilla',
+      courier_name: 'Mensajero Test',
+      item_ids: [itemId],
+      notes: 'Prueba E2E valija'
+    })
+  });
+  assert.equal(bag.status, 201);
+  assert.equal(bag.data.status, 'en_transito');
+
+  const received = await apiJson(`/api/transfers/${bag.data.id}/receive`, {
+    method: 'POST',
+    headers: authHeader
+  });
+  assert.equal(received.status, 200);
+  assert.equal(received.data.status, 'recibida');
+
+  // Cleanup test order
+  const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
+  assert.equal(del.status, 200);
+});
