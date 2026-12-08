@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { ShoppingBag, Plus, Minus, AlertTriangle, CheckCircle2, Receipt } from 'lucide-react';
+import { ShoppingBag, Plus, Minus, AlertTriangle, CheckCircle2, Receipt, Printer } from 'lucide-react';
 import { api, formatCurrency, formatRelativeTime } from '../lib/api.js';
+import { SalesReceiptModal } from './SalesReceiptModal.jsx';
 
 export function LedernovPosView({
   products,
@@ -16,6 +17,7 @@ export function LedernovPosView({
   const canAdjustStock = permissions.canAdjustStock !== false;
   const [catFilter, setCatFilter] = useState('todas');
   const [selectedProd, setSelectedProd] = useState(null);
+  const [receiptSale, setReceiptSale] = useState(null);
   const [saleForm, setSaleForm] = useState({
     quantity: 1,
     payment_method: 'tarjeta',
@@ -53,6 +55,7 @@ export function LedernovPosView({
       });
       onProductUpdated(res.product);
       onSaleCreated(res.sale);
+      setReceiptSale(res.sale);
       setSelectedProd(null);
       setSaleForm({ quantity: 1, payment_method: 'tarjeta', order_folio: '', customer_name: '' });
       onNotifyToast(`Venta registrada: ${res.sale.quantity}x ${res.sale.product_name} (${formatCurrency(res.sale.total_amount)}).`);
@@ -265,11 +268,37 @@ export function LedernovPosView({
                 <span className="capitalize text-[#9B9080]">{s.payment_method}</span>
                 <span className="font-semibold text-emerald-400">{formatCurrency(s.total_amount)}</span>
                 <span className="text-[#8E8375]">{formatRelativeTime(s.created_at)}</span>
+                <button
+                  type="button"
+                  onClick={() => setReceiptSale(s)}
+                  title="Imprimir comprobante"
+                  className="p-1.5 rounded-md border border-[#C8A267]/24 text-[#EAD2A8] hover:bg-[#C8A267]/15 cursor-pointer"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           ))}
         </div>
       </div>
+
+      {receiptSale && (
+        <SalesReceiptModal
+          receipt={{
+            kind: 'Tienda Ledernov',
+            code: `LED-${String(receiptSale.id || 1).padStart(4, '0')}`,
+            branchName: receiptSale.branch_name || activeBranch?.short_name,
+            dateLabel: new Date(receiptSale.created_at || Date.now()).toLocaleString('es-MX'),
+            customerName: receiptSale.customer_name,
+            title: `${receiptSale.quantity}x ${receiptSale.product_name}`,
+            subtitle: `Precio unitario: ${formatCurrency((Number(receiptSale.total_amount) || 0) / Math.max(1, Number(receiptSale.quantity) || 1))}`,
+            orderFolio: receiptSale.order_folio,
+            paymentMethod: receiptSale.payment_method,
+            totalAmount: receiptSale.total_amount
+          }}
+          onClose={() => setReceiptSale(null)}
+        />
+      )}
     </div>
   );
 }

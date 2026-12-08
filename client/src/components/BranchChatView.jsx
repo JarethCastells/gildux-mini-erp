@@ -36,20 +36,23 @@ export function BranchChatView({ messages, branches, activeBranchId, orders, onS
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+    <div className="space-y-5 animate-atelier-in">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Chat Interno entre Sucursales
+          <div className="atelier-eyebrow">Coordinación en Tiempo Real · Querétaro</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+            Chat Interno <span className="italic text-[#EAD2A8] font-normal">entre Sucursales</span>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Comunicación en tiempo real entre Taller Juriquilla, Plaza El Puente y Antea.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Comunicación instantánea vía WebSockets entre Taller Central Juriquilla, Plaza El Puente y Antea.
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-full">
+        <div className="flex items-center gap-2 text-xs font-mono-folio text-emerald-400 bg-emerald-950/50 border border-emerald-800/60 px-3 py-1.5 rounded-md">
           <Radio className="w-3.5 h-3.5 animate-pulse" /> Sincronizado en vivo
         </div>
       </div>
+
+      <div className="brass-divider" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Online branches sidebar */}

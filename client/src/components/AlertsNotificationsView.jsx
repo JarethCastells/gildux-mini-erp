@@ -179,23 +179,24 @@ export function AlertsNotificationsView({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-6 animate-atelier-in">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Alertas Inteligentes, WhatsApp (OpenWA) y Correo
+          <div className="atelier-eyebrow">Automatización &amp; Mensajería · Querétaro</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+            Alertas Inteligentes <span className="italic text-[#EAD2A8] font-normal">&amp; OpenWA</span>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Detección automática en segundo plano de pedidos sin atender o por vencer, con respuesta directa al cliente.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Detección automática en segundo plano de pedidos sin atender o por vencer, WhatsApp (OpenWA) y Correo SMTP real.
           </p>
         </div>
 
-        <div className="flex items-center gap-3 bg-[#120F0D] border border-[#C8A267]/18 rounded-xl px-3.5 py-2 text-xs">
+        <div className="flex items-center gap-3 atelier-panel atelier-corners rounded-lg px-3.5 py-2.5 text-xs">
           <div className="flex items-center gap-2 text-[#DFD3C3]">
             <Activity className="w-4 h-4 text-emerald-400" />
             <div>
               <div className="font-medium text-white">Monitor Automático (cada {workerStatus?.intervalMinutes || 5} min)</div>
-              <div className="text-[11px] text-[#8E8375]">
+              <div className="text-[11px] font-mono-folio text-[#8E8375]">
                 {workerStatus?.lastRunAt
                   ? `Último escaneo: ${formatRelativeTime(workerStatus.lastRunAt)} · #${workerStatus.totalScans}`
                   : 'Activo en segundo plano'}
@@ -205,13 +206,15 @@ export function AlertsNotificationsView({
           <button
             onClick={handleManualScan}
             disabled={scanning}
-            className="px-2.5 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1 cursor-pointer"
+            className="atelier-btn-ghost px-2.5 py-1.5 rounded-md text-[#EAD2A8] flex items-center gap-1 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
             {scanning ? 'Escaneando...' : 'Escanear'}
           </button>
         </div>
       </div>
+
+      <div className="brass-divider" />
 
       {/* Active alerts */}
       <div className="space-y-3">

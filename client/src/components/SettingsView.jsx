@@ -84,15 +84,18 @@ export function SettingsView({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-atelier-in">
       <div>
-        <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-          Configuración y Preferencias
+        <div className="atelier-eyebrow">Maison GILDUX · Sistema &amp; Accesos</div>
+        <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+          Configuración <span className="italic text-[#EAD2A8] font-normal">&amp; Preferencias</span>
         </h1>
         <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
-          Administra sonido, notificaciones en vivo, tu sesión actual y cuentas de personal.
+          Administra sonido, avisos en vivo, contraseña de tu sesión, cuentas de personal y respaldos autenticados.
         </p>
       </div>
+
+      <div className="brass-divider" />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Audio & Notification Preferences */}

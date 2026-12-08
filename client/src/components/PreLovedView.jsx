@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X } from 'lucide-react';
+import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X, Printer } from 'lucide-react';
 import { api, CATEGORIES, formatCurrency } from '../lib/api.js';
+import { SalesReceiptModal } from './SalesReceiptModal.jsx';
 
 export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, onItemAdded, onNotifyToast }) {
   const [showAdd, setShowAdd] = useState(false);
   const [sellingItem, setSellingItem] = useState(null);
+  const [receiptItem, setReceiptItem] = useState(null);
   const [buyerName, setBuyerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('tarjeta');
   const [form, setForm] = useState({
@@ -50,6 +52,7 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
         payment_method: paymentMethod
       });
       onItemUpdated(updated);
+      setReceiptItem(updated);
       setSellingItem(null);
       setBuyerName('');
       onNotifyToast(`Venta PreLoved registrada: ${updated.brand} ${updated.title} (${formatCurrency(updated.price)}).`);
@@ -247,9 +250,18 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
 
               <div className="pt-3 border-t border-[#C8A267]/14 flex items-center justify-between text-xs">
                 {isSold ? (
-                  <span className="text-[#9B9080]">
-                    Vendido a <strong className="text-white">{item.buyer_name}</strong> ({item.payment_method})
-                  </span>
+                  <div className="w-full flex items-center justify-between gap-2">
+                    <span className="text-[#9B9080]">
+                      Vendido a <strong className="text-white">{item.buyer_name}</strong> ({item.payment_method})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setReceiptItem(item)}
+                      className="px-2.5 py-1 rounded-md border border-[#C8A267]/30 text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Printer className="w-3.5 h-3.5" /> Recibo
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <span className="text-[#8E8375] flex items-center gap-1">
@@ -268,6 +280,24 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
           );
         })}
       </div>
+
+      {receiptItem && (
+        <SalesReceiptModal
+          receipt={{
+            kind: 'Boutique PreLoved',
+            code: receiptItem.code || `PLV-${receiptItem.id}`,
+            branchName: receiptItem.branch_name,
+            dateLabel: new Date(receiptItem.sold_at || Date.now()).toLocaleString('es-MX'),
+            customerName: receiptItem.buyer_name || 'Cliente Boutique',
+            title: `${receiptItem.brand} — ${receiptItem.title}`,
+            subtitle: `Condición: ${receiptItem.condition_grade}`,
+            paymentMethod: receiptItem.payment_method || 'tarjeta',
+            totalAmount: receiptItem.price,
+            cert: receiptItem.authenticity_cert
+          }}
+          onClose={() => setReceiptItem(null)}
+        />
+      )}
     </div>
   );
 }

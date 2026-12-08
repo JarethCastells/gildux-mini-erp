@@ -30,15 +30,18 @@ export function BranchesView({ branches, permissions = {}, onBranchUpdated, onNo
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-atelier-in">
       <div>
-        <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-          Directorio de Sucursales — Querétaro
+        <div className="atelier-eyebrow">Red de Boutiques · Querétaro</div>
+        <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+          Directorio de <span className="italic text-[#EAD2A8] font-normal">Sucursales</span>
         </h1>
-        <p className="text-sm text-[#9B9080] mt-1">
-          3 sucursales conectadas en tiempo real. Solo <strong className="text-[#EAD2A8]">Sucursal Juriquilla</strong> cuenta con Taller Central de restauración.
+        <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+          3 boutiques sincronizadas en tiempo real. Solo <strong className="text-[#EAD2A8]">Sucursal Juriquilla</strong> cuenta con Taller Central de restauración.
         </p>
       </div>
+
+      <div className="brass-divider" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {branches.map((b) => {

@@ -101,7 +101,12 @@
 - **Exportación CSV de Cortes de Caja y Bitácora de Auditoría**: botones de descarga CSV en `CashRegisterView.jsx` (movimientos + resumen por método de pago del periodo) y `AuditLogView.jsx` (eventos filtrados por rol y sucursal) para contabilidad mensual de las 3 boutiques en Querétaro.
 - **Pruebas Automatizadas de Rango de Fechas (`8/8` pruebas pasando)** en `server/test/api.test.js` validando `/api/reports/summary?from=&to=` y `/api/cash-register/summary?from=&to=`, más respaldo diario actualizado.
 
-## Fase 22 (Siguiente ciclo 3h)
-- **Rediseño Editorial de `AlertsNotificationsView.jsx`, `BranchChatView.jsx`, `BranchesView.jsx` y `SettingsView.jsx`** para pulir el 100% de las pantallas operativas con `.atelier-eyebrow`, `.atelier-corners` y controles a medida.
-- **Comprobante de Venta Ledernov / PreLoved Imprimible** para entregar recibo físico o PDF de mostrador al vender productos de cuidado o piezas PreLoved.
-- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** incorporando el rediseño Maison GILDUX, Escáner QR, Paleta `Ctrl+K`, Comparador Antes/Después y 8/8 pruebas automatizadas.
+## Fase 22 (Completada)
+- **Rediseño Editorial de `AlertsNotificationsView.jsx`, `BranchChatView.jsx`, `BranchesView.jsx` y `SettingsView.jsx`**: completada al 100% la unificación visual *Maison GILDUX Atelier* en todos los módulos operativos con `.atelier-eyebrow`, `.brass-divider`, `.atelier-corners` y `animate-atelier-in`.
+- **Comprobante de Venta Ledernov / PreLoved Imprimible (`SalesReceiptModal.jsx`)**: recibo físico / PDF de mostrador con certificado de autenticidad para PreLoved y vínculo opcional a folio de ticket, integrado en `LedernovPosView.jsx` y `PreLovedView.jsx`.
+- **Refresco de Respaldos y PDF Maestro de Entrega**: ejecutado `npm run backup` (18 tablas, retención 7 días) y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` reflejando *Maison GILDUX Atelier*, Escáner QR, Paleta `Ctrl+K`, Comparador Antes/Después, Recibos Imprimibles y 8/8 pruebas automatizadas.
+
+## Fase 23 (Siguiente ciclo 3h)
+- **Historial y Métricas de Garantías / Retrabajos en `ReportsView.jsx`**: tarjeta de control de calidad del Taller Central Juriquilla mostrando tasa de garantías, retrabajos activos y cumplimiento de checklist QC 4/4.
+- **Búsqueda y Filtro Rápido en `ShipmentsView.jsx` y `PreLovedView.jsx`** (por número de guía, marca, cliente o estatus).
+- **Atajos de Teclado Globales y Guía Rápida (`?`)** dentro de la Paleta de Comandos (`Ctrl+K`) para acelerar la operación en mostrador.
