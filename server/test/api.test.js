@@ -12,10 +12,14 @@ async function apiJson(path, options = {}) {
   return { status: res.status, data };
 }
 
-test('1. Health check responds OK', async () => {
+test('1. Health check responds OK with operational telemetry', async () => {
   const { status, data } = await apiJson('/api/health');
   assert.equal(status, 200);
   assert.equal(data.ok, true);
+  assert.equal(data.branchesCount, 3);
+  assert.ok(data.tablesCount >= 18, `Expected >=18 tables, got ${data.tablesCount}`);
+  assert.ok(typeof data.uptimeSeconds === 'number' && data.uptimeSeconds >= 0);
+  assert.ok(typeof data.dbMode === 'string' && data.dbMode.length > 0);
 });
 
 test('2. Exactly 3 Querétaro branches and ONLY Juriquilla has workshop', async () => {

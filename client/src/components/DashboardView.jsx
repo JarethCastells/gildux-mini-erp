@@ -337,6 +337,11 @@ export function DashboardView({
                       <div className="text-[11px] text-[#9B9080] mt-1 flex items-center gap-3 flex-wrap">
                         <span className="flex items-center gap-1">
                           <MapPin className="w-3 h-3 text-[#C8A267]" /> {o.origin_branch_name}
+                          {o.pickup_branch_id && o.pickup_branch_id !== o.origin_branch_id && (
+                            <span className="ml-1 text-[10px] px-1.5 py-0.2 rounded bg-sky-950/75 border border-sky-700/50 text-sky-200">
+                              → Entrega: {o.pickup_branch_name}
+                            </span>
+                          )}
                         </span>
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3 text-[#8E8375]" /> {o.due_date}

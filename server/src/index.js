@@ -260,7 +260,30 @@ function computeAlerts() {
 // ---------- REST API ROUTES ----------
 
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'gildux-mini-erp', time: new Date().toISOString() });
+  let dbMode = 'unknown';
+  let tablesCount = 0;
+  let ordersCount = 0;
+  let branchesCount = 0;
+  try {
+    const jm = db.prepare('PRAGMA journal_mode').get();
+    dbMode = String(jm?.journal_mode || 'unknown').toLowerCase();
+    tablesCount = db.prepare("SELECT COUNT(*) AS c FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get()?.c || 0;
+    ordersCount = db.prepare('SELECT COUNT(*) AS c FROM orders').get()?.c || 0;
+    branchesCount = db.prepare('SELECT COUNT(*) AS c FROM branches').get()?.c || 0;
+  } catch {
+    // ignore
+  }
+  res.json({
+    ok: true,
+    service: 'gildux-mini-erp',
+    version: '1.0.0',
+    uptimeSeconds: Math.floor(process.uptime()),
+    dbMode,
+    tablesCount,
+    ordersCount,
+    branchesCount,
+    time: new Date().toISOString()
+  });
 });
 
 // Authentication & Staff Accounts

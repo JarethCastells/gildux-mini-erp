@@ -974,6 +974,33 @@ export default function App() {
 
               <div className="brass-divider" />
 
+              {(statusFilter !== 'todos' ||
+                branchFilter !== 'todas' ||
+                priorityFilter !== 'todas' ||
+                paymentFilter !== 'todos' ||
+                categoryFilter !== 'todas' ||
+                searchQuery.trim() !== '') && (
+                <div className="flex items-center justify-between gap-3 flex-wrap px-3.5 py-2.5 rounded-lg bg-[#14110E] border border-[#C8A267]/25 text-xs">
+                  <span className="font-mono-gildux text-[#DFD3C3]">
+                    Mostrando <strong className="text-[#EAD2A8]">{filteredOrders.length}</strong> de {orders.length} folios
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter('todos');
+                      setBranchFilter('todas');
+                      setPriorityFilter('todas');
+                      setPaymentFilter('todos');
+                      setCategoryFilter('todas');
+                      setSearchQuery('');
+                    }}
+                    className="text-[#EAD2A8] hover:text-white underline underline-offset-2 flex items-center gap-1 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" /> Limpiar filtros
+                  </button>
+                </div>
+              )}
+
               {/* Mobile Claim-Check Stub View (< md) */}
               <div className="md:hidden space-y-3">
                 {filteredOrders.map((o) => {
@@ -1072,7 +1099,14 @@ export default function App() {
                                 {o.metrics.delivered_items} de {o.metrics.total_items} entregadas
                               </div>
                             </td>
-                            <td className="px-4 py-3.5 text-xs text-[#DFD3C3]">{o.origin_branch_name}</td>
+                            <td className="px-4 py-3.5 text-xs text-[#DFD3C3]">
+                              <div>{o.origin_branch_name}</div>
+                              {o.pickup_branch_id && o.pickup_branch_id !== o.origin_branch_id && (
+                                <span className="inline-block mt-1 text-[10px] px-1.5 py-0.5 rounded bg-sky-950/75 border border-sky-700/50 text-sky-200">
+                                  Entrega → {o.pickup_branch_name}
+                                </span>
+                              )}
+                            </td>
                             <td className="px-4 py-3.5 text-xs font-mono-gildux text-[#DFD3C3] whitespace-nowrap">{o.due_date}</td>
                             <td className="px-4 py-3.5 whitespace-nowrap">
                               <span className={`text-[10.5px] px-2.5 py-1 rounded-full border ${meta.badge}`}>
