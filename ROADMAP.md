@@ -106,7 +106,12 @@
 - **Comprobante de Venta Ledernov / PreLoved Imprimible (`SalesReceiptModal.jsx`)**: recibo físico / PDF de mostrador con certificado de autenticidad para PreLoved y vínculo opcional a folio de ticket, integrado en `LedernovPosView.jsx` y `PreLovedView.jsx`.
 - **Refresco de Respaldos y PDF Maestro de Entrega**: ejecutado `npm run backup` (18 tablas, retención 7 días) y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` reflejando *Maison GILDUX Atelier*, Escáner QR, Paleta `Ctrl+K`, Comparador Antes/Después, Recibos Imprimibles y 8/8 pruebas automatizadas.
 
-## Fase 23 (Siguiente ciclo 3h)
-- **Historial y Métricas de Garantías / Retrabajos en `ReportsView.jsx`**: tarjeta de control de calidad del Taller Central Juriquilla mostrando tasa de garantías, retrabajos activos y cumplimiento de checklist QC 4/4.
-- **Búsqueda y Filtro Rápido en `ShipmentsView.jsx` y `PreLovedView.jsx`** (por número de guía, marca, cliente o estatus).
-- **Atajos de Teclado Globales y Guía Rápida (`?`)** dentro de la Paleta de Comandos (`Ctrl+K`) para acelerar la operación en mostrador.
+## Fase 23 (Completada)
+- **Métricas de Control de Calidad (QC 4/4) y Garantías en `ReportsView.jsx` + Backend `/api/reports/summary`**: nuevo bloque `quality` calculado desde SQLite (`qcPassRate`, `qcApprovedCount`, `warrantyRate`, `activeReworks`, `totalWarranties` y lista de retrabajos recientes) renderizado en estética *Maison GILDUX Atelier* dentro de Reportes Ejecutivos.
+- **Búsqueda y Filtros Rápidos en `ShipmentsView.jsx` y `PreLovedView.jsx`**: filtrado instantáneo por guía/paquetería/cliente/estatus en Envíos Nacionales y por marca/modelo/código/estatus/sucursal en Boutique PreLoved.
+- **Guía Rápida de Atajos de Mostrador (`?`) en `CommandPaletteModal.jsx`**: presionar `?` fuera de campos de texto abre la paleta de comandos con la leyenda completa de atajos (`/`, `Alt+N`, `Alt+Q`, `Ctrl+K`, `?`, `Esc`).
+
+## Fase 24 (Siguiente ciclo 3h)
+- **Exportación CSV de Catálogo Ledernov & Clientes CRM** para campañas de reactivación VIP y conteo físico de inventario en las 3 boutiques.
+- **Etiqueta de Tiempo Promedio de Restauración (SLA real en días)** en `ReportsView.jsx` y `WorkshopBoard.jsx` para detectar cuellos de botella en el Taller Central Juriquilla.
+- **Prueba Automatizada #9 (Ciclo de Garantía/Retrabajo + QC 4/4)** en `server/test/api.test.js`.

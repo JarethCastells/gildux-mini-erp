@@ -205,6 +205,7 @@ test('8. Date-range filtering works on Reports Summary and Cash Register Summary
   const rep = await apiJson(`/api/reports/summary?from=${weekAgo}&to=${today}`);
   assert.equal(rep.status, 200);
   assert.ok(rep.data.totals && typeof rep.data.totals.grandRevenue === 'number');
+  assert.ok(rep.data.quality && typeof rep.data.quality.qcPassRate === 'number');
   assert.ok(Array.isArray(rep.data.byBranch) && rep.data.byBranch.length === 3);
 
   const cash = await apiJson(`/api/cash-register/summary?from=${weekAgo}&to=${today}&branch=todas`);

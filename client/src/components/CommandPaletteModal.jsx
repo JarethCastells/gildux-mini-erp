@@ -223,27 +223,36 @@ export function CommandPaletteModal({
           )}
         </div>
 
-        {/* Keyboard Legend Footer */}
-        <div className="px-5 py-2.5 border-t border-[#C8A267]/16 bg-[#0C0A08] flex items-center justify-between text-[10px] text-[#8E8375]">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-1">
-              <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">↑↓</kbd>
-              Navegar
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">
-                <CornerDownLeft className="w-2.5 h-2.5 inline" />
-              </kbd>
-              Abrir
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">Esc</kbd>
-              Cerrar
+        {/* Keyboard Legend & Counter Shortcuts Strip */}
+        <div className="px-5 py-3 border-t border-[#C8A267]/16 bg-[#0C0A08] space-y-2 text-[10px] text-[#8E8375]">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-3 flex-wrap">
+              <span className="inline-flex items-center gap-1">
+                <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">↑↓</kbd>
+                Navegar
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">
+                  <CornerDownLeft className="w-2.5 h-2.5 inline" />
+                </kbd>
+                Abrir
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <kbd className="font-mono-gildux px-1.5 py-0.5 rounded bg-[#181410] border border-[#C8A267]/20 text-[#EAD2A8]">Esc</kbd>
+                Cerrar
+              </span>
+            </div>
+            <span className="inline-flex items-center gap-1 font-mono-gildux text-[#C8A267]">
+              <Command className="w-3 h-3" /> GILDUX Atelier Command
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 font-mono-gildux text-[#C8A267]">
-            <Command className="w-3 h-3" /> GILDUX Atelier Command
-          </span>
+          <div className="pt-2 border-t border-[#C8A267]/10 flex items-center gap-3 flex-wrap text-[9.5px] text-[#7D7366]">
+            <span className="uppercase tracking-[0.16em] text-[#C8A267]">Atajos Mostrador:</span>
+            <span><kbd className="font-mono-gildux text-[#EAD2A8]">/</kbd> Buscar</span>
+            <span><kbd className="font-mono-gildux text-[#EAD2A8]">Alt+N</kbd> Nuevo Ticket</span>
+            <span><kbd className="font-mono-gildux text-[#EAD2A8]">Alt+Q</kbd> Escáner QR</span>
+            <span><kbd className="font-mono-gildux text-[#EAD2A8]">Ctrl+K</kbd> / <kbd className="font-mono-gildux text-[#EAD2A8]">?</kbd> Comandos</span>
+          </div>
         </div>
       </div>
     </div>

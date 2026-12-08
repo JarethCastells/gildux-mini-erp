@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X, Printer } from 'lucide-react';
+import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X, Printer, Search } from 'lucide-react';
 import { api, CATEGORIES, formatCurrency } from '../lib/api.js';
 import { SalesReceiptModal } from './SalesReceiptModal.jsx';
 
@@ -9,6 +9,9 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
   const [receiptItem, setReceiptItem] = useState(null);
   const [buyerName, setBuyerName] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('tarjeta');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('todos');
+  const [branchFilter, setBranchFilter] = useState('todas');
   const [form, setForm] = useState({
     title: '',
     brand: '',
@@ -64,6 +67,20 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
   const availableCount = items.filter((i) => i.status === 'disponible').length;
   const availableValue = items.filter((i) => i.status === 'disponible').reduce((sum, i) => sum + (Number(i.price) || 0), 0);
   const soldValue = items.filter((i) => i.status === 'vendido').reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+
+  const filteredItems = items.filter((item) => {
+    if (statusFilter !== 'todos' && item.status !== statusFilter) return false;
+    if (branchFilter !== 'todas' && item.branch_id !== branchFilter) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase();
+      return (
+        (item.brand || '').toLowerCase().includes(q) ||
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.code || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   return (
     <div className="space-y-6">
@@ -204,8 +221,40 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
         </form>
       )}
 
+      {/* Quick Search & Filters */}
+      <div className="flex flex-col sm:flex-row gap-2.5">
+        <div className="relative flex-1">
+          <Search className="w-3.5 h-3.5 text-[#8E8375] absolute left-3 top-1/2 -translate-y-1/2" />
+          <input
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder="Buscar por marca, modelo o código PreLoved..."
+            className="atelier-input w-full rounded-lg pl-9 pr-3 py-2 text-xs"
+          />
+        </div>
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="atelier-input rounded-lg px-3 py-2 text-xs"
+        >
+          <option value="todos">Estatus: Todos ({items.length})</option>
+          <option value="disponible">Disponible ({availableCount})</option>
+          <option value="vendido">Vendido</option>
+        </select>
+        <select
+          value={branchFilter}
+          onChange={(e) => setBranchFilter(e.target.value)}
+          className="atelier-input rounded-lg px-3 py-2 text-xs"
+        >
+          <option value="todas">Sucursal: Todas</option>
+          {branches.map((b) => (
+            <option key={b.id} value={b.id}>{b.short_name}</option>
+          ))}
+        </select>
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {items.map((item) => {
+        {filteredItems.map((item) => {
           const isSold = item.status === 'vendido';
           return (
             <div

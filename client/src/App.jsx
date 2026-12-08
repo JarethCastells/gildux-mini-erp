@@ -219,6 +219,9 @@ export default function App() {
       if (e.key === '/' && !inInput) {
         e.preventDefault();
         searchInputRef.current?.focus();
+      } else if (e.key === '?' && !inInput) {
+        e.preventDefault();
+        setShowCommandPalette(true);
       } else if (e.altKey && e.key.toLowerCase() === 'q') {
         e.preventDefault();
         setShowQrScanner(true);

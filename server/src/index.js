@@ -1283,6 +1283,46 @@ app.get('/api/reports/summary', (req, res) => {
 
   const lowStockProducts = products.filter((p) => p.stock <= p.min_stock);
 
+  // Quality Control (QC 4/4) & Warranty / Rework metrics for Taller Central Juriquilla
+  const orderById = Object.fromEntries(orders.map((o) => [o.id, o]));
+  const QC_KEYS = ['limpieza', 'hidratacion', 'color_acabado', 'empaque_cubrepolvo'];
+  let qcApprovedCount = 0;
+  let qcEligibleCount = 0;
+  let totalWarranties = 0;
+  let activeReworks = 0;
+  const warrantyItems = [];
+
+  for (const it of items) {
+    let qc = {};
+    try {
+      qc = JSON.parse(it.qc_checks_json || '{}');
+    } catch {
+      qc = {};
+    }
+    const passed = QC_KEYS.filter((k) => Boolean(qc[k])).length;
+    if (['listo_taller', 'listo_entrega', 'entregado'].includes(it.status) || passed > 0) {
+      qcEligibleCount += 1;
+      if (passed === QC_KEYS.length) qcApprovedCount += 1;
+    }
+    const wCount = Number(it.warranty_count) || 0;
+    if (wCount > 0) {
+      totalWarranties += wCount;
+      if (it.status !== 'entregado') activeReworks += 1;
+      const ord = orderById[it.order_id];
+      warrantyItems.push({
+        id: it.id,
+        folio: ord?.folio || '',
+        customer_name: ord?.customer_name || '',
+        item_name: it.item_name,
+        status: it.status,
+        warranty_count: wCount,
+        warranty_reason: it.warranty_reason || ''
+      });
+    }
+  }
+  const qcPassRate = qcEligibleCount > 0 ? Math.round((qcApprovedCount / qcEligibleCount) * 100) : 100;
+  const warrantyRate = items.length > 0 ? Number(((warrantyItems.length / items.length) * 100).toFixed(1)) : 0;
+
   res.json({
     range: { from: fromStr || null, to: toStr || null },
     totals: {
@@ -1300,6 +1340,16 @@ app.get('/api/reports/summary', (req, res) => {
       totalItems: items.length,
       deliveredItems: items.filter((i) => i.status === 'entregado').length,
       inWorkshopItems: items.filter((i) => i.status === 'en_taller').length
+    },
+    quality: {
+      qcApprovedCount,
+      qcEligibleCount,
+      qcPassRate,
+      warrantyItemsCount: warrantyItems.length,
+      totalWarranties,
+      activeReworks,
+      warrantyRate,
+      recentWarranties: warrantyItems.slice(0, 6)
     },
     byBranch,
     byCategory,

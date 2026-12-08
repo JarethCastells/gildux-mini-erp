@@ -7,7 +7,8 @@ import {
   ArrowRight,
   MessageCircle,
   ExternalLink,
-  X
+  X,
+  Search
 } from 'lucide-react';
 import { api, formatRelativeTime } from '../lib/api.js';
 
@@ -30,6 +31,8 @@ function getNextShipmentStatus(current) {
 export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUpdated, onNotifyToast }) {
   const [showForm, setShowForm] = useState(false);
   const [filterDir, setFilterDir] = useState('todos');
+  const [filterStatus, setFilterStatus] = useState('todos');
+  const [searchTerm, setSearchTerm] = useState('');
   const [busyId, setBusyId] = useState(null);
   const [waLinks, setWaLinks] = useState({});
   const [form, setForm] = useState({
@@ -45,7 +48,21 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
     notes: ''
   });
 
-  const filtered = shipments.filter((s) => (filterDir === 'todos' ? true : s.direction === filterDir));
+  const filtered = shipments.filter((s) => {
+    if (filterDir !== 'todos' && s.direction !== filterDir) return false;
+    if (filterStatus !== 'todos' && s.status !== filterStatus) return false;
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase();
+      return (
+        (s.tracking_number || '').toLowerCase().includes(q) ||
+        (s.customer_name || '').toLowerCase().includes(q) ||
+        (s.carrier || '').toLowerCase().includes(q) ||
+        (s.order_folio || '').toLowerCase().includes(q) ||
+        (s.origin_city || '').toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   function handleDirectionChange(direction) {
     setForm((prev) => ({
@@ -139,14 +156,33 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-[#8E8375] absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <input
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Guía, cliente o paquetería..."
+              className="atelier-input rounded-lg pl-8 pr-3 py-2 text-xs w-48 sm:w-56"
+            />
+          </div>
           <select
             value={filterDir}
             onChange={(e) => setFilterDir(e.target.value)}
             className="atelier-input rounded-lg px-3 py-2 text-xs"
           >
-            <option value="todos">Todos los envíos ({shipments.length})</option>
+            <option value="todos">Dirección: Todas ({shipments.length})</option>
             <option value="entrante">Entrantes a Juriquilla</option>
             <option value="retorno">Retornos al Cliente</option>
+          </select>
+          <select
+            value={filterStatus}
+            onChange={(e) => setFilterStatus(e.target.value)}
+            className="atelier-input rounded-lg px-3 py-2 text-xs"
+          >
+            <option value="todos">Estatus: Todos</option>
+            {SHIPMENT_STATUSES.map((st) => (
+              <option key={st.key} value={st.key}>{st.label}</option>
+            ))}
           </select>
           <button
             onClick={() => setShowForm((v) => !v)}

@@ -401,6 +401,83 @@ export function ReportsView({ onNotifyToast }) {
         </div>
       </div>
 
+      {/* Quality Control (QC 4/4) & Warranties — Taller Central Juriquilla */}
+      {report.quality && (
+        <div className="atelier-panel atelier-corners rounded-lg p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[#C8A267]/16">
+            <div>
+              <div className="atelier-eyebrow">Excelencia Artesanal · Taller Juriquilla</div>
+              <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-0.5">
+                Control de Calidad (QC 4/4) &amp; Garantías
+              </h2>
+            </div>
+            <span className="font-mono-gildux text-xs text-emerald-300">
+              Aprobación QC: {report.quality.qcPassRate}% ({report.quality.qcApprovedCount}/{report.quality.qcEligibleCount})
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Checklist QC 4/4</div>
+              <div className="font-serif-gildux text-3xl text-emerald-300 mt-1 tabular-nums">
+                {report.quality.qcPassRate}%
+              </div>
+              <div className="h-1 bg-[#1D1813] mt-2 overflow-hidden">
+                <div className="h-full bg-emerald-400" style={{ width: `${Math.max(8, report.quality.qcPassRate)}%` }} />
+              </div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Tasa Garantías</div>
+              <div className="font-serif-gildux text-3xl text-[#EAD2A8] mt-1 tabular-nums">
+                {report.quality.warrantyRate}%
+              </div>
+              <div className="text-[10.5px] text-[#9B9080] mt-1">
+                {report.quality.warrantyItemsCount} pieza(s) con garantía
+              </div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Retrabajos Activos</div>
+              <div className={`font-serif-gildux text-3xl mt-1 tabular-nums ${report.quality.activeReworks > 0 ? 'text-amber-300' : 'text-[#F5EFE4]'}`}>
+                {String(report.quality.activeReworks).padStart(2, '0')}
+              </div>
+              <div className="text-[10.5px] text-[#9B9080] mt-1">en taller sin costo</div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/16">
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Total Reingresos</div>
+              <div className="font-serif-gildux text-3xl text-[#F5EFE4] mt-1 tabular-nums">
+                {String(report.quality.totalWarranties).padStart(2, '0')}
+              </div>
+              <div className="text-[10.5px] text-[#9B9080] mt-1">garantías históricas</div>
+            </div>
+          </div>
+
+          {report.quality.recentWarranties?.length > 0 && (
+            <div className="space-y-2 pt-2 border-t border-[#C8A267]/14">
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[#C8A267]">
+                Últimas Piezas en Garantía / Retrabajo
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                {report.quality.recentWarranties.map((w) => (
+                  <div key={w.id} className="ticket-stub rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <div className="font-medium text-[#F5EFE4] truncate">
+                        <span className="font-mono-gildux text-[#EAD2A8]">#{w.folio}</span> · {w.item_name}
+                      </div>
+                      <div className="text-[11px] text-[#9B9080] truncate">
+                        {w.customer_name}{w.warranty_reason ? ` — ${w.warranty_reason}` : ''}
+                      </div>
+                    </div>
+                    <span className="font-mono-gildux text-[10px] px-2 py-0.5 rounded bg-rose-950/75 border border-rose-700/50 text-rose-200 shrink-0">
+                      Garantía #{w.warranty_count}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Payment methods + Low stock Ledernov alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="atelier-panel rounded-lg p-5 space-y-3.5">
