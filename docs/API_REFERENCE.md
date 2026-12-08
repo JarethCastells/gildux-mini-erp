@@ -1,83 +1,99 @@
-# Referencia de API REST — GILDUX Mini ERP
+# Referencia de API — GILDUX Restoration Gallery Mini ERP
 
-Base URL local: `http://localhost:4000`
-Headers estándar enviados por el cliente (`client/src/lib/api.js`):
-- `Content-Type: application/json`
-- `Authorization: Bearer <token>` (sesión iniciada)
-- `x-actor-role`, `x-actor-branch`, `x-actor-name` (trazabilidad en `audit_logs`)
+Base URL local: `http://localhost:4000`  
+WebSocket en tiempo real: `ws://localhost:4000/ws`
+
+Todas las respuestas de la API incluyen cabeceras de seguridad HTTP (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`).
 
 ---
 
-## 1. Autenticación y Usuarios
-| Método | Ruta | Descripción | Body / Params |
+## 1. Autenticación, RBAC y Usuarios
+
+| Método | Ruta | Acceso | Descripción |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/login` | Inicia sesión y crea token (7 días) | `{ email, password }` |
-| `GET` | `/api/auth/me` | Valida token Bearer actual | Header `Authorization` |
-| `POST` | `/api/auth/logout` | Invalida sesión actual | Header `Authorization` |
-| `GET` | `/api/users` | Lista cuentas de personal | — |
-| `POST` | `/api/users` | Crea nuevo usuario | `{ email, name, password, role, branch_id }` |
+| `POST` | `/api/auth/login` | Público (rate-limited: máx. 8 fallos / 10 min → `429`) | Inicia sesión y devuelve `{ token, user }`. |
+| `GET` | `/api/auth/me` | `Bearer <token>` | Valida la sesión activa y devuelve el usuario actual. |
+| `POST` | `/api/auth/logout` | `Bearer <token>` | Revoca la sesión activa en SQLite. |
+| `POST` | `/api/auth/change-password` | `Bearer <token>` | Cambia la contraseña del usuario autenticado. |
+| `GET` | `/api/users` | Admin (`requireRole('administrador')`) | Lista todas las cuentas de personal por sucursal. |
+| `POST` | `/api/users` | Admin | Crea un nuevo usuario asignado a rol y sucursal. |
+| `PATCH` | `/api/users/:id` | Admin | Activa/desactiva usuario (revoca sesiones) o actualiza rol/sucursal. |
 
-## 2. Sucursales
+---
+
+## 2. Sucursales (Red Querétaro: 2 Recepciones → 1 Taller Central)
+
+| Método | Ruta | Acceso | Descripción |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/branches` | Público / ERP | Devuelve exactamente las 3 sucursales de Querétaro (`juriquilla` con `has_workshop = true`, `plaza-el-puente`, `antea`) con conteo de piezas activas. |
+| `PATCH` | `/api/branches/:id` | Admin | Actualiza dirección, teléfono, horario y encargado. |
+
+---
+
+## 3. Pedidos Multi-Prenda, Taller Central, QC 4/4, Garantías y Fotos
+
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
-| `GET` | `/api/branches` | Lista las 3 sucursales con conteo de piezas activas y sesiones en línea |
-| `PATCH` | `/api/branches/:id` | Edita datos de una sucursal (`name`, `address`, `phone`, `hours`, `manager_name`) |
+| `GET` | `/api/orders` | Lista tickets hidratados con sus artículos, fotos, abonos y métricas (`total_items`, `delivered_items`, `pending_items`). |
+| `GET` | `/api/orders/folio/:folio` | Busca un ticket específico por número de folio (ej. `0047`). |
+| `GET` | `/api/orders/:id/timeline` | Línea de tiempo cronológica consolidada (creación, pagos, notificaciones y auditoría). |
+| `POST` | `/api/orders` | Crea un ticket multi-prenda y transmite `order:created` por WebSocket. |
+| `PATCH` | `/api/orders/:id` | Actualiza prioridad, fecha promesa, notas o estatus. |
+| `DELETE` | `/api/orders/:id` | Elimina un ticket y limpia sus archivos físicos de foto en `server/uploads/`. |
+| `POST` | `/api/orders/:id/items` | Agrega una nueva pieza a un ticket existente. |
+| `PATCH` | `/api/items/:id` | Actualiza estatus de una prenda (`recibido_sucursal` → `en_transito_taller` → `en_taller` → `listo_taller` → `listo_entrega` → `entregado`) o checklist `qc_checks` (4 puntos). Al entregar parcialmente mantiene el ticket en `entrega_parcial` abierto hasta la última pieza (`cerrado`). |
+| `POST` | `/api/items/:id/warranty` | Reingresa una pieza entregada sin costo al Taller Central Juriquilla incrementando `warranty_count` y reabriendo el ticket. |
+| `POST` | `/api/items/:id/photos` | Guarda foto `antes` o `despues` en disco (`server/uploads/*`) servida vía `/uploads/...`. |
+| `DELETE` | `/api/photos/:id` | Elimina el registro en SQLite y el archivo físico en disco. |
+| `POST` | `/api/orders/:id/payments` | Registra abono parcial o liquidación (`efectivo`, `tarjeta`, `transferencia`). |
+| `GET` | `/api/public/track/:folio` | Endpoint público del Portal del Cliente para rastreo sin autenticación. |
 
-## 3. Pedidos, Prendas, Fotos, QC, Garantías y Pagos
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/orders` | Lista pedidos hidratados con `items`, `payments`, `photos` y `metrics`. Filtros: `?status=&branch=&q=` |
-| `GET` | `/api/orders/folio/:folio` | Obtiene un pedido por folio (ej. `0047`) |
-| `GET` | `/api/orders/:id/timeline` | Cronología unificada del ticket (creación, pagos, notificaciones, auditoría, cierre) |
-| `POST` | `/api/orders` | Crea ticket multi-prenda (`customer_name`, `customer_phone`, `origin_branch_id`, `pickup_branch_id`, `due_date`, `items[]`) |
-| `PATCH` | `/api/orders/:id` | Actualiza fecha promesa, prioridad, sucursal de entrega o notas |
-| `POST` | `/api/orders/:id/items` | Agrega una prenda adicional a un ticket abierto |
-| `PATCH` | `/api/items/:id` | Actualiza `status`, `current_branch_id`, `notes` o `qc_checks` (recalcula cierre automático del ticket) |
-| `POST` | `/api/items/:id/warranty` | Reingresa una prenda entregada como garantía sin costo al Taller Central Juriquilla (`{ reason }`) |
-| `POST` | `/api/items/:id/photos` | Sube foto Antes/Después (`{ stage: 'antes'|'despues', data_url, caption }`) |
-| `DELETE` | `/api/photos/:id` | Elimina una fotografía |
-| `POST` | `/api/orders/:id/payments` | Registra abono o liquidación (`{ amount, method, reference, received_branch_id, note }`) |
+---
 
 ## 4. Logística de Valijas y Envíos Nacionales
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` | `/api/transfers` | Lista valijas de traslado entre sucursales y Taller Juriquilla |
-| `POST` | `/api/transfers` | Despacha nueva valija (`{ from_branch_id, to_branch_id, courier_name, item_ids[], notes }`) |
-| `POST` | `/api/transfers/:id/receive` | Confirma recepción en destino y actualiza estatus/sucursal de todas sus piezas |
-| `GET` | `/api/shipments` | Lista guías nacionales (`DHL`, `Estafeta`, `FedEx`, `UPS`, `99minutos`) |
-| `POST` | `/api/shipments` | Registra guía nacional entrante o de retorno |
-| `PATCH` | `/api/shipments/:id` | Actualiza etapa del envío nacional |
 
-## 5. Alertas, Notificaciones, OpenWA y Plantillas
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
-| `GET` | `/api/alerts` | Calcula alertas activas (vencidos, sin atender >24h, por vencer, listos) |
-| `GET` | `/api/system/worker-status` | Estado del monitor automático en segundo plano |
-| `POST` | `/api/alerts/scan` | Ejecuta escaneo inmediato y transmite por WebSocket |
-| `POST` | `/api/openwa/test` | Prueba conexión y latencia contra servidor OpenWA (`{ openwa_url, openwa_api_key }`) |
-| `GET` | `/api/notifications` | Historial de notificaciones enviadas |
-| `POST` | `/api/notifications/send` | Envía/registra notificación por WhatsApp (OpenWA + enlace `wa.me`) o Correo |
-| `GET` | `/api/templates` | Devuelve las 5 plantillas activas y sus valores predeterminados |
-| `GET` / `PATCH` | `/api/settings` | Lee o actualiza configuración OpenWA, umbrales y plantillas `tpl_*` |
+| `GET` | `/api/transfers` | Lista manifiestos de valijas de traslado entre boutiques y Taller Central Juriquilla. |
+| `POST` | `/api/transfers` | Crea y despacha una valija moviendo sus piezas a tránsito. |
+| `POST` | `/api/transfers/:id/receive` | Confirma recepción de valija y actualiza automáticamente el estatus/ubicación de todas sus piezas. |
+| `GET` / `POST` / `PATCH` | `/api/shipments` | Gestión de guías de paquetería nacional (`DHL`, `Estafeta`, `FedEx`, `UPS`, `99minutos`) centralizadas en Juriquilla. |
 
-## 6. Tienda Ledernov, Boutique PreLoved, Corte de Caja y Reportes
-| Método | Ruta | Descripción |
-| :--- | :--- | :--- |
-| `GET` / `PATCH` | `/api/products`, `/api/products/:id` | Catálogo Ledernov y ajuste de stock/precio |
-| `GET` / `POST` | `/api/product-sales` | Historial y registro de ventas en mostrador (descuenta stock) |
-| `GET` / `POST` | `/api/preloved`, `/api/preloved/:id/sell` | Vitrina PreLoved, alta y registro de venta |
-| `GET` | `/api/cash-register/summary` | Consolidado diario de caja (`?date=YYYY-MM-DD&branch=`) |
-| `POST` | `/api/cash-register/close` | Cierra turno de caja y guarda diferencia |
-| `GET` | `/api/reports/summary` | Métricas ejecutivas por sucursal, categoría, método de pago y stock bajo |
+---
 
-## 7. CRM, Citas, Chat, Auditoría, Respaldos y Portal Público
+## 5. Reportes Ejecutivos, Corte de Caja, CRM, Ledernov y PreLoved
+
+| Método | Ruta | Query Params | Descripción |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/reports/summary` | `from=YYYY-MM-DD`, `to=YYYY-MM-DD` | Métricas ejecutivas: `totals` (ingresos, cobranza, cumplimiento, `avgTurnaroundDays`), `quality` (`qcPassRate`, `qcApprovedCount`, `warrantyRate`, `activeReworks`, `recentWarranties`), `byBranch`, `byCategory`, `byPaymentMethod` y `lowStockProducts`. |
+| `GET` | `/api/cash-register/summary` | `from`, `to`, `branch` | Consolidado de caja por periodo y sucursal (`totals`, `grandTotal`, `movements`, `closings`). |
+| `POST` | `/api/cash-register/close` | — | Registra cierre de turno con cálculo de diferencia y auditoría. |
+| `GET` | `/api/customers` | — | Directorio CRM consolidado con nivel VIP, gasto acumulado (LTV) y saldo. |
+| `GET` / `PATCH` | `/api/products` | — | Catálogo e inventario de productos de cuidado **Ledernov**. |
+| `GET` / `POST` | `/api/product-sales` | — | Registro de ventas POS Ledernov vinculables a folios. |
+| `GET` / `POST` | `/api/preloved` | — | Vitrina de artículos de lujo **PreLoved**; `POST /api/preloved/:id/sell` registra venta. |
+| `GET` / `POST` / `PATCH` | `/api/appointments` | — | Agenda mensual de citas de valoración/recepción por sucursal. |
+
+---
+
+## 6. Alertas, OpenWA, SMTP, Chat, Auditoría y Respaldos
+
 | Método | Ruta | Descripción |
 | :--- | :--- | :--- |
-| `GET` | `/api/customers` | Directorio CRM consolidado con valor acumulado y nivel VIP |
-| `GET` / `POST` / `PATCH` | `/api/appointments`, `/api/appointments/:id` | Agenda de citas en sucursales |
-| `GET` / `POST` | `/api/chat` | Mensajes del chat interno entre las 3 sucursales |
-| `GET` | `/api/audit` | Bitácora de auditoría (`?role=&branch=`) |
-| `GET` | `/api/system/backup/json` | Descarga snapshot JSON completo de la base de datos |
-| `GET` | `/api/system/backup/sqlite` | Descarga archivo binario `gildux_erp.sqlite` |
-| `GET` | `/api/public/track/:folio` | Rastreo público sin login para el Portal del Cliente (incluye fotos Antes/Después) |
-| `GET` | `/api/health` | Verificación de salud del servicio |
+| `GET` | `/api/alerts` | Alertas inteligentes activas (vencidos, sin atender >24h, por vencer, listos). |
+| `POST` | `/api/alerts/scan` | Ejecuta escaneo manual del monitor y transmite `alerts:refresh`. |
+| `GET` | `/api/system/worker-status` | Estado del worker automático de alertas (cada 5 min). |
+| `POST` | `/api/openwa/test` | Diagnóstico de conectividad en vivo contra servidor OpenWA. |
+| `POST` | `/api/smtp/test` | Diagnóstico SMTP administrativo (`nodemailer`, requiere rol Admin). |
+| `GET` / `POST` | `/api/notifications` | Historial y envío de notificaciones WhatsApp / SMTP con plantillas dinámicas (`/api/templates`). |
+| `GET` / `POST` | `/api/chat` | Chat interno en tiempo real entre las 3 sucursales. |
+| `GET` | `/api/audit` | Bitácora de auditoría en tiempo real. |
+| `GET` | `/api/system/backup/json` | Descarga snapshot JSON completo de las 18 tablas (Admin + `?token=`). |
+| `GET` | `/api/system/backup/sqlite` | Descarga archivo físico `.sqlite` (Admin + `?token=`). |
+| `GET` | `/api/health` | Verificación de salud del servidor (`{ ok: true }`). |
+
+---
+
+## 7. Eventos WebSocket (`/ws`)
+
+`order:created`, `order:updated`, `alerts:refresh`, `notification:sent`, `chat:message`, `branch:updated`, `presence:update`, `settings:updated`, `shipment:created`, `shipment:updated`, `worker:status`, `products:updated`, `sale:created`, `audit:new`, `appointment:created`, `appointment:updated`, `preloved:updated`, `transfers:refresh`.

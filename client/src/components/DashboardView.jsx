@@ -322,8 +322,18 @@ export function DashboardView({
                   </div>
 
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0 pl-14 sm:pl-0">
-                    <div className="font-mono-gildux text-sm font-semibold text-[#F5EFE4]">
-                      {formatCurrency(o.total_amount)}
+                    <div className="text-right">
+                      <div className="font-mono-gildux text-sm font-semibold text-[#F5EFE4]">
+                        {formatCurrency(o.total_amount)}
+                      </div>
+                      {(() => {
+                        const bal = Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0));
+                        return bal > 0 ? (
+                          <div className="font-mono-gildux text-[10px] text-amber-300">Resta {formatCurrency(bal)}</div>
+                        ) : (
+                          <div className="font-mono-gildux text-[10px] text-emerald-400">Liquidado</div>
+                        );
+                      })()}
                     </div>
                     <div className="flex items-center gap-2">
                       <div className="w-16 h-[3px] bg-[#25201B] overflow-hidden">

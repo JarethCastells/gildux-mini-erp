@@ -116,7 +116,12 @@
 - **Tiempo Promedio de Restauración (SLA Real en Días)**: cálculo backend `avgTurnaroundDays` dentro de `/api/reports/summary`, tarjeta **SLA Promedio Taller** en `ReportsView.jsx` e indicador en vivo **SLA Activo Promedio** en el encabezado de `WorkshopBoard.jsx`.
 - **Prueba Automatizada #9 (Ciclo de Garantía/Retrabajo + QC 4/4 + SLA)** en `server/test/api.test.js` (`9/9` pruebas pasando).
 
-## Fase 25 (Siguiente ciclo 3h)
-- **Exportación CSV de Envíos Nacionales (`ShipmentsView.jsx`) y Boutique PreLoved (`PreLovedView.jsx`)** para completar la exportación contable/operativa en todos los módulos.
-- **Filtro Rápido por Estado de Pago (`Con Saldo` / `Liquidado`) en Dashboard y Pedidos** para agilizar cobranza en mostrador.
-- **Refresco automático de respaldos (`npm run backup`) y documentación de API (`docs/API_REFERENCE.md`)** con los nuevos campos de calidad/SLA y rangos de fechas.
+## Fase 25 (Completada)
+- **Exportación CSV de Envíos Nacionales y Boutique PreLoved**: botones de descarga CSV en `ShipmentsView.jsx` (guías filtradas por dirección/estatus/búsqueda) y `PreLovedView.jsx` (vitrina curada con precios, condición, certificado y comprador), completando la exportación CSV en todos los módulos operativos.
+- **Filtro Rápido por Estado de Pago (`Con Saldo` / `Liquidado`) e Indicadores de Cobranza**: nuevo filtro de pago en **Pedidos & Tickets** (`App.jsx`) más etiquetas `Resta $X` / `Liquidado` en la tabla editorial de pedidos y en la Mesa de Trabajo del `DashboardView.jsx`.
+- **Documentación Técnica de API (`docs/API_REFERENCE.md`)** cubriendo los 7 bloques de endpoints REST, RBAC, métricas de calidad/SLA, rangos de fechas y eventos WebSocket, más respaldo automático refrescado (`npm run backup`).
+
+## Fase 26 (Siguiente ciclo 3h)
+- **Panel de Resumen Rápido de Cobranza Pendiente en `DashboardView.jsx`**: tarjeta o acceso directo para saltar con 1 clic a los tickets con saldo pendiente (`paymentFilter = 'con_saldo'`).
+- **Impresión de Manifiesto de Valija de Traslado** desde `WorkshopBoard.jsx` para firma física del mensajero al trasladar piezas entre Plaza El Puente / Antea y Taller Central Juriquilla.
+- **Optimización de Accesibilidad y Auditoría de Contraste** en botones secundarios y etiquetas de estado + pruebas automatizadas actualizadas.

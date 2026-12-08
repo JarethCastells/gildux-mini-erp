@@ -90,6 +90,7 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState('todos');
   const [branchFilter, setBranchFilter] = useState('todas');
   const [priorityFilter, setPriorityFilter] = useState('todas');
+  const [paymentFilter, setPaymentFilter] = useState('todos');
 
   // Preferences managed from SettingsView (persisted in localStorage)
   const [soundEnabled, setSoundEnabled] = useState(() => localStorage.getItem('gildux_sound') !== 'false');
@@ -441,6 +442,9 @@ export default function App() {
   const filteredOrders = orders.filter((o) => {
     if (statusFilter !== 'todos' && o.status !== statusFilter) return false;
     if (priorityFilter !== 'todas' && o.priority !== priorityFilter) return false;
+    const balance = Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0));
+    if (paymentFilter === 'con_saldo' && balance <= 0) return false;
+    if (paymentFilter === 'liquidado' && balance > 0) return false;
     if (
       branchFilter !== 'todas' &&
       o.origin_branch_id !== branchFilter &&
@@ -906,6 +910,15 @@ export default function App() {
                     <option value="urgente">Urgente</option>
                     <option value="normal">Normal</option>
                   </select>
+                  <select
+                    value={paymentFilter}
+                    onChange={(e) => setPaymentFilter(e.target.value)}
+                    className="atelier-input rounded-lg px-3 py-2 text-xs"
+                  >
+                    <option value="todos">Pago: Todos</option>
+                    <option value="con_saldo">Con Saldo Pendiente</option>
+                    <option value="liquidado">Liquidados</option>
+                  </select>
                   <button
                     onClick={() => {
                       const rows = [
@@ -1049,7 +1062,15 @@ export default function App() {
                               </span>
                             </td>
                             <td className="px-4 py-3.5 text-right font-mono-gildux font-medium text-[#F5EFE4] whitespace-nowrap">
-                              {formatCurrency(o.total_amount)}
+                              <div>{formatCurrency(o.total_amount)}</div>
+                              {(() => {
+                                const bal = Math.max(0, (Number(o.total_amount) || 0) - (Number(o.paid_amount) || 0));
+                                return bal > 0 ? (
+                                  <div className="text-[10px] text-amber-300 mt-0.5">Resta {formatCurrency(bal)}</div>
+                                ) : (
+                                  <div className="text-[10px] text-emerald-400 mt-0.5">Liquidado</div>
+                                );
+                              })()}
                             </td>
                           </tr>
                         );

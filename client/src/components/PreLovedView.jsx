@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X, Printer, Search } from 'lucide-react';
+import { Gem, Plus, MapPin, ShieldCheck, CheckCircle2, X, Printer, Search, Download } from 'lucide-react';
 import { api, CATEGORIES, formatCurrency } from '../lib/api.js';
 import { SalesReceiptModal } from './SalesReceiptModal.jsx';
 
@@ -81,6 +81,33 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
     }
     return true;
   });
+
+  function exportPreLovedCsv() {
+    const rows = [
+      ['Codigo', 'Marca', 'Modelo', 'Categoria', 'Condicion', 'Precio MXN', 'Sucursal', 'Estatus', 'Certificado', 'Comprador'],
+      ...filteredItems.map((i) => [
+        i.code || '',
+        i.brand || '',
+        i.title || '',
+        i.category || '',
+        i.condition_grade || '',
+        i.price || 0,
+        i.branch_name || i.branch_id || '',
+        i.status || '',
+        i.authenticity_cert || '',
+        i.buyer_name || ''
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-preloved-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Exportadas ${filteredItems.length} pieza(s) PreLoved a CSV.`);
+  }
 
   return (
     <div className="space-y-6">
@@ -251,6 +278,13 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
             <option key={b.id} value={b.id}>{b.short_name}</option>
           ))}
         </select>
+        <button
+          type="button"
+          onClick={exportPreLovedCsv}
+          className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+        >
+          <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

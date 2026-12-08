@@ -8,7 +8,8 @@ import {
   MessageCircle,
   ExternalLink,
   X,
-  Search
+  Search,
+  Download
 } from 'lucide-react';
 import { api, formatRelativeTime } from '../lib/api.js';
 
@@ -141,6 +142,34 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
     }
   }
 
+  function exportShipmentsCsv() {
+    const rows = [
+      ['Paqueteria', 'Guia', 'Direccion', 'Folio', 'Cliente', 'Telefono', 'Origen', 'Destino', 'Estatus', 'Notas', 'Fecha'],
+      ...filtered.map((s) => [
+        s.carrier,
+        s.tracking_number,
+        s.direction,
+        s.order_folio || '',
+        s.customer_name,
+        s.customer_phone || '',
+        s.origin_city || '',
+        s.destination_city || '',
+        s.status,
+        s.notes || '',
+        s.created_at
+      ])
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `gildux-envios-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    onNotifyToast(`Exportados ${filtered.length} envío(s) a CSV.`);
+  }
+
   return (
     <div className="space-y-6 animate-atelier-in">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -184,6 +213,13 @@ export function ShipmentsView({ shipments, orders, onShipmentAdded, onShipmentUp
               <option key={st.key} value={st.key}>{st.label}</option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={exportShipmentsCsv}
+            className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#C8A267]" /> CSV
+          </button>
           <button
             onClick={() => setShowForm((v) => !v)}
             className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
