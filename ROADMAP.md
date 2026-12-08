@@ -86,7 +86,12 @@
 - **Protección contra Fuerza Bruta en Login y Cabeceras de Seguridad HTTP**: rate-limiting en `POST /api/auth/login` (`429` tras 8 intentos fallidos en 10 min) + cabeceras `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` y `Referrer-Policy` en Express + suite ampliada (`7/7` pruebas pasando).
 - **Script de Respaldo Automático Diario (`scripts/backup.mjs` / `npm run backup`)**: genera respaldos SQLite + JSON con rotación automática de los últimos 7 respaldos diarios en `backups/daily/`.
 
-## Fase 19 (Siguiente ciclo 3h)
-- **Paleta de Comandos Rápida (`Ctrl+K` / `⌘K`)** para saltar entre módulos, folios, clientes y acciones rápidas desde teclado sin soltar el mostrador.
-- **Vista de Detalle de Ticket (`OrderDetailModal`) y `NewOrderModal` con pestañas editoriales** y resumen lateral tipo dossier de taller.
-- **Gráficas SVG Artesanales en `ReportsView`** (tendencia de ingresos y carga del taller en estética Maison GILDUX sin dependencias pesadas).
+## Fase 19 (Completada)
+- **Paleta de Comandos Rápida (`Ctrl+K` / `⌘K`, `CommandPaletteModal.jsx`)**: navegación instantánea por teclado (`↑↓`, `Enter`, `Esc`) entre todos los módulos autorizados, acciones rápidas (*Nuevo Ticket*, *Escáner QR*, *Portal Cliente*) y búsqueda en vivo de folios/clientes directamente desde la barra superior.
+- **Gráficas SVG Artesanales en `ReportsView.jsx`**: anillo donut SVG de participación financiera por boutique en Querétaro con total serif central, barra proporcional Servicios vs. Tienda Ledernov y desglose por categoría en estética Maison GILDUX (0 dependencias externas).
+- **Rediseño Editorial de `OrderDetailModal.jsx` y `NewOrderModal.jsx`**: encabezados de expediente de taller, franja arquitectónica continua de 4 columnas (`.atelier-corners`), tarjetas tipo talón de tintorería (`.ticket-stub`) y divisores de pespunte (`.stitch-divider`).
+
+## Fase 20 (Siguiente ciclo 3h)
+- **Rediseño Editorial de `CustomersCrmView.jsx`, `PreLovedView.jsx` y `LedernovPosView.jsx`**: cabeceras con `.atelier-eyebrow`, fichas VIP de clientes con insignias de lealtad y tarjetas de boutique/POS con estética de catálogo de lujo.
+- **Vista Rápida de Fotografía Antes/Después (Comparador Interactivo)** en `OrderDetailModal` y `CustomerPortalView` para deslizar o alternar fácilmente entre el estado inicial y el resultado restaurado.
+- **Filtros de Rango de Fechas en `ReportsView` y `CashRegisterView`** para consultar cortes e ingresos por periodo personalizado.

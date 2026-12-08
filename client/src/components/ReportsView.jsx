@@ -84,148 +84,247 @@ export function ReportsView({ onNotifyToast }) {
   const maxBranchTotal = Math.max(1, ...byBranch.map((b) => b.totalCollected));
   const maxCatCount = Math.max(1, ...byCategory.map((c) => c.count));
 
+  // Artisanal SVG Donut Ring geometry for Querétaro branch revenue share
+  const ringRadius = 62;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const branchGrand = Math.max(1, byBranch.reduce((s, b) => s + (b.totalCollected || 0), 0));
+  const branchPalette = ['#EAD2A8', '#C8A267', '#856332'];
+  let cumulativeFraction = 0;
+  const donutSegments = byBranch.map((b, idx) => {
+    const fraction = (b.totalCollected || 0) / branchGrand;
+    const dash = Math.max(0, fraction * ringCircumference - 2.5);
+    const offset = -cumulativeFraction * ringCircumference;
+    cumulativeFraction += fraction;
+    return {
+      ...b,
+      pct: Math.round(fraction * 100),
+      color: branchPalette[idx % branchPalette.length],
+      dash,
+      offset
+    };
+  });
+
+  const serviceShare = totals.grandRevenue > 0 ? Math.round((totals.serviceCollected / totals.grandRevenue) * 100) : 100;
+  const retailShare = 100 - serviceShare;
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <div className="space-y-7 animate-atelier-in">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Reportes Ejecutivos — GILDUX Querétaro
+          <div className="atelier-eyebrow">Dirección Ejecutiva · Querétaro</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] mt-1">
+            Reportes Ejecutivos
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Rendimiento financiero, carga del Taller Central Juriquilla, categorías y ventas Ledernov.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Rendimiento financiero, carga del Taller Central Juriquilla, mezcla de categorías y ventas Ledernov.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={loadReport}
-            className="px-3 py-2 rounded-xl border border-[#C8A267]/24 text-xs text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"
+            className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Actualizar
+            <RefreshCw className="w-3.5 h-3.5 text-[#C8A267]" /> Actualizar
           </button>
           <button
             onClick={copyExecutiveDigest}
-            className="px-3 py-2 rounded-xl border border-[#C8A267]/45 text-xs text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1.5 cursor-pointer"
+            className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
           >
-            <Copy className="w-3.5 h-3.5" /> Copiar Resumen
+            <Copy className="w-3.5 h-3.5 text-[#C8A267]" /> Copiar Resumen
           </button>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(buildExecutiveDigestText())}`}
             target="_blank"
             rel="noreferrer"
-            className="px-3 py-2 rounded-xl bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-xs text-emerald-200 flex items-center gap-1.5"
+            className="px-3 py-2 rounded-lg bg-emerald-950/75 hover:bg-emerald-900 border border-emerald-700/55 text-xs text-emerald-200 flex items-center gap-1.5"
           >
             <MessageCircle className="w-3.5 h-3.5" /> Enviar WhatsApp
           </a>
           <button
             onClick={exportCsv}
-            className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+            className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" /> CSV
           </button>
         </div>
       </div>
 
-      {/* Executive KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="gildux-card rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs text-[#9B9080]">
-            <span>Ingresos Totales Cobrados</span>
-            <TrendingUp className="w-4 h-4 text-[#C8A267]" />
+      <div className="brass-divider" />
+
+      {/* Architectural Continuous Executive KPI Strip */}
+      <div className="atelier-panel atelier-corners rounded-lg overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#C8A267]/16">
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+            <span>Ingresos Cobrados</span>
+            <TrendingUp className="w-3.5 h-3.5 text-[#C8A267]" />
           </div>
-          <div className="text-3xl font-semibold text-[#EAD2A8] mt-2">{formatCurrency(totals.grandRevenue)}</div>
-          <div className="text-xs text-[#9B9080] mt-1">
-            Servicios: {formatCurrency(totals.serviceCollected)} · Ledernov: {formatCurrency(totals.retailRevenue)}
+          <div className="font-serif-gildux text-4xl text-[#EAD2A8] mt-2 leading-none tabular-nums">
+            {formatCurrency(totals.grandRevenue)}
+          </div>
+          <div className="text-[11px] text-[#9B9080] mt-2.5">
+            Servicios {formatCurrency(totals.serviceCollected)} · Ledernov {formatCurrency(totals.retailRevenue)}
           </div>
         </div>
 
-        <div className="gildux-card rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs text-[#9B9080]">
-            <span>Por Cobrar en Tickets</span>
-            <BarChart3 className="w-4 h-4 text-amber-400" />
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+            <span>Por Cobrar</span>
+            <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
           </div>
-          <div className="text-3xl font-semibold text-white mt-2">{formatCurrency(totals.servicePending)}</div>
-          <div className="text-xs text-[#9B9080] mt-1">
-            Facturado total servicios: {formatCurrency(totals.serviceBilled)}
+          <div className="font-serif-gildux text-4xl text-[#F7F2E8] mt-2 leading-none tabular-nums">
+            {formatCurrency(totals.servicePending)}
           </div>
-        </div>
-
-        <div className="gildux-card rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs text-[#9B9080]">
-            <span>Cumplimiento de Entregas</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-3xl font-semibold text-emerald-400 mt-2">{totals.onTimeRate}%</div>
-          <div className="text-xs text-[#9B9080] mt-1">
-            {totals.deliveredItems}/{totals.totalItems} prendas entregadas · {totals.overdueOrders} vencido(s)
+          <div className="text-[11px] text-[#9B9080] mt-2.5">
+            Facturado total: {formatCurrency(totals.serviceBilled)}
           </div>
         </div>
 
-        <div className="gildux-card rounded-lg p-5">
-          <div className="flex items-center justify-between text-xs text-[#9B9080]">
-            <span>Carga Taller Juriquilla</span>
-            <Wrench className="w-4 h-4 text-[#C8A267]" />
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+            <span>Cumplimiento</span>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
           </div>
-          <div className="text-3xl font-semibold text-white mt-2">{totals.inWorkshopItems}</div>
-          <div className="text-xs text-[#9B9080] mt-1">
+          <div className="font-serif-gildux text-4xl text-emerald-300 mt-2 leading-none tabular-nums">
+            {totals.onTimeRate}%
+          </div>
+          <div className="text-[11px] text-[#9B9080] mt-2.5">
+            {totals.deliveredItems}/{totals.totalItems} entregadas · {totals.overdueOrders} vencido(s)
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.22em] text-[#9B9080]">
+            <span>Taller Juriquilla</span>
+            <Wrench className="w-3.5 h-3.5 text-[#C8A267]" />
+          </div>
+          <div className="font-serif-gildux text-4xl text-[#F7F2E8] mt-2 leading-none tabular-nums">
+            {String(totals.inWorkshopItems).padStart(2, '0')}
+          </div>
+          <div className="text-[11px] text-[#9B9080] mt-2.5">
             {totals.partialOrders} ticket(s) en entrega parcial activa
           </div>
         </div>
       </div>
 
-      {/* Branch Performance + Category Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 gildux-card rounded-lg p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
-            Desempeño por Sucursal (Querétaro)
+      {/* Artisanal SVG Revenue Donut + Branch Ledger + Category Mix */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Bespoke SVG Donut Chart + Branch Breakdown */}
+        <div className="lg:col-span-7 atelier-panel rounded-lg p-5 sm:p-6 space-y-5">
+          <div className="flex items-center justify-between pb-3 border-b border-[#C8A267]/16">
+            <div>
+              <div className="atelier-eyebrow">Distribución Financiera</div>
+              <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-0.5">Participación por Boutique</h2>
+            </div>
+            <div className="text-right text-[11px] font-mono-gildux text-[#9B9080]">
+              Servicios {serviceShare}% · Retail {retailShare}%
+            </div>
           </div>
-          <div className="space-y-4">
-            {byBranch.map((b) => {
-              const pct = Math.round((b.totalCollected / maxBranchTotal) * 100);
-              return (
-                <div key={b.id} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-white flex items-center gap-1.5">
-                      {b.name}
-                      {b.has_workshop && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#C8A267]/25 text-[#EAD2A8]">
-                          Taller Central
-                        </span>
-                      )}
-                    </span>
-                    <span className="font-semibold text-[#EAD2A8]">{formatCurrency(b.totalCollected)}</span>
-                  </div>
-                  <div className="h-2.5 rounded-full bg-[#1D1813] overflow-hidden">
-                    <div className="h-full gildux-gradient rounded-full" style={{ width: `${Math.max(6, pct)}%` }} />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-[#9B9080]">
-                    <span>{b.ordersReceived} pedidos recibidos · {b.activeItems} piezas físicas actuales</span>
-                    <span>Servicios {formatCurrency(b.serviceCollected)} · Tienda {formatCurrency(b.retailRevenue)}</span>
-                  </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+            {/* Pure SVG Artisanal Donut */}
+            <div className="sm:col-span-5 flex items-center justify-center">
+              <div className="relative w-44 h-44 flex items-center justify-center">
+                <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90">
+                  <circle cx="80" cy="80" r={ringRadius} fill="none" stroke="#1E1914" strokeWidth="14" />
+                  {donutSegments.map((seg) => (
+                    <circle
+                      key={seg.id}
+                      cx="80"
+                      cy="80"
+                      r={ringRadius}
+                      fill="none"
+                      stroke={seg.color}
+                      strokeWidth="14"
+                      strokeDasharray={`${seg.dash} ${ringCircumference}`}
+                      strokeDashoffset={seg.offset}
+                      strokeLinecap="butt"
+                    />
+                  ))}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                  <span className="text-[9px] uppercase tracking-[0.22em] text-[#9B9080]">Total Red</span>
+                  <span className="font-serif-gildux text-2xl text-[#EAD2A8] leading-tight mt-0.5 tabular-nums">
+                    {formatCurrency(totals.grandRevenue)}
+                  </span>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+
+            {/* Branch Ledger Bars */}
+            <div className="sm:col-span-7 space-y-4">
+              {donutSegments.map((b) => {
+                const pct = Math.round((b.totalCollected / maxBranchTotal) * 100);
+                return (
+                  <div key={b.id} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs gap-2">
+                      <span className="font-medium text-[#F5EFE4] flex items-center gap-2 truncate">
+                        <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: b.color }} />
+                        <span className="truncate">{b.name}</span>
+                        {b.has_workshop && (
+                          <span className="text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded bg-[#C8A267]/20 text-[#EAD2A8] shrink-0">
+                            Taller
+                          </span>
+                        )}
+                      </span>
+                      <span className="font-mono-gildux font-semibold text-[#EAD2A8] shrink-0">
+                        {formatCurrency(b.totalCollected)} <span className="text-[#8E8375] font-normal">({b.pct}%)</span>
+                      </span>
+                    </div>
+                    <div className="h-1.5 bg-[#1D1813] overflow-hidden">
+                      <div
+                        className="h-full transition-all duration-500"
+                        style={{ width: `${Math.max(6, pct)}%`, backgroundColor: b.color }}
+                      />
+                    </div>
+                    <div className="flex items-center justify-between text-[10.5px] text-[#8E8375]">
+                      <span>{b.ordersReceived} tickets · {b.activeItems} pzas activas</span>
+                      <span className="font-mono-gildux">
+                        Serv {formatCurrency(b.serviceCollected)} · Retail {formatCurrency(b.retailRevenue)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Service vs Ledernov Proportion Strip */}
+          <div className="pt-3 border-t border-[#C8A267]/14 space-y-1.5">
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.18em] text-[#9B9080]">
+              <span>Mezcla Restauración ({serviceShare}%) vs. Tienda Ledernov ({retailShare}%)</span>
+              <span className="font-mono-gildux text-[#EAD2A8]">{formatCurrency(totals.grandRevenue)}</span>
+            </div>
+            <div className="h-2 bg-[#1D1813] flex overflow-hidden">
+              <div className="h-full bg-gradient-to-r from-[#C8A267] to-[#EAD2A8]" style={{ width: `${serviceShare}%` }} />
+              <div className="h-full bg-emerald-500/75" style={{ width: `${retailShare}%` }} />
+            </div>
           </div>
         </div>
 
-        <div className="lg:col-span-5 gildux-card rounded-lg p-5 space-y-4">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
-            Piezas por Categoría de Restauración
+        {/* Category Breakdown */}
+        <div className="lg:col-span-5 atelier-panel rounded-lg p-5 sm:p-6 space-y-4">
+          <div className="pb-3 border-b border-[#C8A267]/16">
+            <div className="atelier-eyebrow">Especialidades del Taller</div>
+            <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-0.5">Piezas por Categoría</h2>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-3.5">
             {byCategory.map((c) => {
               const label = CATEGORIES.find((x) => x.key === c.category)?.label || c.category;
               const pct = Math.round((c.count / maxCatCount) * 100);
               return (
-                <div key={c.category} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#F5EFE4]">{label}</span>
-                    <span className="text-[#9B9080]">
-                      <strong className="text-white">{c.count}</strong> pzas · {formatCurrency(c.revenue)}
+                <div key={c.category} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="text-[#F5EFE4] truncate">{label}</span>
+                    <span className="font-mono-gildux text-[#9B9080] shrink-0">
+                      <strong className="text-[#EAD2A8]">{c.count}</strong> pzas · {formatCurrency(c.revenue)}
                     </span>
                   </div>
-                  <div className="h-2 rounded-full bg-[#1D1813] overflow-hidden">
-                    <div className="h-full bg-[#C8A267] rounded-full" style={{ width: `${Math.max(8, pct)}%` }} />
+                  <div className="h-1.5 bg-[#1D1813] overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#856332] to-[#EAD2A8]"
+                      style={{ width: `${Math.max(8, pct)}%` }}
+                    />
                   </div>
                 </div>
               );
@@ -235,33 +334,37 @@ export function ReportsView({ onNotifyToast }) {
       </div>
 
       {/* Payment methods + Low stock Ledernov alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="gildux-card rounded-lg p-5 space-y-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
-            Cobros por Método de Pago
-          </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="atelier-panel rounded-lg p-5 space-y-3.5">
+          <div className="atelier-eyebrow">Tesorería · Métodos de Pago</div>
           <div className="grid grid-cols-3 gap-3">
             {Object.entries(byPaymentMethod).map(([method, amount]) => (
-              <div key={method} className="p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375]">{method}</div>
-                <div className="text-lg font-semibold text-white mt-1">{formatCurrency(amount)}</div>
+              <div key={method} className="p-3.5 rounded-lg bg-[#120F0D] border border-[#C8A267]/18">
+                <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">{method}</div>
+                <div className="font-serif-gildux text-2xl font-medium text-[#F5EFE4] mt-1 tabular-nums">
+                  {formatCurrency(amount)}
+                </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="gildux-card rounded-lg p-5 space-y-3">
-          <div className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-400" /> Stock Bajo en Productos Ledernov ({lowStockProducts.length})
+        <div className="atelier-panel rounded-lg p-5 space-y-3.5">
+          <div className="atelier-eyebrow">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-400" /> Stock Bajo Ledernov ({lowStockProducts.length})
           </div>
           {lowStockProducts.length === 0 ? (
-            <div className="text-xs text-emerald-400 py-3">Todo el inventario Ledernov está en niveles óptimos.</div>
+            <div className="text-xs text-emerald-300 py-3">Todo el inventario Ledernov está en niveles óptimos.</div>
           ) : (
             <div className="space-y-2">
               {lowStockProducts.map((p) => (
-                <div key={p.id} className="flex items-center justify-between text-xs px-3 py-2 rounded-lg bg-amber-950/30 border border-amber-700/40">
-                  <span className="text-white font-medium">{p.name} <span className="text-[#9B9080]">({p.sku})</span></span>
-                  <span className="text-amber-300 font-semibold">Quedan {p.stock} uds (mín. {p.min_stock})</span>
+                <div key={p.id} className="flex items-center justify-between text-xs px-3 py-2.5 rounded-lg bg-amber-950/30 border border-amber-700/40">
+                  <span className="text-[#F5EFE4] font-medium">
+                    {p.name} <span className="font-mono-gildux text-[#9B9080]">({p.sku})</span>
+                  </span>
+                  <span className="font-mono-gildux text-amber-300 font-semibold">
+                    {p.stock} uds (mín. {p.min_stock})
+                  </span>
                 </div>
               ))}
             </div>

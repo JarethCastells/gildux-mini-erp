@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-08T05:31:04.339Z",
+  "exported_at": "2026-12-08T06:21:03.926Z",
   "source": "scripts/backup.mjs",
   "tables": {
     "appointments": [
@@ -380,6 +380,72 @@
         "entity_ref": "#0052",
         "summary": "\"Chamarra E2E\" actualizado a \"entregado\" (2/2 entregados · ticket cerrado).",
         "created_at": "2026-12-08T05:23:14.666Z"
+      },
+      {
+        "id": 33,
+        "actor_role": "taller",
+        "actor_name": "Maestro Ricardo Salgado",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "taller@gildux.mx",
+        "summary": "Inició sesión como taller en Juriquilla (Taller).",
+        "created_at": "2026-12-08T05:31:31.359Z"
+      },
+      {
+        "id": 34,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T05:31:31.641Z"
+      },
+      {
+        "id": 35,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T05:31:31.944Z"
+      },
+      {
+        "id": 36,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente E2E Test con 2 artículo(s) (Plaza El Puente).",
+        "created_at": "2026-12-08T05:31:32.469Z"
+      },
+      {
+        "id": 37,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Tenis E2E\" actualizado a \"entregado\" (1/2 entregados · ticket entrega_parcial).",
+        "created_at": "2026-12-08T05:31:33.013Z"
+      },
+      {
+        "id": 38,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Chamarra E2E\" actualizado a \"entregado\" (2/2 entregados · ticket cerrado).",
+        "created_at": "2026-12-08T05:31:33.760Z"
       }
     ],
     "branches": [
@@ -1216,6 +1282,24 @@
         "user_id": 1,
         "created_at": "2026-12-08T05:23:13.036Z",
         "expires_at": "2026-12-15T05:23:13.036Z"
+      },
+      {
+        "token": "debe2b46d31e1f2e189c2521ef33eacc00ade82c239c592c019cf4825316c379",
+        "user_id": 2,
+        "created_at": "2026-12-08T05:31:31.251Z",
+        "expires_at": "2026-12-15T05:31:31.251Z"
+      },
+      {
+        "token": "98f0b4f43a370cecc6f7b02999aae1ab65053a4e814db22e337eea62e145e029",
+        "user_id": 1,
+        "created_at": "2026-12-08T05:31:31.526Z",
+        "expires_at": "2026-12-15T05:31:31.526Z"
+      },
+      {
+        "token": "999ba9e38945c31469156097c1843499f82fa031895ac5217a146592c41efef5",
+        "user_id": 1,
+        "created_at": "2026-12-08T05:31:31.842Z",
+        "expires_at": "2026-12-15T05:31:31.842Z"
       }
     ],
     "settings": [

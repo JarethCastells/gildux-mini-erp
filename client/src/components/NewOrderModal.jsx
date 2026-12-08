@@ -79,18 +79,16 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-      <div className="gildux-card w-full sm:max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
-        <div className="px-6 py-4 border-b border-[#C8A267]/25 flex items-center justify-between bg-[#100D0B]">
+    <div className="fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+      <div className="atelier-panel-elevated atelier-corners w-full sm:max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-lg overflow-hidden flex flex-col animate-atelier-in">
+        <div className="px-6 py-4 border-b border-[#C8A267]/20 flex items-center justify-between bg-[#0D0B09]">
           <div>
-            <h2 className="font-serif-gildux text-xl text-[#EAD2A8] tracking-wider">
+            <div className="atelier-eyebrow">Recepción de Mostrador</div>
+            <h2 className="font-serif-gildux text-2xl sm:text-3xl text-[#EAD2A8] mt-0.5">
               Nuevo Ticket Multi-Prenda
             </h2>
-            <p className="text-xs text-[#9B9080]">
-              Registra uno o varios artículos bajo un mismo folio con sincronización inmediata
-            </p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg text-[#9B9080] hover:text-white hover:bg-[#1D1813] cursor-pointer">
+          <button onClick={onClose} className="p-2 rounded-lg text-[#9B9080] hover:text-[#F5EFE4] hover:bg-[#1B1612] cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -197,29 +195,31 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
             </div>
           </div>
 
+          <div className="stitch-divider" />
+
           {/* Items section */}
           <div>
-            <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs uppercase tracking-[0.18em] text-[#C8A267] font-medium">
-                Artículos del Pedido ({items.length})
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="atelier-eyebrow">
+                Piezas del Folio ({items.length})
               </h3>
               <button
                 type="button"
                 onClick={addItemRow}
-                className="text-xs px-3 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 flex items-center gap-1 cursor-pointer"
+                className="atelier-btn-ghost text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" /> Añadir otro artículo
+                <Plus className="w-3.5 h-3.5 text-[#C8A267]" /> Añadir pieza
               </button>
             </div>
 
             <div className="space-y-3">
               {items.map((it, idx) => (
-                <div key={idx} className="p-3.5 rounded-xl bg-[#14110E] border border-[#C8A267]/18 space-y-2.5">
+                <div key={idx} className="ticket-stub rounded-lg p-3.5 space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                     <select
                       value={it.category}
                       onChange={(e) => updateItemRow(idx, { category: e.target.value })}
-                      className="sm:col-span-3 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 atelier-input rounded-md px-2.5 py-2 text-xs"
                     >
                       {CATEGORIES.map((c) => (
                         <option key={c.key} value={c.key}>{c.label}</option>
@@ -230,13 +230,13 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                       placeholder="Descripción (ej. Chamarra de piel)"
                       value={it.item_name}
                       onChange={(e) => updateItemRow(idx, { item_name: e.target.value })}
-                      className="sm:col-span-4 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-4 atelier-input rounded-md px-2.5 py-2 text-xs"
                     />
                     <input
                       placeholder="Marca (ej. Louis Vuitton)"
                       value={it.brand}
                       onChange={(e) => updateItemRow(idx, { brand: e.target.value })}
-                      className="sm:col-span-3 bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
+                      className="sm:col-span-3 atelier-input rounded-md px-2.5 py-2 text-xs"
                     />
                     <div className="sm:col-span-2 flex items-center gap-1.5">
                       <input
@@ -244,7 +244,7 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                         min="0"
                         value={it.price}
                         onChange={(e) => updateItemRow(idx, { price: Number(e.target.value) })}
-                        className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-2 text-xs text-white"
+                        className="atelier-input w-full rounded-md px-2.5 py-2 text-xs font-mono-gildux"
                       />
                       {items.length > 1 && (
                         <button
@@ -259,10 +259,10 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
                   </div>
                   <input
                     list="service-suggestions"
-                    placeholder="Servicio a realizar..."
+                    placeholder="Tratamiento artesanal a realizar..."
                     value={it.service_type}
                     onChange={(e) => updateItemRow(idx, { service_type: e.target.value })}
-                    className="w-full bg-[#0D0B09] border border-[#C8A267]/24 rounded-lg px-2.5 py-1.5 text-xs text-[#F5EFE4]"
+                    className="atelier-input w-full rounded-md px-2.5 py-1.5 text-xs"
                   />
                 </div>
               ))}
@@ -275,35 +275,35 @@ export function NewOrderModal({ branches, activeBranchId, onClose, onCreated, on
           </div>
 
           <div>
-            <label className="text-xs text-[#9B9080] block mb-1">Observaciones Generales</label>
+            <label className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080] block mb-1.5">Observaciones Generales</label>
             <textarea
               rows={2}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Detalles de manchas, rasgaduras o preferencias de entrega..."
-              className="w-full bg-[#100D0B] border border-[#C8A267]/24 rounded-lg px-3 py-2 text-sm text-white focus:border-[#C8A267] focus:outline-none"
+              className="atelier-input w-full rounded-lg px-3 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center justify-between pt-3 border-t border-[#C8A267]/18">
+          <div className="flex items-center justify-between pt-4 border-t border-[#C8A267]/18">
             <div>
-              <div className="text-xs text-[#9B9080]">Total estimado</div>
-              <div className="text-xl font-semibold text-[#EAD2A8]">{formatCurrency(total)}</div>
+              <div className="text-[10px] uppercase tracking-[0.2em] text-[#9B9080]">Total Estimado</div>
+              <div className="font-serif-gildux text-3xl font-medium text-[#EAD2A8] tabular-nums">{formatCurrency(total)}</div>
             </div>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg text-sm text-[#9B9080] hover:text-white cursor-pointer"
+                className="px-4 py-2 rounded-lg text-xs text-[#9B9080] hover:text-[#F5EFE4] cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
                 disabled={submitting}
-                className="gildux-gradient gildux-gradient-hover px-5 py-2.5 rounded-lg text-sm font-medium text-white shadow-lg cursor-pointer"
+                className="gildux-gradient gildux-gradient-hover px-5 py-2.5 rounded-lg text-sm cursor-pointer"
               >
-                {submitting ? 'Guardando...' : 'Crear Pedido'}
+                {submitting ? 'Registrando...' : 'Emitir Ticket'}
               </button>
             </div>
           </div>

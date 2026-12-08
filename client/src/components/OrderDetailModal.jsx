@@ -279,26 +279,28 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-        <div className="gildux-card w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
-          {/* Header */}
-          <div className="px-6 py-5 border-b border-[#C8A267]/25 flex items-start justify-between gap-4 bg-[#100D0B]">
+      <div className="fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
+        <div className="atelier-panel-elevated atelier-corners w-full sm:max-w-4xl h-[100dvh] sm:h-auto sm:max-h-[92vh] rounded-none sm:rounded-lg overflow-hidden flex flex-col animate-atelier-in">
+          {/* Editorial Dossier Header */}
+          <div className="px-6 py-5 border-b border-[#C8A267]/20 flex items-start justify-between gap-4 bg-[#0D0B09]">
             <div>
-              <div className="flex items-center gap-3 flex-wrap">
-                <span className="font-serif-gildux text-2xl text-[#EAD2A8] tracking-wider">
-                  Pedido #{order.folio}
+              <div className="atelier-eyebrow">Expediente de Restauración · Querétaro</div>
+              <div className="flex items-center gap-3 flex-wrap mt-1">
+                <span className="font-serif-gildux text-3xl text-[#EAD2A8] leading-none">
+                  Folio <span className="font-mono-gildux text-2xl">#{order.folio}</span>
                 </span>
-                <span className={`text-xs px-2.5 py-1 rounded-full border font-medium ${statusMeta.badge}`}>
+                <span className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium ${statusMeta.badge}`}>
                   {statusMeta.label}
                 </span>
                 {order.source === 'web' && (
-                  <span className="text-xs px-2 py-0.5 rounded-full bg-sky-950/70 text-sky-300 border border-sky-700/50">
+                  <span className="text-[10.5px] px-2 py-0.5 rounded-full bg-sky-950/70 text-sky-200 border border-sky-700/50">
                     Portal Web
                   </span>
                 )}
               </div>
-              <p className="text-sm text-[#9B9080] mt-1">
-                Cliente: <span className="text-white font-medium">{order.customer_name}</span> · {order.customer_phone}
+              <p className="text-xs sm:text-sm text-[#9B9080] mt-1.5">
+                Cliente: <span className="text-[#F5EFE4] font-medium">{order.customer_name}</span> ·{' '}
+                <span className="font-mono-gildux">{order.customer_phone}</span>
                 {order.customer_email ? ` · ${order.customer_email}` : ''}
                 {order.customer_instagram ? ` · ${order.customer_instagram}` : ''}
               </p>
@@ -306,13 +308,13 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             <div className="flex items-center gap-2 shrink-0">
               <button
                 onClick={() => setShowPrintTicket(true)}
-                className="text-xs px-3 py-2 rounded-lg border border-[#C8A267]/45 bg-[#C8A267]/15 hover:bg-[#C8A267]/25 text-[#EAD2A8] flex items-center gap-1.5 cursor-pointer"
+                className="atelier-btn-ghost text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
               >
-                <Printer className="w-3.5 h-3.5" /> Ticket / QR
+                <Printer className="w-3.5 h-3.5 text-[#C8A267]" /> Ticket / QR
               </button>
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg text-[#9B9080] hover:text-white hover:bg-[#1D1813] transition cursor-pointer"
+                className="p-2 rounded-lg text-[#9B9080] hover:text-[#F5EFE4] hover:bg-[#1B1612] transition cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -321,43 +323,43 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
 
           {/* Body */}
           <div className="p-6 overflow-y-auto space-y-6">
-            {/* Summary strip */}
-            <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-[#C8A267]" /> Recepción / Entrega
+            {/* Architectural 4-Column Continuous Ledger Strip */}
+            <div className="atelier-panel rounded-lg overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#C8A267]/16">
+              <div className="p-4">
+                <div className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E8375] flex items-center gap-1.5">
+                  <MapPin className="w-3 h-3 text-[#C8A267]" /> Recepción / Entrega
                 </div>
-                <div className="text-sm font-medium mt-1 text-white">{order.origin_branch_name}</div>
-                <div className="text-xs text-[#9B9080]">Recoge en: {order.pickup_branch_name}</div>
+                <div className="text-sm font-medium mt-1.5 text-[#F5EFE4]">{order.origin_branch_name}</div>
+                <div className="text-[11px] text-[#9B9080] mt-0.5">Recoge en: {order.pickup_branch_name}</div>
               </div>
-              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[#C8A267]" /> Fecha Promesa
+              <div className="p-4 border-l sm:border-l-0 border-[#C8A267]/16">
+                <div className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E8375] flex items-center gap-1.5">
+                  <Calendar className="w-3 h-3 text-[#C8A267]" /> Fecha Promesa
                 </div>
-                <div className="text-sm font-medium mt-1 text-white">{order.due_date}</div>
-                <div className="text-xs text-[#9B9080] capitalize">Prioridad: {order.priority}</div>
+                <div className="font-mono-gildux text-sm font-medium mt-1.5 text-[#F5EFE4]">{order.due_date}</div>
+                <div className="text-[11px] text-[#9B9080] mt-0.5 capitalize">Prioridad: {order.priority}</div>
               </div>
-              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
-                  <Package className="w-3.5 h-3.5 text-[#C8A267]" /> Entregas Parciales
+              <div className="p-4">
+                <div className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E8375] flex items-center gap-1.5">
+                  <Package className="w-3 h-3 text-[#C8A267]" /> Entregas Parciales
                 </div>
-                <div className="text-sm font-medium mt-1 text-white">
-                  {order.metrics.delivered_items} de {order.metrics.total_items} entregados
+                <div className="font-mono-gildux text-sm font-medium mt-1.5 text-[#F5EFE4]">
+                  {order.metrics.delivered_items} / {order.metrics.total_items} entregadas
                 </div>
-                <div className="text-xs text-[#C8A267]">
+                <div className="text-[11px] text-[#C8A267] mt-0.5">
                   {order.metrics.pending_items > 0
-                    ? `${order.metrics.pending_items} pendiente(s) — Ticket abierto`
-                    : 'Ticket cerrado al 100%'}
+                    ? `${order.metrics.pending_items} pendiente(s) — Abierto`
+                    : 'Cerrado al 100%'}
                 </div>
               </div>
-              <div className="bg-[#161310] border border-[#C8A267]/18 rounded-xl p-3.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375] flex items-center gap-1.5">
-                  <Wallet className="w-3.5 h-3.5 text-[#C8A267]" /> Saldo
+              <div className="p-4 border-l sm:border-l-0 border-[#C8A267]/16">
+                <div className="text-[9.5px] uppercase tracking-[0.2em] text-[#8E8375] flex items-center gap-1.5">
+                  <Wallet className="w-3 h-3 text-[#C8A267]" /> Estado de Cuenta
                 </div>
-                <div className="text-sm font-medium mt-1 text-white">{formatCurrency(order.total_amount)}</div>
-                <div className="text-xs text-[#9B9080]">
-                  Pagado: {formatCurrency(order.paid_amount)} · Resta:{' '}
-                  <span className={balance > 0 ? 'text-amber-300 font-medium' : 'text-emerald-400 font-medium'}>
+                <div className="font-mono-gildux text-sm font-semibold mt-1.5 text-[#EAD2A8]">{formatCurrency(order.total_amount)}</div>
+                <div className="text-[11px] text-[#9B9080] mt-0.5">
+                  Pagado {formatCurrency(order.paid_amount)} · Resta{' '}
+                  <span className={balance > 0 ? 'text-amber-300 font-semibold' : 'text-emerald-300 font-semibold'}>
                     {formatCurrency(balance)}
                   </span>
                 </div>
@@ -365,23 +367,24 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
             </div>
 
             {order.notes && (
-              <div className="text-xs text-[#DFD3C3] bg-[#C8A267]/10 border border-[#C8A267]/25 rounded-xl px-4 py-3">
-                <span className="text-[#EAD2A8] font-medium">Notas del pedido:</span> {order.notes}
+              <div className="text-xs text-[#DFD3C3] bg-[#C8A267]/10 border border-[#C8A267]/25 rounded-lg px-4 py-3">
+                <span className="text-[#EAD2A8] font-medium uppercase tracking-[0.14em] text-[10px] mr-2">Notas:</span>
+                {order.notes}
               </div>
             )}
 
             {/* Multi-item list with Before & After photos */}
             <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm uppercase tracking-[0.18em] text-[#C8A267] font-medium">
-                  Artículos en este Ticket ({order.items.length})
+              <div className="flex items-center justify-between mb-3.5">
+                <h3 className="atelier-eyebrow">
+                  Piezas en este Folio ({order.items.length})
                 </h3>
                 {order.status !== 'cerrado' && (
                   <button
                     onClick={() => setShowAddItem((v) => !v)}
-                    className="text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#C8A267]/40 text-[#EAD2A8] hover:bg-[#C8A267]/15 transition cursor-pointer"
+                    className="atelier-btn-ghost text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Agregar artículo
+                    <Plus className="w-3.5 h-3.5 text-[#C8A267]" /> Agregar pieza
                   </button>
                 )}
               </div>

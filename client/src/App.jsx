@@ -26,7 +26,8 @@ import {
   Lock,
   Settings,
   LogOut,
-  QrCode
+  QrCode,
+  Command
 } from 'lucide-react';
 import { GilduxLogo } from './components/GilduxLogo.jsx';
 import { LoginView } from './components/LoginView.jsx';
@@ -34,6 +35,7 @@ import { DashboardView } from './components/DashboardView.jsx';
 import { OrderDetailModal } from './components/OrderDetailModal.jsx';
 import { NewOrderModal } from './components/NewOrderModal.jsx';
 import { QrScannerModal } from './components/QrScannerModal.jsx';
+import { CommandPaletteModal } from './components/CommandPaletteModal.jsx';
 
 const SettingsView = lazy(() => import('./components/SettingsView.jsx').then((m) => ({ default: m.SettingsView })));
 const WorkshopBoard = lazy(() => import('./components/WorkshopBoard.jsx').then((m) => ({ default: m.WorkshopBoard })));
@@ -83,6 +85,7 @@ export default function App() {
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [showNewOrder, setShowNewOrder] = useState(false);
   const [showQrScanner, setShowQrScanner] = useState(false);
+  const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('todos');
   const [branchFilter, setBranchFilter] = useState('todas');
@@ -202,11 +205,17 @@ export default function App() {
         setSelectedOrderId(null);
         setShowNewOrder(false);
         setShowQrScanner(false);
+        setShowCommandPalette(false);
         setMobileMenuOpen(false);
         setNotifPopoverOpen(false);
         return;
       }
       if (!currentUser) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setShowCommandPalette((v) => !v);
+        return;
+      }
       if (e.key === '/' && !inInput) {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -697,6 +706,16 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            {/* Command Palette Trigger */}
+            <button
+              onClick={() => setShowCommandPalette(true)}
+              title="Paleta de Comandos Rápida (Ctrl+K)"
+              className="hidden sm:inline-flex atelier-btn-ghost px-2.5 py-2 rounded-lg text-xs items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Command className="w-3.5 h-3.5 text-[#C8A267]" />
+              <span className="font-mono-gildux text-[10px] text-[#9B9080]">Ctrl+K</span>
+            </button>
+
             {/* Counter QR Scanner Trigger */}
             <button
               onClick={() => setShowQrScanner(true)}
@@ -1242,6 +1261,20 @@ export default function App() {
           }}
           onClose={() => setShowQrScanner(false)}
           onNotifyToast={pushToast}
+        />
+      )}
+
+      {showCommandPalette && (
+        <CommandPaletteModal
+          navGroups={navGroups}
+          orders={orders}
+          permissions={permissions}
+          onSelectTab={selectTab}
+          onSelectOrder={setSelectedOrderId}
+          onNewOrder={() => setShowNewOrder(true)}
+          onOpenQrScanner={() => setShowQrScanner(true)}
+          onOpenPortal={() => setMode('portal')}
+          onClose={() => setShowCommandPalette(false)}
         />
       )}
 
