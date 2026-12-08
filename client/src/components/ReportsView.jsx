@@ -5,11 +5,13 @@ import { api, CATEGORIES, formatCurrency } from '../lib/api.js';
 export function ReportsView({ onNotifyToast }) {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [fromDate, setFromDate] = useState('');
+  const [toDate, setToDate] = useState('');
 
-  async function loadReport() {
+  async function loadReport(customFrom = fromDate, customTo = toDate) {
     setLoading(true);
     try {
-      const data = await api.getReportSummary();
+      const data = await api.getReportSummary({ from: customFrom, to: customTo });
       setReport(data);
     } catch (err) {
       onNotifyToast(err.message, 'error');
@@ -18,8 +20,25 @@ export function ReportsView({ onNotifyToast }) {
     }
   }
 
+  function applyPreset(days) {
+    if (days === null) {
+      setFromDate('');
+      setToDate('');
+      loadReport('', '');
+      return;
+    }
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - days);
+    const f = start.toISOString().slice(0, 10);
+    const t = end.toISOString().slice(0, 10);
+    setFromDate(f);
+    setToDate(t);
+    loadReport(f, t);
+  }
+
   useEffect(() => {
-    loadReport();
+    loadReport('', '');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function exportCsv() {
@@ -122,7 +141,7 @@ export function ReportsView({ onNotifyToast }) {
 
         <div className="flex items-center gap-2 flex-wrap">
           <button
-            onClick={loadReport}
+            onClick={() => loadReport(fromDate, toDate)}
             className="atelier-btn-ghost px-3 py-2 rounded-lg text-xs flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#C8A267]" /> Actualizar
@@ -151,6 +170,55 @@ export function ReportsView({ onNotifyToast }) {
       </div>
 
       <div className="brass-divider" />
+
+      {/* Date Range Filter Bar */}
+      <div className="gildux-card rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[#C8A267]">Periodo:</span>
+          <input
+            type="date"
+            value={fromDate}
+            onChange={(e) => {
+              setFromDate(e.target.value);
+              loadReport(e.target.value, toDate);
+            }}
+            className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-md px-2.5 py-1.5 text-xs text-white"
+            title="Fecha inicial"
+          />
+          <span className="text-xs text-[#8E8375]">→</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => {
+              setToDate(e.target.value);
+              loadReport(fromDate, e.target.value);
+            }}
+            className="bg-[#0D0B09] border border-[#C8A267]/24 rounded-md px-2.5 py-1.5 text-xs text-white"
+            title="Fecha final"
+          />
+        </div>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {[
+            { label: 'Histórico', days: null },
+            { label: 'Hoy', days: 0 },
+            { label: '7 días', days: 7 },
+            { label: '30 días', days: 30 }
+          ].map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => applyPreset(p.days)}
+              className={`text-[11px] px-2.5 py-1 rounded-md border cursor-pointer ${
+                p.days === null && !fromDate && !toDate
+                  ? 'gildux-gradient border-[#C8A267] text-white font-medium'
+                  : 'bg-[#120F0D] border-[#C8A267]/18 text-[#9B9080] hover:text-white'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Architectural Continuous Executive KPI Strip */}
       <div className="atelier-panel atelier-corners rounded-lg overflow-hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#C8A267]/16">

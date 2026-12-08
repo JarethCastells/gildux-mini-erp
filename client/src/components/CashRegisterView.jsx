@@ -3,7 +3,9 @@ import { Wallet, CreditCard, ArrowLeftRight, CheckCircle2, RefreshCw, Lock } fro
 import { api, formatCurrency, formatRelativeTime } from '../lib/api.js';
 
 export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const [fromDate, setFromDate] = useState(todayIso);
+  const [toDate, setToDate] = useState(todayIso);
   const [branchId, setBranchId] = useState(activeBranchId || 'todas');
   const [summary, setSummary] = useState(null);
   const [countedCash, setCountedCash] = useState('');
@@ -12,13 +14,13 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
 
   const loadSummary = useCallback(async () => {
     try {
-      const data = await api.getCashSummary({ date, branch: branchId });
+      const data = await api.getCashSummary({ from: fromDate, to: toDate, branch: branchId });
       setSummary(data);
       setCountedCash(String(data.totals.efectivo || 0));
     } catch (err) {
       onNotifyToast(err.message, 'error');
     }
-  }, [date, branchId, onNotifyToast]);
+  }, [fromDate, toDate, branchId, onNotifyToast]);
 
   useEffect(() => {
     loadSummary();
@@ -32,7 +34,7 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
       const targetBranch = branchId === 'todas' ? activeBranchId || 'juriquilla' : branchId;
       await api.closeCashRegister({
         branch_id: targetBranch,
-        closing_date: date,
+        closing_date: toDate,
         expected_cash: summary.totals.efectivo || 0,
         counted_cash: Number(countedCash) || 0,
         card_total: summary.totals.tarjeta || 0,
@@ -49,32 +51,64 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
     }
   }
 
+  function setRangeDays(days) {
+    const end = new Date();
+    const start = new Date();
+    start.setDate(end.getDate() - days);
+    setFromDate(start.toISOString().slice(0, 10));
+    setToDate(end.toISOString().slice(0, 10));
+  }
+
   const expectedCash = summary?.totals?.efectivo || 0;
   const diff = (Number(countedCash) || 0) - expectedCash;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3 pb-4 border-b border-[#C8A267]/18">
         <div>
+          <div className="atelier-eyebrow mb-1.5">Maison GILDUX · Tesorería por Boutique</div>
           <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Corte de Caja Diario por Sucursal
+            Corte de Caja por Periodo y Sucursal
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Consolidado diario de cobros en servicios, tienda Ledernov y boutique PreLoved.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Consolidado diario o por rango de fechas en servicios, tienda Ledernov y boutique PreLoved.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
           <input
             type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-white"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            title="Desde"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-md px-2.5 py-2 text-xs text-white"
           />
+          <span className="text-xs text-[#8E8375]">→</span>
+          <input
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            title="Hasta"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-md px-2.5 py-2 text-xs text-white"
+          />
+          <button
+            type="button"
+            onClick={() => setRangeDays(0)}
+            className="px-2.5 py-2 rounded-md border border-[#C8A267]/20 bg-[#120F0D] text-[11px] text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"
+          >
+            Hoy
+          </button>
+          <button
+            type="button"
+            onClick={() => setRangeDays(7)}
+            className="px-2.5 py-2 rounded-md border border-[#C8A267]/20 bg-[#120F0D] text-[11px] text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"
+          >
+            7d
+          </button>
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-xl px-3 py-2 text-xs text-[#F5EFE4]"
+            className="bg-[#120F0D] border border-[#C8A267]/24 rounded-md px-3 py-2 text-xs text-[#F5EFE4]"
           >
             <option value="todas">Todas las sucursales</option>
             {branches.map((b) => (
@@ -83,7 +117,7 @@ export function CashRegisterView({ branches, activeBranchId, onNotifyToast }) {
           </select>
           <button
             onClick={loadSummary}
-            className="p-2 rounded-xl border border-[#C8A267]/24 text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"
+            className="p-2 rounded-md border border-[#C8A267]/24 text-[#DFD3C3] hover:border-[#C8A267] cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>

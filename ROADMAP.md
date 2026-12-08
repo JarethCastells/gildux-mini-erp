@@ -91,7 +91,12 @@
 - **Gráficas SVG Artesanales en `ReportsView.jsx`**: anillo donut SVG de participación financiera por boutique en Querétaro con total serif central, barra proporcional Servicios vs. Tienda Ledernov y desglose por categoría en estética Maison GILDUX (0 dependencias externas).
 - **Rediseño Editorial de `OrderDetailModal.jsx` y `NewOrderModal.jsx`**: encabezados de expediente de taller, franja arquitectónica continua de 4 columnas (`.atelier-corners`), tarjetas tipo talón de tintorería (`.ticket-stub`) y divisores de pespunte (`.stitch-divider`).
 
-## Fase 20 (Siguiente ciclo 3h)
-- **Rediseño Editorial de `CustomersCrmView.jsx`, `PreLovedView.jsx` y `LedernovPosView.jsx`**: cabeceras con `.atelier-eyebrow`, fichas VIP de clientes con insignias de lealtad y tarjetas de boutique/POS con estética de catálogo de lujo.
-- **Vista Rápida de Fotografía Antes/Después (Comparador Interactivo)** en `OrderDetailModal` y `CustomerPortalView` para deslizar o alternar fácilmente entre el estado inicial y el resultado restaurado.
-- **Filtros de Rango de Fechas en `ReportsView` y `CashRegisterView`** para consultar cortes e ingresos por periodo personalizado.
+## Fase 20 (Completada)
+- **Rediseño Editorial de `CustomersCrmView.jsx`, `PreLovedView.jsx` y `LedernovPosView.jsx`**: cabeceras con `.atelier-eyebrow` y tipografía `Cormorant Garamond`, tiras KPI arquitectónicas (`.atelier-corners`), fichas VIP de clientes con monograma de iniciales, divisores de pespunte (`.stitch-divider`), tarjetas tipo talón (`.ticket-stub`) y cifras en `JetBrains Mono`.
+- **Comparador Interactivo Antes / Después (`BeforeAfterComparator.jsx`)**: deslizador interactivo (`0–100%`) con accesos rápidos (*Antes*, *50/50*, *Después*) integrado automáticamente en `OrderDetailModal.jsx` y `CustomerPortalView.jsx` cuando una pieza tiene fotos de ingreso y resultado restaurado.
+- **Filtros de Rango de Fechas (`from` / `to`) en `ReportsView.jsx` y `CashRegisterView.jsx`**: soporte backend en `GET /api/reports/summary` y `GET /api/cash-register/summary` con selectores de fecha y atajos rápidos (*Histórico*, *Hoy*, *7 días*, *30 días*).
+
+## Fase 21 (Siguiente ciclo 3h)
+- **Rediseño Editorial de `ShipmentsView.jsx`, `CalendarView.jsx` y `AuditLogView.jsx`** para completar al 100% la estética *Maison GILDUX Atelier* en todos los módulos operativos.
+- **Exportación CSV de Cortes de Caja y Bitácora de Auditoría** para contabilidad mensual de las 3 sucursales en Querétaro.
+- **Pruebas automatizadas de rango de fechas** en `server/test/api.test.js` y respaldo diario automatizado (`npm run backup`).

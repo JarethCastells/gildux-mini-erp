@@ -31,6 +31,7 @@ import {
   getNextItemStatus
 } from '../lib/api.js';
 import { PrintableTicketModal } from './PrintableTicketModal.jsx';
+import { BeforeAfterComparator } from './BeforeAfterComparator.jsx';
 
 const QC_STEPS = [
   { key: 'limpieza', label: 'Limpieza' },
@@ -665,6 +666,18 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                           </div>
                         )}
                       </div>
+
+                      {(() => {
+                        const beforePh = photos.find((p) => p.stage === 'antes');
+                        const afterPh = photos.find((p) => p.stage === 'despues');
+                        return beforePh && afterPh ? (
+                          <BeforeAfterComparator
+                            beforePhoto={beforePh}
+                            afterPhoto={afterPh}
+                            itemName={item.item_name}
+                          />
+                        ) : null;
+                      })()}
                     </div>
                   );
                 })}

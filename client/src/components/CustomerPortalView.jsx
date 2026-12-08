@@ -12,6 +12,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { GilduxLogo } from './GilduxLogo.jsx';
+import { BeforeAfterComparator } from './BeforeAfterComparator.jsx';
 import {
   api,
   CATEGORIES,
@@ -347,22 +348,35 @@ export function CustomerPortalView({ branches, initialFolio = '', onBackToErp, o
                           ))}
                         </div>
 
-                        {(item.photos || []).length > 0 && (
-                          <div className="pt-3 border-t border-[#C8A267]/15 flex items-center gap-3 flex-wrap">
-                            {item.photos.map((ph) => (
-                              <div key={ph.id} className="space-y-1">
-                                <img
-                                  src={ph.data_url}
-                                  alt={ph.stage}
-                                  className="w-22 h-22 object-cover rounded-md border border-[#C8A267]/40"
+                        {(item.photos || []).length > 0 && (() => {
+                          const beforePh = item.photos.find((p) => p.stage === 'antes');
+                          const afterPh = item.photos.find((p) => p.stage === 'despues');
+                          return (
+                            <div className="pt-3 border-t border-[#C8A267]/15 space-y-3">
+                              {beforePh && afterPh && (
+                                <BeforeAfterComparator
+                                  beforePhoto={beforePh}
+                                  afterPhoto={afterPh}
+                                  itemName={item.item_name}
                                 />
-                                <div className="text-[9.5px] uppercase tracking-[0.18em] text-center text-[#C8A267]">
-                                  {ph.stage === 'despues' ? 'Después' : 'Antes'}
-                                </div>
+                              )}
+                              <div className="flex items-center gap-3 flex-wrap">
+                                {item.photos.map((ph) => (
+                                  <div key={ph.id} className="space-y-1">
+                                    <img
+                                      src={ph.data_url}
+                                      alt={ph.stage}
+                                      className="w-22 h-22 object-cover rounded-md border border-[#C8A267]/40"
+                                    />
+                                    <div className="text-[9.5px] uppercase tracking-[0.18em] text-center text-[#C8A267]">
+                                      {ph.stage === 'despues' ? 'Después' : 'Antes'}
+                                    </div>
+                                  </div>
+                                ))}
                               </div>
-                            ))}
-                          </div>
-                        )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })}

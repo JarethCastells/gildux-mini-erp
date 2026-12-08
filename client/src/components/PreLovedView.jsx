@@ -59,26 +59,44 @@ export function PreLovedView({ items, branches, activeBranchId, onItemUpdated, o
   }
 
   const availableCount = items.filter((i) => i.status === 'disponible').length;
+  const availableValue = items.filter((i) => i.status === 'disponible').reduce((sum, i) => sum + (Number(i.price) || 0), 0);
+  const soldValue = items.filter((i) => i.status === 'vendido').reduce((sum, i) => sum + (Number(i.price) || 0), 0);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#C8A267]/18">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Boutique PreLoved — Piezas de Lujo Verificadas
+          <div className="atelier-eyebrow mb-1.5">Maison GILDUX · Colección Curada</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] leading-tight">
+            Boutique PreLoved <em className="italic text-[#E8CFA3] font-normal">— Piezas de Lujo</em>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Inventario curado y restaurado por <strong className="text-[#EAD2A8]">GILDUX Restoration Gallery</strong> ({availableCount} disponible(s)).
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Inventario curado, autenticado y restaurado en Taller Central Juriquilla ({availableCount} disponible(s)).
           </p>
         </div>
 
         <button
           onClick={() => setShowAdd((v) => !v)}
-          className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-xl text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
+          className="gildux-gradient gildux-gradient-hover px-4 py-2 rounded-md text-xs font-medium text-white flex items-center gap-1.5 cursor-pointer"
         >
           {showAdd ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
           {showAdd ? 'Cerrar' : 'Agregar Pieza PreLoved'}
         </button>
+      </div>
+
+      <div className="gildux-card atelier-corners rounded-lg grid grid-cols-3 divide-x divide-[#C8A267]/14">
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">En Vitrina</div>
+          <div className="font-serif-gildux text-2xl text-[#F7F2E8] mt-1">{availableCount} piezas</div>
+        </div>
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Valor en Exhibición</div>
+          <div className="font-mono-folio text-xl text-[#EAD2A8] mt-1">{formatCurrency(availableValue)}</div>
+        </div>
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Ventas Cerradas</div>
+          <div className="font-mono-folio text-xl text-emerald-400 mt-1">{formatCurrency(soldValue)}</div>
+        </div>
       </div>
 
       {showAdd && (

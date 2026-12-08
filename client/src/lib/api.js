@@ -161,7 +161,11 @@ export const api = {
   updateProduct: (id, body) => request(`/api/products/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
   getProductSales: () => request('/api/product-sales'),
   createProductSale: (body) => request('/api/product-sales', { method: 'POST', body: JSON.stringify(body) }),
-  getReportSummary: () => request('/api/reports/summary'),
+  getReportSummary: (params = {}) => {
+    const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => v));
+    const qs = new URLSearchParams(clean).toString();
+    return request(`/api/reports/summary${qs ? `?${qs}` : ''}`);
+  },
   getCustomers: () => request('/api/customers'),
   getAuditLogs: (params = {}) => {
     const qs = new URLSearchParams(params).toString();

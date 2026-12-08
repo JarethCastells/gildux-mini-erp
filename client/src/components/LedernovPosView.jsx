@@ -63,15 +63,19 @@ export function LedernovPosView({
     }
   }
 
+  const lowStockCount = products.filter((p) => p.stock <= p.min_stock).length;
+  const totalSalesAmt = sales.reduce((sum, s) => sum + (Number(s.total_amount) || 0), 0);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#C8A267]/18">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Catálogo & Punto de Venta — Línea Ledernov
+          <div className="atelier-eyebrow mb-1.5">Maison GILDUX · Tienda de Cuidado</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] leading-tight">
+            Catálogo &amp; POS <em className="italic text-[#E8CFA3] font-normal">Línea Ledernov</em>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Productos de cuidado artesanal de <strong className="text-[#EAD2A8]">gildux.mx/tienda</strong> con control de inventario en tiempo real.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Productos de cuidado artesanal de <strong className="text-[#EAD2A8]">gildux.mx/tienda</strong> con control de stock en vivo ({products.length} SKUs · {lowStockCount} stock bajo · {formatCurrency(totalSalesAmt)} vendidos).
           </p>
         </div>
 
@@ -80,7 +84,7 @@ export function LedernovPosView({
             <button
               key={cat}
               onClick={() => setCatFilter(cat)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition cursor-pointer ${
+              className={`text-xs px-3 py-1.5 rounded-md border transition cursor-pointer ${
                 catFilter === cat
                   ? 'gildux-gradient border-[#C8A267] text-white font-medium'
                   : 'bg-[#120F0D] border-[#C8A267]/18 text-[#9B9080] hover:text-white'

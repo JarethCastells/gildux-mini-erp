@@ -1205,12 +1205,27 @@ app.post('/api/product-sales', (req, res) => {
 });
 
 // Executive Reports & Analytics
-app.get('/api/reports/summary', (_req, res) => {
+app.get('/api/reports/summary', (req, res) => {
+  const fromStr = req.query.from ? String(req.query.from).slice(0, 10) : '';
+  const toStr = req.query.to ? String(req.query.to).slice(0, 10) : '';
+  const inRange = (iso) => {
+    const d = String(iso || '').slice(0, 10);
+    if (!d) return !fromStr && !toStr;
+    if (fromStr && d < fromStr) return false;
+    if (toStr && d > toStr) return false;
+    return true;
+  };
+
   const branches = db.prepare('SELECT * FROM branches ORDER BY has_workshop DESC, name ASC').all();
-  const orders = db.prepare('SELECT * FROM orders').all();
-  const items = db.prepare('SELECT * FROM order_items').all();
-  const payments = db.prepare('SELECT * FROM payments').all();
-  const sales = db.prepare('SELECT * FROM product_sales').all();
+  const allOrders = db.prepare('SELECT * FROM orders').all();
+  const orders = fromStr || toStr ? allOrders.filter((o) => inRange(o.created_at)) : allOrders;
+  const orderIds = new Set(orders.map((o) => o.id));
+  const allItems = db.prepare('SELECT * FROM order_items').all();
+  const items = fromStr || toStr ? allItems.filter((i) => orderIds.has(i.order_id)) : allItems;
+  const allPayments = db.prepare('SELECT * FROM payments').all();
+  const payments = fromStr || toStr ? allPayments.filter((p) => inRange(p.created_at)) : allPayments;
+  const allSales = db.prepare('SELECT * FROM product_sales').all();
+  const sales = fromStr || toStr ? allSales.filter((s) => inRange(s.created_at)) : allSales;
   const products = db.prepare('SELECT * FROM products').all();
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -1269,6 +1284,7 @@ app.get('/api/reports/summary', (_req, res) => {
   const lowStockProducts = products.filter((p) => p.stock <= p.min_stock);
 
   res.json({
+    range: { from: fromStr || null, to: toStr || null },
     totals: {
       serviceBilled,
       serviceCollected,
@@ -1444,7 +1460,9 @@ app.patch('/api/appointments/:id', (req, res) => {
 
 // Daily Cash Register & Turn Closings (Corte de Caja por Sucursal)
 app.get('/api/cash-register/summary', (req, res) => {
-  const dateStr = (req.query.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+  const todayDefault = new Date().toISOString().slice(0, 10);
+  const fromStr = (req.query.from || req.query.date || todayDefault).slice(0, 10);
+  const toStr = (req.query.to || req.query.date || fromStr).slice(0, 10);
   const branchFilter = req.query.branch && req.query.branch !== 'todas' ? req.query.branch : null;
   const branches = Object.fromEntries(db.prepare('SELECT id, short_name FROM branches').all().map((b) => [b.id, b.short_name]));
 
@@ -1452,7 +1470,10 @@ app.get('/api/cash-register/summary', (req, res) => {
   const allSales = db.prepare('SELECT * FROM product_sales ORDER BY created_at DESC').all();
   const allPrelovedSold = db.prepare("SELECT * FROM preloved_items WHERE status = 'vendido'").all();
 
-  const matchDate = (iso) => String(iso || '').slice(0, 10) === dateStr;
+  const matchDate = (iso) => {
+    const d = String(iso || '').slice(0, 10);
+    return d >= fromStr && d <= toStr;
+  };
   const matchBranch = (bId) => (!branchFilter ? true : bId === branchFilter);
 
   const dayPayments = allPayments.filter((p) => matchDate(p.created_at) && matchBranch(p.received_branch_id));
@@ -1507,7 +1528,7 @@ app.get('/api/cash-register/summary', (req, res) => {
     .all()
     .map((c) => ({ ...c, branch_name: branches[c.branch_id] || c.branch_id }));
 
-  res.json({ date: dateStr, branch: branchFilter || 'todas', totals, grandTotal, movements, closings });
+  res.json({ date: fromStr, from: fromStr, to: toStr, branch: branchFilter || 'todas', totals, grandTotal, movements, closings });
 });
 
 app.post('/api/cash-register/close', (req, res) => {

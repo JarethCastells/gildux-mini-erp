@@ -39,29 +39,54 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
   });
 
   const vipCount = customers.filter((c) => c.tier === 'VIP').length;
+  const totalLtv = customers.reduce((sum, c) => sum + (Number(c.lifetimeValue) || 0), 0);
+  const totalBalance = customers.reduce((sum, c) => sum + (Number(c.balance) || 0), 0);
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#C8A267]/18">
         <div>
-          <h1 className="font-serif-gildux text-3xl text-[#F7F2E8]">
-            Directorio CRM de Clientes
+          <div className="atelier-eyebrow mb-1.5">Maison GILDUX · Relación con Clientes</div>
+          <h1 className="font-serif-gildux text-3xl sm:text-4xl text-[#F7F2E8] leading-tight">
+            Directorio CRM <em className="italic text-[#E8CFA3] font-normal">&amp; Clientes VIP</em>
           </h1>
-          <p className="text-sm text-[#9B9080] mt-1">
-            Historial completo de restauraciones, nivel VIP, saldo acumulado y contacto directo por WhatsApp o Correo.
+          <p className="text-xs sm:text-sm text-[#9B9080] mt-1">
+            Historial completo de restauraciones, nivel de lealtad, saldo acumulado y contacto directo por WhatsApp o Correo.
           </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs px-3 py-1.5 rounded-full bg-[#C8A267]/20 border border-[#C8A267]/50 text-[#EAD2A8] flex items-center gap-1.5">
-            <Crown className="w-3.5 h-3.5" /> {vipCount} Cliente(s) VIP
+          <span className="text-xs px-3 py-1.5 rounded-md bg-[#C8A267]/15 border border-[#C8A267]/45 text-[#EAD2A8] flex items-center gap-1.5 font-mono-folio">
+            <Crown className="w-3.5 h-3.5 text-[#C8A267]" /> {vipCount} VIP
           </span>
           <button
             onClick={loadCustomers}
-            className="px-3 py-1.5 rounded-xl border border-[#C8A267]/24 text-xs text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"
+            className="px-3 py-1.5 rounded-md border border-[#C8A267]/28 bg-[#120F0D] text-xs text-[#F5EFE4] hover:border-[#C8A267] flex items-center gap-1.5 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Actualizar
           </button>
+        </div>
+      </div>
+
+      {/* Editorial KPI Strip */}
+      <div className="gildux-card atelier-corners rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#C8A267]/14">
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Clientes Registrados</div>
+          <div className="font-serif-gildux text-2xl text-[#F7F2E8] mt-1">{customers.length}</div>
+        </div>
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Nivel VIP</div>
+          <div className="font-serif-gildux text-2xl text-[#EAD2A8] mt-1">{vipCount}</div>
+        </div>
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Valor Acumulado (LTV)</div>
+          <div className="font-mono-folio text-xl text-[#EAD2A8] mt-1">{formatCurrency(totalLtv)}</div>
+        </div>
+        <div className="p-4">
+          <div className="text-[10px] uppercase tracking-[0.2em] text-[#8E8375]">Saldo por Cobrar</div>
+          <div className={`font-mono-folio text-xl mt-1 ${totalBalance > 0 ? 'text-amber-300' : 'text-emerald-400'}`}>
+            {formatCurrency(totalBalance)}
+          </div>
         </div>
       </div>
 
@@ -73,15 +98,15 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Buscar cliente por nombre, teléfono, correo o @instagram..."
-            className="w-full bg-[#120F0D] border border-[#C8A267]/18 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:border-[#C8A267] focus:outline-none"
+            className="w-full bg-[#120F0D] border border-[#C8A267]/18 rounded-md pl-9 pr-3 py-2 text-xs text-white focus:border-[#C8A267] focus:outline-none"
           />
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 flex-wrap">
           {['todos', 'VIP', 'Frecuente', 'Estándar'].map((t) => (
             <button
               key={t}
               onClick={() => setTierFilter(t)}
-              className={`text-xs px-3 py-2 rounded-xl border cursor-pointer ${
+              className={`text-xs px-3 py-2 rounded-md border cursor-pointer ${
                 tierFilter === t
                   ? 'gildux-gradient border-[#C8A267] text-white font-medium'
                   : 'bg-[#120F0D] border-[#C8A267]/18 text-[#9B9080] hover:text-white'
@@ -97,52 +122,73 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {filtered.map((c) => {
           const cleanPhone = (c.phone || '').replace(/\D/g, '');
+          const initials = (c.name || 'G')
+            .split(' ')
+            .slice(0, 2)
+            .map((w) => w[0])
+            .join('')
+            .toUpperCase();
           return (
-            <div key={c.id} className="gildux-card gildux-card-hover rounded-2xl p-5 space-y-4">
+            <div key={c.id} className="gildux-card gildux-card-hover ticket-stub rounded-lg p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-base font-semibold text-white">{c.name}</span>
-                    <span
-                      className={`text-[11px] px-2.5 py-0.5 rounded-full border font-medium flex items-center gap-1 ${
-                        c.tier === 'VIP'
-                          ? 'bg-[#C8A267]/25 border-[#C8A267] text-[#F2D8AC]'
-                          : 'bg-[#1D1813] border-[#C8A267]/24 text-[#DFD3C3]'
-                      }`}
-                    >
-                      {c.tier === 'VIP' && <Crown className="w-3 h-3" />}
-                      {c.tier}
-                    </span>
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`w-10 h-10 rounded-md flex items-center justify-center font-serif-gildux text-base font-semibold shrink-0 border ${
+                      c.tier === 'VIP'
+                        ? 'bg-[#C8A267]/20 border-[#C8A267]/60 text-[#F2D8AC]'
+                        : 'bg-[#171310] border-[#C8A267]/20 text-[#DFD3C3]'
+                    }`}
+                  >
+                    {initials}
                   </div>
-                  <div className="text-xs text-[#9B9080] mt-1 flex items-center gap-2 flex-wrap">
-                    <span>{c.phone}</span>
-                    {c.email && <span>· {c.email}</span>}
-                    {c.instagram && <span className="text-[#C8A267]">· {c.instagram}</span>}
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-serif-gildux text-xl text-[#F7F2E8] leading-tight">{c.name}</span>
+                      <span
+                        className={`text-[10px] uppercase tracking-wider px-2 py-0.5 rounded border font-medium flex items-center gap-1 ${
+                          c.tier === 'VIP'
+                            ? 'bg-[#C8A267]/20 border-[#C8A267]/70 text-[#F2D8AC]'
+                            : c.tier === 'Frecuente'
+                            ? 'bg-emerald-950/50 border-emerald-700/50 text-emerald-300'
+                            : 'bg-[#1D1813] border-[#C8A267]/24 text-[#DFD3C3]'
+                        }`}
+                      >
+                        {c.tier === 'VIP' && <Crown className="w-3 h-3" />}
+                        {c.tier}
+                      </span>
+                    </div>
+                    <div className="text-xs text-[#9B9080] mt-1 flex items-center gap-2 flex-wrap">
+                      <span className="font-mono-folio text-[11px]">{c.phone}</span>
+                      {c.email && <span>· {c.email}</span>}
+                      {c.instagram && <span className="text-[#C8A267]">· {c.instagram}</span>}
+                    </div>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <div className="text-[11px] text-[#8E8375]">Valor Acumulado</div>
-                  <div className="text-lg font-semibold text-[#EAD2A8]">{formatCurrency(c.lifetimeValue)}</div>
+                  <div className="text-[10px] uppercase tracking-widest text-[#8E8375]">Valor Acumulado</div>
+                  <div className="font-mono-folio text-lg font-semibold text-[#EAD2A8]">{formatCurrency(c.lifetimeValue)}</div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-xs bg-[#120F0D] border border-[#C8A267]/18/90 rounded-xl p-3">
+              <div className="stitch-divider" />
+
+              <div className="grid grid-cols-3 gap-2.5 text-xs bg-[#0E0C0A] border border-[#C8A267]/16 rounded-md p-3">
                 <div>
-                  <div className="text-[10px] uppercase text-[#8E8375]">Pedidos / Piezas</div>
-                  <div className="font-medium text-white mt-0.5">
-                    {c.ordersCount} ticket(s) · {c.itemsCount} pzas
+                  <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Pedidos / Piezas</div>
+                  <div className="font-medium text-white mt-0.5 font-mono-folio">
+                    {c.ordersCount} ticket · {c.itemsCount} pzas
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase text-[#8E8375]">Sucursal Habitual</div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Sucursal Habitual</div>
                   <div className="font-medium text-[#F5EFE4] mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-[#C8A267]" /> {c.favoriteBranch}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] uppercase text-[#8E8375]">Saldo Pendiente</div>
-                  <div className={`font-semibold mt-0.5 ${c.balance > 0 ? 'text-amber-300' : 'text-emerald-400'}`}>
+                  <div className="text-[10px] uppercase tracking-wider text-[#8E8375]">Saldo Pendiente</div>
+                  <div className={`font-semibold font-mono-folio mt-0.5 ${c.balance > 0 ? 'text-amber-300' : 'text-emerald-400'}`}>
                     {formatCurrency(c.balance)}
                   </div>
                 </div>
@@ -150,7 +196,7 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
 
               {/* Ticket History Pills */}
               <div className="space-y-1.5">
-                <div className="text-[11px] uppercase tracking-wider text-[#8E8375]">Historial de Tickets</div>
+                <div className="text-[10px] uppercase tracking-[0.18em] text-[#8E8375]">Historial de Expedientes</div>
                 <div className="flex flex-wrap gap-2">
                   {c.orders.map((ord) => {
                     const full = orders.find((x) => x.id === ord.id);
@@ -159,7 +205,7 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
                       <button
                         key={ord.id}
                         onClick={() => full && onSelectOrder(full)}
-                        className={`text-xs px-2.5 py-1 rounded-lg border flex items-center gap-1.5 hover:brightness-125 transition cursor-pointer ${meta.badge}`}
+                        className={`text-xs px-2.5 py-1 rounded-md border flex items-center gap-1.5 hover:brightness-125 transition cursor-pointer font-mono-folio ${meta.badge}`}
                       >
                         <span className="font-semibold">#{ord.folio}</span>
                         <span>· {ord.items_count} pzas</span>
@@ -170,7 +216,7 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
               </div>
 
               {/* Quick contact actions */}
-              <div className="pt-2 border-t border-[#C8A267]/14 flex items-center justify-between gap-2 text-xs">
+              <div className="pt-2.5 border-t border-[#C8A267]/14 flex items-center justify-between gap-2 text-xs">
                 <span className="text-[11px] text-[#8E8375]">
                   Última visita: {formatRelativeTime(c.lastVisit)}
                 </span>
@@ -182,7 +228,7 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
                       )}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-md bg-emerald-950/70 hover:bg-emerald-900 border border-emerald-700/60 text-emerald-200 flex items-center gap-1.5"
                     >
                       <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
                     </a>
@@ -190,7 +236,7 @@ export function CustomersCrmView({ orders, onSelectOrder, onNotifyToast }) {
                   {c.email && (
                     <a
                       href={`mailto:${c.email}`}
-                      className="px-3 py-1.5 rounded-lg bg-[#1D1813] hover:bg-zinc-700 border border-[#C8A267]/24 text-[#F5EFE4] flex items-center gap-1.5"
+                      className="px-3 py-1.5 rounded-md bg-[#1D1813] hover:bg-[#2A231C] border border-[#C8A267]/24 text-[#F5EFE4] flex items-center gap-1.5"
                     >
                       <Mail className="w-3.5 h-3.5" /> Correo
                     </a>
