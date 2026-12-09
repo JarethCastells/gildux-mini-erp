@@ -758,10 +758,13 @@ app.patch('/api/orders/:id', (req, res) => {
   const existing = db.prepare('SELECT * FROM orders WHERE id = ?').get(id);
   if (!existing) return res.status(404).json({ error: 'Pedido no encontrado' });
 
-  const { due_date, priority, pickup_branch_id, notes, paid_amount } = req.body;
+  const { due_date, priority, pickup_branch_id, notes, paid_amount, status } = req.body;
+  const allowedStatuses = ['abierto', 'entrega_parcial', 'cerrado', 'cancelado'];
+  const nextStatus = status && allowedStatuses.includes(status) ? status : existing.status;
+
   db.prepare(`
     UPDATE orders
-    SET due_date = ?, priority = ?, pickup_branch_id = ?, notes = ?, paid_amount = ?, last_activity_at = ?
+    SET due_date = ?, priority = ?, pickup_branch_id = ?, notes = ?, paid_amount = ?, status = ?, last_activity_at = ?
     WHERE id = ?
   `).run(
     due_date ?? existing.due_date,
@@ -769,11 +772,22 @@ app.patch('/api/orders/:id', (req, res) => {
     pickup_branch_id ?? existing.pickup_branch_id,
     notes ?? existing.notes,
     paid_amount !== undefined ? Number(paid_amount) : existing.paid_amount,
+    nextStatus,
     new Date().toISOString(),
     id
   );
 
   const updated = hydrateOrders('WHERE id = ?', [id])[0];
+  if (status && nextStatus !== existing.status) {
+    recordAudit({
+      req,
+      action: nextStatus === 'abierto' ? 'pedido_reabierto' : 'estatus_pedido',
+      entityType: 'pedido',
+      entityRef: `#${updated.folio}`,
+      summary: `Cambió estatus de pedido #${updated.folio} (${updated.customer_name}) de "${existing.status}" a "${nextStatus}".`,
+      branchId: updated.pickup_branch_id
+    });
+  }
   broadcast('order:updated', updated);
   broadcast('alerts:refresh', computeAlerts());
   res.json(updated);

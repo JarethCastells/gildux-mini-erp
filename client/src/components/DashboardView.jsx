@@ -12,7 +12,8 @@ import {
   ArrowUpRight,
   QrCode,
   Sparkles,
-  CalendarDays
+  CalendarDays,
+  ShoppingBag
 } from 'lucide-react';
 import { ORDER_STATUS_META, formatCurrency, formatRelativeTime } from '../lib/api.js';
 import { getRoleMeta } from '../lib/permissions.js';
@@ -23,6 +24,7 @@ export function DashboardView({
   orders,
   alerts,
   appointments = [],
+  products = [],
   permissions,
   wsConnected,
   onNavigate,
@@ -495,6 +497,47 @@ export function DashboardView({
                 })}
               </div>
             )}
+          </section>
+        );
+      })()}
+
+      {/* Low Stock Ledernov Alert Strip */}
+      {(() => {
+        const lowStock = products.filter((p) => Number(p.stock) <= Number(p.min_stock));
+        if (lowStock.length === 0) return null;
+        return (
+          <section className="atelier-panel rounded-lg p-5 border-amber-600/35 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#C8A267]/16">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4 text-amber-400" />
+                <span className="text-xs uppercase tracking-[0.18em] text-amber-300 font-semibold">
+                  Stock Bajo — Tienda Ledernov ({lowStock.length} SKU)
+                </span>
+              </div>
+              {permissions.allowedTabs.includes('pos') && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('pos')}
+                  className="text-xs text-[#EAD2A8] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  Gestionar Inventario <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {lowStock.slice(0, 8).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => permissions.allowedTabs.includes('pos') && onNavigate('pos')}
+                  className="text-xs px-3 py-1.5 rounded-md bg-amber-950/45 border border-amber-700/45 text-amber-200 hover:border-amber-400 flex items-center gap-2 cursor-pointer transition"
+                >
+                  <span className="font-mono-folio text-[10px] text-amber-300/80">{p.sku}</span>
+                  <span>{p.name}</span>
+                  <span className="font-mono-folio font-semibold text-amber-300">({p.stock} uds)</span>
+                </button>
+              ))}
+            </div>
           </section>
         );
       })()}

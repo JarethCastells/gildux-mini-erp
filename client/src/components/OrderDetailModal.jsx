@@ -18,7 +18,8 @@ import {
   CreditCard,
   Wallet,
   History,
-  RotateCcw
+  RotateCcw,
+  Link2
 } from 'lucide-react';
 import {
   api,
@@ -357,6 +358,18 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                   </button>
                 )
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}/?track=${encodeURIComponent(order.folio)}`;
+                  navigator.clipboard?.writeText(url);
+                  onNotifyToast(`Enlace de rastreo copiado: ?track=${order.folio}`);
+                }}
+                aria-label={`Copiar enlace de rastreo para folio ${order.folio}`}
+                className="atelier-btn-ghost text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
+              >
+                <Link2 className="w-3.5 h-3.5 text-[#C8A267]" /> Enlace
+              </button>
               <button
                 onClick={() => setShowPrintTicket(true)}
                 className="atelier-btn-ghost text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"

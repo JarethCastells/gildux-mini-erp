@@ -371,3 +371,47 @@ test('12. Appointments lifecycle: create appointment -> mark completada', async 
   assert.equal(updated.status, 200);
   assert.equal(updated.data.status, 'completada');
 });
+
+test('13. Closed ticket reopen flow (cerrado -> abierto) works and cleans up', async () => {
+  const adminLogin = await apiJson('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'admin@gildux.mx', password: 'gildux2026' })
+  });
+  const authHeader = { Authorization: `Bearer ${adminLogin.data.token}` };
+
+  const created = await apiJson('/api/orders', {
+    method: 'POST',
+    headers: authHeader,
+    body: JSON.stringify({
+      customer_name: 'Cliente Reapertura E2E',
+      customer_phone: '524426667788',
+      origin_branch_id: 'juriquilla',
+      pickup_branch_id: 'juriquilla',
+      items: [
+        { category: 'prenda', item_name: 'Saco Lino Test', brand: 'Zegna', service_type: 'Planchado artesanal', price: 650 }
+      ]
+    })
+  });
+  assert.equal(created.status, 201);
+  const orderId = created.data.id;
+  const itemId = created.data.items[0].id;
+
+  const closed = await apiJson(`/api/items/${itemId}`, {
+    method: 'PATCH',
+    headers: authHeader,
+    body: JSON.stringify({ status: 'entregado' })
+  });
+  assert.equal(closed.status, 200);
+  assert.equal(closed.data.status, 'cerrado');
+
+  const reopened = await apiJson(`/api/orders/${orderId}`, {
+    method: 'PATCH',
+    headers: authHeader,
+    body: JSON.stringify({ status: 'abierto' })
+  });
+  assert.equal(reopened.status, 200);
+  assert.equal(reopened.data.status, 'abierto');
+
+  const del = await apiJson(`/api/orders/${orderId}`, { method: 'DELETE', headers: authHeader });
+  assert.equal(del.status, 200);
+});

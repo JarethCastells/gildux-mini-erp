@@ -859,6 +859,7 @@ export default function App() {
               orders={orders}
               alerts={alerts}
               appointments={appointments}
+              products={products}
               permissions={permissions}
               wsConnected={wsConnected}
               onNavigate={selectTab}

@@ -151,7 +151,12 @@
 - **Resumen "Agenda de Hoy" en `DashboardView.jsx`**: tarjeta de recepción en vivo con las citas de valoración programadas para hoy en las 3 boutiques de Querétaro y salto directo a `CalendarView.jsx`.
 - **Respaldo Diario y Verificación Completa**: ejecutado `npm run build` (0 advertencias), `npm run backup` (18 tablas, retención 7 días) y `npm test` (`12/12` pruebas pasando).
 
-## Fase 32 (Siguiente ciclo 3h)
-- **Resumen Rápido de Productos con Stock Bajo en `DashboardView.jsx`** con enlace directo a **Tienda Ledernov** cuando algún SKU esté en o por debajo de su stock mínimo.
-- **Botón "Copiar Enlace de Rastreo" en `OrderDetailModal.jsx`** para compartir en 1 clic la URL directa `?track=<folio>` del Portal Público del Cliente.
-- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** y prueba automatizada #13 cubriendo reapertura de tickets cerrados.
+## Fase 32 (Completada)
+- **Alerta de Productos con Stock Bajo Ledernov en `DashboardView.jsx`**: franja automática en el Dashboard listando los SKUs en o por debajo de su mínimo con acceso directo en 1 clic a **Tienda Ledernov (`pos`)**.
+- **Botón "Copiar Enlace" (`?track=<folio>`) en `OrderDetailModal.jsx`**: permite copiar la URL directa del Portal Público del Cliente para enviarla por WhatsApp o correo al instante.
+- **Corrección de Reapertura de Tickets en Backend (`PATCH /api/orders/:id`) + Prueba #13 (`13/13` pasando)**: habilitado cambio explícito de estatus (`cerrado` → `abierto`) con registro automático `pedido_reabierto` en bitácora de auditoría, validado por la nueva Prueba E2E #13; refrescados respaldos (`npm run backup`) y regenerado `docs/GILDUX_MiniERP_Entrega_Completa.pdf` (1.53 MB).
+
+## Fase 33 (Siguiente ciclo 3h)
+- **Ordenamiento rápido en Pedidos & Tickets (`App.jsx`)**: permitir ordenar por *Fecha Promesa más próxima*, *Mayor Saldo Pendiente* o *Más Reciente*.
+- **Buscador rápido de Mensajes en `BranchChatView.jsx`** para localizar folios o instrucciones pasadas entre Taller Juriquilla, Plaza El Puente y Antea.
+- **Prueba Automatizada #14** validando venta en mostrador Ledernov (`POST /api/product-sales`) con descuento automático de stock y registro en corte de caja.
