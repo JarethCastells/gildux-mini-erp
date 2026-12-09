@@ -17,7 +17,8 @@ import {
   Trash2,
   CreditCard,
   Wallet,
-  History
+  History,
+  RotateCcw
 } from 'lucide-react';
 import {
   api,
@@ -71,6 +72,9 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
   const [warrantyReason, setWarrantyReason] = useState('');
   const [uploadingKey, setUploadingKey] = useState(null);
   const [previewPhoto, setPreviewPhoto] = useState(null);
+  const [confirmDeletePhotoId, setConfirmDeletePhotoId] = useState(null);
+  const [confirmReopen, setConfirmReopen] = useState(false);
+  const [reopening, setReopening] = useState(false);
   const [showPrintTicket, setShowPrintTicket] = useState(false);
   const [sendingNotif, setSendingNotif] = useState(false);
   const [lastWaLink, setLastWaLink] = useState(null);
@@ -202,13 +206,32 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
   }
 
   async function handleDeletePhoto(photoId) {
+    if (confirmDeletePhotoId !== photoId) {
+      setConfirmDeletePhotoId(photoId);
+      return;
+    }
     try {
       const updated = await api.deletePhoto(photoId);
       onOrderUpdated(updated);
       if (previewPhoto?.id === photoId) setPreviewPhoto(null);
-      onNotifyToast('Fotografía eliminada.');
+      setConfirmDeletePhotoId(null);
+      onNotifyToast('Fotografía eliminada del expediente.');
     } catch (err) {
       onNotifyToast(err.message, 'error');
+    }
+  }
+
+  async function handleReopenOrder() {
+    setReopening(true);
+    try {
+      const updated = await api.updateOrder(order.id, { status: 'abierto' });
+      onOrderUpdated(updated);
+      setConfirmReopen(false);
+      onNotifyToast(`Folio #${order.folio} reabierto y registrado en auditoría.`);
+    } catch (err) {
+      onNotifyToast(err.message, 'error');
+    } finally {
+      setReopening(false);
     }
   }
 
@@ -306,7 +329,34 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                 {order.customer_instagram ? ` · ${order.customer_instagram}` : ''}
               </p>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+              {(order.status === 'cerrado' || order.status === 'cancelado') && (
+                confirmReopen ? (
+                  <div className="flex items-center gap-1.5 bg-amber-950/70 border border-amber-600/50 rounded-lg px-2.5 py-1.5 text-[11px]">
+                    <span className="text-amber-200">¿Reabrir?</span>
+                    <button
+                      disabled={reopening}
+                      onClick={handleReopenOrder}
+                      className="px-2 py-0.5 rounded bg-amber-600 hover:bg-amber-500 text-black font-semibold cursor-pointer"
+                    >
+                      {reopening ? '...' : 'Sí'}
+                    </button>
+                    <button
+                      onClick={() => setConfirmReopen(false)}
+                      className="px-1.5 py-0.5 text-[#DFD3C3] hover:text-white cursor-pointer"
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setConfirmReopen(true)}
+                    className="atelier-btn-ghost text-xs px-3 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 text-amber-300" /> Reabrir
+                  </button>
+                )
+              )}
               <button
                 onClick={() => setShowPrintTicket(true)}
                 className="atelier-btn-ghost text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 cursor-pointer"
@@ -656,10 +706,15 @@ export function OrderDetailModal({ order, branches, activeBranchId, permissions 
                                 </span>
                                 <button
                                   onClick={() => handleDeletePhoto(ph.id)}
-                                  title="Eliminar foto"
-                                  className="absolute -top-1.5 -right-1.5 bg-rose-700 text-white rounded-full p-0.5 opacity-0 group-hover:opacity-100 transition cursor-pointer"
+                                  onMouseLeave={() => confirmDeletePhotoId === ph.id && setConfirmDeletePhotoId(null)}
+                                  title={confirmDeletePhotoId === ph.id ? 'Clic de nuevo para confirmar eliminación' : 'Eliminar foto'}
+                                  className={`absolute -top-1.5 -right-1.5 rounded-full transition cursor-pointer ${
+                                    confirmDeletePhotoId === ph.id
+                                      ? 'bg-rose-600 text-white px-1.5 py-0.5 text-[9px] font-bold opacity-100 shadow-lg'
+                                      : 'bg-rose-700 text-white p-0.5 opacity-0 group-hover:opacity-100'
+                                  }`}
                                 >
-                                  <Trash2 className="w-2.5 h-2.5" />
+                                  {confirmDeletePhotoId === ph.id ? '¿Borrar?' : <Trash2 className="w-2.5 h-2.5" />}
                                 </button>
                               </div>
                             ))}

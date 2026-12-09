@@ -146,7 +146,12 @@
 - **Filtro por Sucursal y Exportación CSV en `CalendarView.jsx`**: selector por boutique (`Juriquilla`, `Plaza El Puente`, `Antea` o `Todas`) filtrando entregas y citas en toda la cuadrícula mensual, más botón **CSV** para descargar las citas del periodo.
 - **Prueba Automatizada #12 (`12/12` pruebas pasando)** en `server/test/api.test.js` validando el ciclo completo de citas (`POST /api/appointments` → `PATCH /api/appointments/:id` → `completada`).
 
-## Fase 31 (Siguiente ciclo 3h)
-- **Confirmación de Eliminación de Fotos y Botón de Reapertura Rápida de Pedidos** en `OrderDetailModal.jsx` (con confirmación visual y registro en auditoría).
-- **Resumen de Citas de Hoy en `DashboardView.jsx`** para que recepción vea de un vistazo las valoraciones programadas del día en su boutique.
-- **Refresco automático de respaldos (`npm run backup`) y actualización del PDF Maestro de Entrega** con el hito `12/12` pruebas automatizadas.
+## Fase 31 (Completada)
+- **Confirmación de Eliminación de Fotos y Reapertura Rápida de Tickets en `OrderDetailModal.jsx`**: confirmación en 2 pasos (`¿Borrar?`) antes de eliminar evidencia fotográfica del taller y botón **"Reabrir"** (con confirmación inline y trazabilidad en auditoría) para tickets cerrados o cancelados.
+- **Resumen "Agenda de Hoy" en `DashboardView.jsx`**: tarjeta de recepción en vivo con las citas de valoración programadas para hoy en las 3 boutiques de Querétaro y salto directo a `CalendarView.jsx`.
+- **Respaldo Diario y Verificación Completa**: ejecutado `npm run build` (0 advertencias), `npm run backup` (18 tablas, retención 7 días) y `npm test` (`12/12` pruebas pasando).
+
+## Fase 32 (Siguiente ciclo 3h)
+- **Resumen Rápido de Productos con Stock Bajo en `DashboardView.jsx`** con enlace directo a **Tienda Ledernov** cuando algún SKU esté en o por debajo de su stock mínimo.
+- **Botón "Copiar Enlace de Rastreo" en `OrderDetailModal.jsx`** para compartir en 1 clic la URL directa `?track=<folio>` del Portal Público del Cliente.
+- **Refresco del PDF Maestro de Entrega (`docs/GILDUX_MiniERP_Entrega_Completa.pdf`)** y prueba automatizada #13 cubriendo reapertura de tickets cerrados.

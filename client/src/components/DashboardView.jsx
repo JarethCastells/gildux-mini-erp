@@ -11,7 +11,8 @@ import {
   Radio,
   ArrowUpRight,
   QrCode,
-  Sparkles
+  Sparkles,
+  CalendarDays
 } from 'lucide-react';
 import { ORDER_STATUS_META, formatCurrency, formatRelativeTime } from '../lib/api.js';
 import { getRoleMeta } from '../lib/permissions.js';
@@ -21,6 +22,7 @@ export function DashboardView({
   branches,
   orders,
   alerts,
+  appointments = [],
   permissions,
   wsConnected,
   onNavigate,
@@ -442,6 +444,60 @@ export function DashboardView({
           </div>
         </div>
       </section>
+
+      {/* Today's Appointments Concierge Strip */}
+      {(() => {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayAppts = appointments.filter((a) => a.date === todayIso && a.status !== 'cancelada');
+        return (
+          <section className="atelier-panel rounded-lg p-5 sm:p-6 space-y-4">
+            <div className="flex items-end justify-between pb-3 border-b border-[#C8A267]/16">
+              <div>
+                <div className="atelier-eyebrow">Recepción & Valoraciones · Hoy</div>
+                <h2 className="font-serif-gildux text-2xl text-[#F7F2E8] mt-0.5 flex items-center gap-2">
+                  <CalendarDays className="w-5 h-5 text-[#C8A267]" /> Agenda de Hoy ({todayAppts.length})
+                </h2>
+              </div>
+              {permissions.allowedTabs.includes('calendar') && (
+                <button
+                  onClick={() => onNavigate('calendar')}
+                  className="text-xs text-[#C8A267] hover:text-[#EAD2A8] flex items-center gap-1 cursor-pointer transition"
+                >
+                  Abrir Calendario <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {todayAppts.length === 0 ? (
+              <div className="text-xs text-[#8E8375] py-3">
+                Sin citas programadas para hoy. Puedes agendar valoraciones desde <strong>Calendario &amp; Citas</strong>.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {todayAppts.slice(0, 6).map((a) => {
+                  const br = branches.find((b) => b.id === a.branch_id);
+                  return (
+                    <div
+                      key={a.id}
+                      onClick={() => permissions.allowedTabs.includes('calendar') && onNavigate('calendar')}
+                      className="ticket-stub rounded-lg p-3.5 space-y-1.5 hover:border-[#C8A267]/55 transition cursor-pointer"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono-gildux text-xs font-semibold text-[#EAD2A8]">{a.time_slot}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded bg-[#1B1611] border border-[#C8A267]/25 text-[#DFD3C3]">
+                          {br?.short_name || a.branch_id}
+                        </span>
+                      </div>
+                      <div className="text-xs font-medium text-[#F5EFE4] truncate">{a.customer_name}</div>
+                      <div className="text-[11px] text-[#9B9080] truncate">{a.service_interest}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        );
+      })()}
     </div>
   );
 }

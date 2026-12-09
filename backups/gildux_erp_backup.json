@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-08T21:19:50.368Z",
+  "exported_at": "2026-12-09T00:19:37.746Z",
   "source": "scripts/backup.mjs",
   "tables": {
     "appointments": [
@@ -26,6 +26,18 @@
         "status": "confirmada",
         "notes": "Entrega directa en Taller Central Juriquilla.",
         "created_at": "2026-12-02T02:43:05.539Z"
+      },
+      {
+        "id": 3,
+        "customer_name": "Cliente Cita E2E",
+        "customer_phone": "524425551122",
+        "branch_id": "plaza-el-puente",
+        "date": "2026-12-08",
+        "time_slot": "12:30",
+        "service_interest": "Valoración bolso piel",
+        "status": "completada",
+        "notes": "Prueba automatizada #12",
+        "created_at": "2026-12-08T23:08:14.722Z"
       }
     ],
     "audit_logs": [
@@ -1832,6 +1844,325 @@
         "entity_ref": "VAL-3504",
         "summary": "Confirmó recepción de valija VAL-3504 en Juriquilla (Taller) (1 pieza(s) → en_taller).",
         "created_at": "2026-12-08T20:06:34.186Z"
+      },
+      {
+        "id": 165,
+        "actor_role": "taller",
+        "actor_name": "Maestro Ricardo Salgado",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "taller@gildux.mx",
+        "summary": "Inició sesión como taller en Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:30.052Z"
+      },
+      {
+        "id": 166,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:30.209Z"
+      },
+      {
+        "id": 167,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:30.384Z"
+      },
+      {
+        "id": 168,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente E2E Test con 2 artículo(s) (Plaza El Puente).",
+        "created_at": "2026-12-08T21:20:30.540Z"
+      },
+      {
+        "id": 169,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Tenis E2E\" actualizado a \"entregado\" (1/2 entregados · ticket entrega_parcial).",
+        "created_at": "2026-12-08T21:20:30.701Z"
+      },
+      {
+        "id": 170,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Chamarra E2E\" actualizado a \"entregado\" (2/2 entregados · ticket cerrado).",
+        "created_at": "2026-12-08T21:20:30.799Z"
+      },
+      {
+        "id": 171,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:31.058Z"
+      },
+      {
+        "id": 172,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "antea",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente QC Garantía con 1 artículo(s) (Antea).",
+        "created_at": "2026-12-08T21:20:31.192Z"
+      },
+      {
+        "id": 173,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "antea",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Bolso QC Test\" actualizado a \"entregado\" (1/1 entregados · ticket cerrado).",
+        "created_at": "2026-12-08T21:20:31.285Z"
+      },
+      {
+        "id": 174,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "juriquilla",
+        "action": "garantia_taller",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Reingresó \"Bolso QC Test\" por Garantía #1 (sin costo) a Taller Juriquilla: Retoque puntual de esquina.",
+        "created_at": "2026-12-08T21:20:31.459Z"
+      },
+      {
+        "id": 175,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:31.691Z"
+      },
+      {
+        "id": 176,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente Valija E2E con 1 artículo(s) (Plaza El Puente).",
+        "created_at": "2026-12-08T21:20:31.769Z"
+      },
+      {
+        "id": 177,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "valija_enviada",
+        "entity_type": "valija",
+        "entity_ref": "VAL-1805",
+        "summary": "Despachó valija VAL-1805 (1 pieza(s)) de Plaza El Puente → Juriquilla (Taller).",
+        "created_at": "2026-12-08T21:20:31.878Z"
+      },
+      {
+        "id": 178,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "juriquilla",
+        "action": "valija_recibida",
+        "entity_type": "valija",
+        "entity_ref": "VAL-1805",
+        "summary": "Confirmó recepción de valija VAL-1805 en Juriquilla (Taller) (1 pieza(s) → en_taller).",
+        "created_at": "2026-12-08T21:20:31.997Z"
+      },
+      {
+        "id": 179,
+        "actor_role": "taller",
+        "actor_name": "Maestro Ricardo Salgado",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "taller@gildux.mx",
+        "summary": "Inició sesión como taller en Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:13.076Z"
+      },
+      {
+        "id": 180,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:13.193Z"
+      },
+      {
+        "id": 181,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:13.335Z"
+      },
+      {
+        "id": 182,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente E2E Test con 2 artículo(s) (Plaza El Puente).",
+        "created_at": "2026-12-08T23:08:13.483Z"
+      },
+      {
+        "id": 183,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Tenis E2E\" actualizado a \"entregado\" (1/2 entregados · ticket entrega_parcial).",
+        "created_at": "2026-12-08T23:08:13.626Z"
+      },
+      {
+        "id": 184,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Chamarra E2E\" actualizado a \"entregado\" (2/2 entregados · ticket cerrado).",
+        "created_at": "2026-12-08T23:08:13.708Z"
+      },
+      {
+        "id": 185,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:13.886Z"
+      },
+      {
+        "id": 186,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "antea",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente QC Garantía con 1 artículo(s) (Antea).",
+        "created_at": "2026-12-08T23:08:13.976Z"
+      },
+      {
+        "id": 187,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "antea",
+        "action": "entrega_articulo",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "\"Bolso QC Test\" actualizado a \"entregado\" (1/1 entregados · ticket cerrado).",
+        "created_at": "2026-12-08T23:08:14.062Z"
+      },
+      {
+        "id": 188,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "juriquilla",
+        "action": "garantia_taller",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Reingresó \"Bolso QC Test\" por Garantía #1 (sin costo) a Taller Juriquilla: Retoque puntual de esquina.",
+        "created_at": "2026-12-08T23:08:14.157Z"
+      },
+      {
+        "id": 189,
+        "actor_role": "administrador",
+        "actor_name": "Dirección GILDUX",
+        "branch_id": "juriquilla",
+        "action": "inicio_sesion",
+        "entity_type": "sesion",
+        "entity_ref": "admin@gildux.mx",
+        "summary": "Inició sesión como administrador en Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:14.291Z"
+      },
+      {
+        "id": 190,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nuevo_pedido",
+        "entity_type": "pedido",
+        "entity_ref": "#0052",
+        "summary": "Creó pedido #0052 de Cliente Valija E2E con 1 artículo(s) (Plaza El Puente).",
+        "created_at": "2026-12-08T23:08:14.388Z"
+      },
+      {
+        "id": 191,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "valija_enviada",
+        "entity_type": "valija",
+        "entity_ref": "VAL-4420",
+        "summary": "Despachó valija VAL-4420 (1 pieza(s)) de Plaza El Puente → Juriquilla (Taller).",
+        "created_at": "2026-12-08T23:08:14.505Z"
+      },
+      {
+        "id": 192,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "juriquilla",
+        "action": "valija_recibida",
+        "entity_type": "valija",
+        "entity_ref": "VAL-4420",
+        "summary": "Confirmó recepción de valija VAL-4420 en Juriquilla (Taller) (1 pieza(s) → en_taller).",
+        "created_at": "2026-12-08T23:08:14.622Z"
+      },
+      {
+        "id": 193,
+        "actor_role": "administrador",
+        "actor_name": "Administrador GILDUX",
+        "branch_id": "plaza-el-puente",
+        "action": "nueva_cita",
+        "entity_type": "cita",
+        "entity_ref": "2026-12-08 12:30",
+        "summary": "Agendó cita para Cliente Cita E2E en Plaza El Puente (Valoración bolso piel).",
+        "created_at": "2026-12-08T23:08:14.747Z"
       }
     ],
     "branches": [
@@ -1979,6 +2310,34 @@
         "status": "enviado",
         "provider": "whatsapp_web_link",
         "created_at": "2026-12-08T20:06:34.423Z"
+      },
+      {
+        "id": 6,
+        "order_id": null,
+        "order_folio": "0047",
+        "recipient_type": "cliente",
+        "recipient_name": "Cliente Saldo Test",
+        "channel": "whatsapp",
+        "destination": "524421112233",
+        "template_key": "recordatorio_saldo",
+        "message": "Hola Cliente Saldo Test, te recordamos que tu pedido #0047 en GILDUX Restoration Gallery cuenta con un saldo pendiente de $1,450 MXN al recoger en tu sucursal GILDUX. Puedes liquidar con tarjeta, efectivo o transferencia SPEI. ¡Te esperamos!",
+        "status": "enviado",
+        "provider": "whatsapp_web_link",
+        "created_at": "2026-12-08T21:20:32.086Z"
+      },
+      {
+        "id": 7,
+        "order_id": null,
+        "order_folio": "0047",
+        "recipient_type": "cliente",
+        "recipient_name": "Cliente Saldo Test",
+        "channel": "whatsapp",
+        "destination": "524421112233",
+        "template_key": "recordatorio_saldo",
+        "message": "Hola Cliente Saldo Test, te recordamos que tu pedido #0047 en GILDUX Restoration Gallery cuenta con un saldo pendiente de $1,450 MXN al recoger en tu sucursal GILDUX. Puedes liquidar con tarjeta, efectivo o transferencia SPEI. ¡Te esperamos!",
+        "status": "enviado",
+        "provider": "whatsapp_web_link",
+        "created_at": "2026-12-08T23:08:14.688Z"
       }
     ],
     "order_items": [
@@ -3034,6 +3393,66 @@
         "user_id": 1,
         "created_at": "2026-12-08T20:06:32.973Z",
         "expires_at": "2026-12-15T20:06:32.973Z"
+      },
+      {
+        "token": "2b31d30b012a228a46252b4e4d036e5bd74f9c78b075c5936d1b716d44db36ba",
+        "user_id": 2,
+        "created_at": "2026-12-08T21:20:29.964Z",
+        "expires_at": "2026-12-15T21:20:29.964Z"
+      },
+      {
+        "token": "093c4e0ab44d592a9955d80195f15ba123c483e8512d89e631ba9f67e706c574",
+        "user_id": 1,
+        "created_at": "2026-12-08T21:20:30.173Z",
+        "expires_at": "2026-12-15T21:20:30.173Z"
+      },
+      {
+        "token": "167ac17b616fbec902f5ea99ad7fbda059f764939a79b48a910f48f9eaf2d2bf",
+        "user_id": 1,
+        "created_at": "2026-12-08T21:20:30.353Z",
+        "expires_at": "2026-12-15T21:20:30.353Z"
+      },
+      {
+        "token": "b14e602a318d5f6ea2aa3ba0923a6dbc35a4af0aa5fae5827335eeb6db6fc7a5",
+        "user_id": 1,
+        "created_at": "2026-12-08T21:20:31.011Z",
+        "expires_at": "2026-12-15T21:20:31.011Z"
+      },
+      {
+        "token": "d257bb8a5da52b252099f7737d40b267be25663055b7cf5626b72f664aa2470b",
+        "user_id": 1,
+        "created_at": "2026-12-08T21:20:31.630Z",
+        "expires_at": "2026-12-15T21:20:31.630Z"
+      },
+      {
+        "token": "1e018c57222a4f4b546b6cf8d7693063f379d48fe778374d6aec74ca51597363",
+        "user_id": 2,
+        "created_at": "2026-12-08T23:08:13.045Z",
+        "expires_at": "2026-12-15T23:08:13.045Z"
+      },
+      {
+        "token": "d229d65c4a9b988ca95c0ed787b3c6e71f5f4299c13a876ff061d4f35ef29ade",
+        "user_id": 1,
+        "created_at": "2026-12-08T23:08:13.165Z",
+        "expires_at": "2026-12-15T23:08:13.165Z"
+      },
+      {
+        "token": "6b506de06c057c4d69dc1ca6117628d36557c662d753621184959c58fdaba8c2",
+        "user_id": 1,
+        "created_at": "2026-12-08T23:08:13.309Z",
+        "expires_at": "2026-12-15T23:08:13.309Z"
+      },
+      {
+        "token": "f88f6c7af314e2cd9a8d70b92bd2f79801e30aaea5ddf8927d7efc2373df8d82",
+        "user_id": 1,
+        "created_at": "2026-12-08T23:08:13.856Z",
+        "expires_at": "2026-12-15T23:08:13.856Z"
+      },
+      {
+        "token": "bdd2632c869cbddd219f2e2eab5eff9bc61a661e5d2eb3787b1c47c1795dd5f5",
+        "user_id": 1,
+        "created_at": "2026-12-08T23:08:14.267Z",
+        "expires_at": "2026-12-15T23:08:14.267Z"
       }
     ],
     "settings": [
@@ -3171,6 +3590,32 @@
         "notes": "Prueba E2E valija",
         "created_at": "2026-12-08T20:06:33.504Z",
         "received_at": "2026-12-08T20:06:33.910Z"
+      },
+      {
+        "id": 6,
+        "code": "VAL-1805",
+        "from_branch_id": "plaza-el-puente",
+        "to_branch_id": "juriquilla",
+        "courier_name": "Mensajero Test",
+        "status": "recibida",
+        "item_ids_json": "[63]",
+        "items_count": 1,
+        "notes": "Prueba E2E valija",
+        "created_at": "2026-12-08T21:20:31.805Z",
+        "received_at": "2026-12-08T21:20:31.913Z"
+      },
+      {
+        "id": 7,
+        "code": "VAL-4420",
+        "from_branch_id": "plaza-el-puente",
+        "to_branch_id": "juriquilla",
+        "courier_name": "Mensajero Test",
+        "status": "recibida",
+        "item_ids_json": "[67]",
+        "items_count": 1,
+        "notes": "Prueba E2E valija",
+        "created_at": "2026-12-08T23:08:14.420Z",
+        "received_at": "2026-12-08T23:08:14.537Z"
       }
     ],
     "users": [
