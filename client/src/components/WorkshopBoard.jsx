@@ -108,7 +108,7 @@ export function WorkshopBoard({
     }
   }
 
-  const activeWorkshopItems = allItems.filter((it) => it.status === 'en_taller' || it.status === 'en_transito_taller');
+  const activeWorkshopItems = activeItems.filter((it) => it.status === 'en_taller' || it.status === 'en_transito_taller');
   const avgActiveDays =
     activeWorkshopItems.length > 0
       ? (
